@@ -22,10 +22,13 @@ carried out. Operation steps live in
 
 The private root has no release version. Bun discovers `packages/*`
 and `apps/*`.
-GitVersion.yml sets the shared target. `plugin.json` is the one source version;
-the Standard manifest mirrors it, and `bun scripts/metadata.ts sync`
-regenerates it with the host manifest and Bun lockfile.
-Build versions appear in CI and provenance.
+The immutable `v0.1.0` tag is the release baseline. Each accepted squash
+merge on `main` is the next first-parent commit and receives the next
+`v0.1.N` release exactly once. `scripts/release-sequence.ts` derives the
+candidate list; `scripts/package-release.ts` injects the version into the
+plugin, host and Standard manifests and the Bun lockfile in a staged build.
+`bun scripts/metadata.ts sync` keeps ordinary manifest identity fields
+mirrored; release versions are injected only in the staged build.
 
 `@rill/standard` exports `createStandard`, `ToolchainSchema`, `mandatoryTools` and
 inferred types. Pass a private root manifest with a description and explicit
@@ -113,7 +116,7 @@ brainstorming, while ambiguous or consequential intent enters discovery.
    design approval before non-trivial implementation.
 5. Produce the design or spec under `docs/specs/`, then the phased plan and one
    GitHub issue per unit with its native blocked-by dependencies.
-6. Check the latest `test` SHA, branch protections, CI status, and worktree
+6. Check the latest `main` SHA, branch protections, CI status, and worktree
    state before editing.
 7. Use the session's native Todo task for visible progress, one per GitHub
    child issue.
@@ -129,29 +132,27 @@ The operation steps, commit conventions, pull request contents, and post-merge
 cleanup are in [CONTRIBUTING](../.github/CONTRIBUTING.md). The rules that
 govern them:
 
-- One focused branch per issue, cut from the latest `origin/test`. One writer
+- One focused branch per issue, cut from the latest `origin/main`. One writer
   per worktree; concurrent tasks get their own worktrees.
 - Merge after the issue's required checks pass, then clean up the worktree and
-  the branch immediately, with `just tidy` for the sweep.
-- `just tidy` decides landed work with `git merge-base --is-ancestor` and, for
-  a branch that landed as a squash commit, `git cherry <base> <branch>`
-  (default base `origin/test`). A squash-merged branch is never an ancestor of
-  the base, so ancestry alone would keep every landed branch. It keeps dirty,
-  detached, unlanded and protected worktrees, the audited root and the invoking
-  checkout. It removes clean landed worktrees and uses `git branch -D` only
-  after rechecking landing and worktree occupancy.
+  the branch immediately.
+- Deleting a branch is a local cleanup decision, so confirm the exact branch
+  landed and no worktree still uses it first: `git merge-base --is-ancestor`
+  proves a merge commit, and `git cherry` proves a squash merge that ancestry
+  alone cannot see. Then remove the worktree and delete the branch. Dirty,
+  detached, unlanded and protected worktrees are kept.
 - A clean `git worktree list` and `git branch` are part of completing a phase,
   not housekeeping to defer.
-- Start the next issue from the fresh `test` tip.
+- Start the next issue from the fresh `main` tip.
 
 ## Review responsibilities
 
-| Reviewer           | Responsibility                                                                                   | When                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Implementing agent | Research, implementation, checks, issue and PR evidence                                          | Every change                                          |
-| Local `/advisor`   | Independent code review, bounded defect classification                                           | Per change                                            |
-| Architect          | Parent-level architecture, contracts, the complete integrated `test` branch, promotion readiness | Once at the parent gate; never per child issue        |
-| Owner              | Product direction, scope, acceptance                                                             | Through the native decision mechanism when unresolved |
+| Reviewer           | Responsibility                                                    | When                                                  |
+| ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| Implementing agent | Research, implementation, checks, issue and PR evidence           | Every change                                          |
+| Local `/advisor`   | Independent code review, bounded defect classification            | Per change                                            |
+| Architect          | Parent-level architecture, contracts, the integrated `main` state | Once at the parent gate; never per child issue        |
+| Owner              | Product direction, scope, acceptance                              | Through the native decision mechanism when unresolved |
 
 ## Defect handling
 
@@ -199,63 +200,26 @@ by hand, not in `just check`.
 
 ## Releasing
 
-`main` is the trunk. `test` is the final external review gate. Run `just version`
-in a full clone. PRs simulate the integrated `test` tree.
+`main` is the only permanent development branch. Pull requests land by squash,
+so one accepted merge produces one release candidate. A push to `main` runs
+`verify` on the exact SHA, including documentation-only changes. The
+`release` workflow wakes on a successful `ci` completion and reconciles the
+trusted first-parent history from `v0.1.0`.
 
-The release number is declared once, in `plugin.json`. `scripts/version.sh`
-reads it from the target commit and injects it into the disposable copy it
-calculates in, as GitVersion's `next-version`, so no other file carries a
-version literal. `GitVersion.yml` ignores commits and tags from before the
-restart, so the calculation has no earlier history to seed it, and GitVersion
-counts the commits on the current target from there. A development build
-therefore reads `<release>-dev.N`.
+For each unpublished candidate, the reconciler requires a successful exact-SHA
+CI run, stages a deterministic build with `bun scripts/package-release.ts
+<full-sha> <new-directory> <0.1.N>`, verifies it, and publishes only after
+checking the tag target, asset names, sizes and digests. A matching published
+release is a no-op; a partial draft resumes only its missing assets. Wrong
+targets, digests, sizes, missing checks and non-immutable releases fail closed.
+Publication never resets `main` and never marks an older rerun as latest.
 
-Every feature change advances the patch with `just version-bump`, which
-rewrites the manifest and regenerates the Standard manifest, the host plugin
-manifest and the Bun lockfile. A stable release is an Owner-pushed `vX.Y.Z` tag
-on `main` that names the declared release number; a tag that names another
-version is refused.
+Each release uploads the versioned plugin archive, the Standard package
+archive, `SHA256SUMS` and `provenance.json`. Immutable releases are enabled;
+verify `immutable: true` after publication. The formal marketplace install
+uses the extracted, versioned release archive because a Git-branch install
+reads the committed host manifest rather than the staging injection.
 
-The restart point is a fixed wall-clock cutoff, so the calculation has no
-history before it. Re-running the version workflow on an older commit fails
-with `No commits found on the current branch`; stable tags are always placed on
-newer commits, so the release path is unaffected.
-
-`just version-check` proves the calculation on a disposable copy without
-touching project tags.
-
-Run `just release-package <full-sha> <new-directory>` to stage and verify
-both archives. Development builds are disposable. Before a stable tag,
-run `just release-preview <full-sha> <new-directory>` for the proposed stable
-checksums only. The ledger starts empty and each stable release appends its own
-two lines to `release/SHA256SUMS`; review the diff through `test`. CI compares
-the previous ledger entry by entry: an entry that stays must keep its bytes, and
-a new line is expected only for a stable release. The stable build verifies
-every recorded identity against identical bytes. Only a matching `vX.Y.Z` push
-on `main` history can export stable archives.
-Verify `SHA256SUMS` inside the output directory and retain `provenance.json`.
-Use the historical checkout to recover earlier batches.
-
-## Promoting `test` to `main`
-
-Publication stays disabled during the rebuild: `release.yml` refuses every
-dispatch. Promotion is open, and the `promotion-guard` workflow is its required
-check on a pull request into `main`.
-
-A promotion is accepted only when all of the following hold:
-
-- The pull request is from `test` in this repository, not a fork or a task
-  branch, and its head is the exact accepted commit.
-- The required checks (`verify`, `analyze (javascript-typescript)`) are green on
-  that head SHA.
-- An annotated `acceptance/<sha>` tag targets that head and names its tree, its
-  version and one evidence URL. Independent review creates the tag after
-  reviewing the integrated `test` branch; the guard validates the record's shape
-  and cannot vouch for the evidence itself.
-- The evidence URL answers an unauthenticated request.
-- The current `main` tip is already contained in the promoted head, so the
-  promotion is a clean merge of `test` into `main` and not a divergent history,
-  and the two trees differ.
-
-The guard does not compare versions; the acceptance record names the candidate's
-own version.
+Protected branch rules and tag rules are owner-administered. Required checks,
+squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
+deletion restrictions must be read back before the cutover is accepted.

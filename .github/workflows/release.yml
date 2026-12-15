@@ -1,15 +1,97 @@
 name: release
 
+# Publication reconciles the trusted main history; it is not a counter derived
+# from this event. A workflow_run completion wakes the job, the job reads the
+# current main tip and publishes every verified unpublished first-parent commit
+# in order. GitHub Actions concurrency serializes runs but does not guarantee
+# queue order, so every run recomputes from history and matching state is a
+# no-op.
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["ci"]
+    types: [completed]
+    branches: [main]
 
 permissions: {}
 
+concurrency:
+  # One serialized publication queue per repository. A superseded wake-up is
+  # cancelled by the default queue behaviour, so it cannot publish a stale
+  # sequence; the next run re-reads the current tip.
+  group: main-release
+  cancel-in-progress: false
+
 jobs:
-  disabled:
+  stage:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # This job installs dependencies and runs checked-out source, so it holds
+      # no `contents: write`: the code it stages cannot reach the token that
+      # publishes.
+      actions: read
+    outputs:
+      staged: ${{ steps.plan.outputs.staged }}
     steps:
-      - name: Refuse releases during the rebuild
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Stage the linear release sequence from the baseline
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          printf '%s\n' '::error::Releases are disabled during the architecture rebuild.'
-          exit 1
+          set -euo pipefail
+          main=$(git rev-parse origin/main)
+          test "$(git rev-parse "$TRIGGER_SHA^{commit}")" = "$TRIGGER_SHA"
+          git merge-base --is-ancestor "$TRIGGER_SHA" "$main"
+          # A wake-up from an older successful run cannot publish newer commits
+          # or regress `latest`; every candidate is checked at its own SHA.
+          if bun scripts/release-stage.ts "$main"; then
+            echo "staged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "staged=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+  publish:
+    needs: stage
+    if: needs.stage.outputs.staged == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Only this job holds `contents: write`, and it never runs checked-out code.
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Publish in plan order
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PLAN: ${{ runner.temp }}/release-plan.json
+        run: bun scripts/release-publish.ts

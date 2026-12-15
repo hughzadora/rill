@@ -14,11 +14,5 @@ commit-msg:
       run: bun --bun run commitlint --edit "{1}"
 pre-push:
   commands:
-    verify-pr:
-      # Every branch that opens a pull request gets the prerun, whatever its
-      # prefix. `main` and `test` are the protected branches and push directly.
-      run: |
-        case "$(git branch --show-current)" in
-          main|test|"") ;;
-          *) just workflow-prerun ;;
-        esac
+    workflow-lint:
+      run: just workflow-lint

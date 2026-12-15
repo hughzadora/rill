@@ -99,7 +99,7 @@ flowchart TB
     subgraph Repo["仓库支撑"]
         Std["packages/standard<br/>@rill/standard 契约"]
         Api["apps/api<br/>本地元数据 / OpenAPI 服务"]
-        Checks["just check<br/>lint / 测试 / 发布校验"]
+        Checks["just check<br/>lint / 测试 / 必需校验"]
     end
 
     S --> Skill
@@ -128,7 +128,7 @@ flowchart TB
 | Rill 插件        | `plugins/rill/`      | 技能、适配器、工程策略和行为评估用例                        |
 | `@rill/standard` | `packages/standard/` | 根 manifest 校验、功能开关与工具链契约                      |
 | `@rill/api`      | `apps/api/`          | 本地 API：`/health`、`/ready`、`/metadata`、`/openapi.json` |
-| 仓库检查         | `justfile`           | 一条 `just check` 跑完 lint、类型、测试、Semgrep 和发布校验 |
+| 仓库检查         | `justfile`           | 一条 `just check` 跑完 lint、类型、测试、Semgrep 和必需校验 |
 
 ---
 
@@ -272,12 +272,12 @@ sequenceDiagram
     A->>V: 请求独立代码审查
     V-->>A: 发现与缺陷分类
     A->>G: 记录确切提交、检查结果、例外和恢复步骤
-    O->>G: 在父级 gate 验收（Architect 只看完整 test 分支）
+    O->>G: 在父级 gate 验收（Architect 看集成后的 main）
 ```
 
 - 正确性、安全、隐私、可靠性、发布与恢复、必需门禁问题会阻塞交付
 - 其他低影响问题记录在 owning issue，不陷入无限打磨
-- 本地 `/advisor` 审查普通改动；Architect 只在父级 gate 审一次完整的 `test` 分支
+- 本地 `/advisor` 审查普通改动；Architect 只在父级 gate 审一次集成后的 `main`
 
 ---
 
@@ -290,9 +290,9 @@ sequenceDiagram
 | `plugins/rill/evals/`    | 行为评估用例，由 Claude Code 自带评估器运行 |
 | `packages/standard/`     | `@rill/standard` 契约与 schema              |
 | `apps/api/`              | 本地 Bun API（`just api` 启动）             |
-| `scripts/`               | 元数据同步、版本、发布打包和仓库整理        |
+| `scripts/`               | 元数据同步、发布序列、打包与发布对账        |
 | `toolchain/`             | 工具版本固定与校验和缓存下载                |
-| `.github/`               | CI、CodeQL、晋级守卫和协作文档              |
+| `.github/`               | CI、CodeQL、发布对账和协作文档              |
 
 ---
 
@@ -303,7 +303,7 @@ uv 和 just 等工具版本来自 [toolchain/versions.json](toolchain/versions.j
 
 ```sh
 just install   # 检查工具链、安装依赖和托管 Python
-just check     # lint、格式、类型、测试、Semgrep、版本与发布校验
+just check     # lint、格式、类型、测试、Semgrep 与必需校验
 just api       # 启动本地 @rill/api（默认端口 3000，可用 PORT 覆盖）
 just evals     # 运行需要登录和网络的模型评估（不属于 check）
 ```
@@ -315,10 +315,8 @@ just evals     # 运行需要登录和网络的模型评估（不属于 check）
 | 只跑测试          | `just test`                                  |
 | 自动格式化        | `just format`                                |
 | 元数据同步 / 检查 | `just metadata-sync` / `just metadata-check` |
-| 推进 patch 版本   | `just version-bump`                          |
-| 验证版本计算      | `just version-check`                         |
 | 检查工作流        | `just workflow-lint`                         |
-| 本地模拟 PR 的 CI | `just workflow-prerun`                       |
+| 列出待发布序列    | `just release-sequence <main-sha>`           |
 
 完整贡献流程——环境搭建、分支与 worktree 生命周期、PR 证据和合并后清理——见
 [CONTRIBUTING](.github/CONTRIBUTING.md)。仓库的长期工程规则见

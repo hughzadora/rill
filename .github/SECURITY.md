@@ -69,7 +69,8 @@ This policy covers the plugin bundle under `plugins/rill/`, the `@rill/standard`
 package, and its eval cases. Report vulnerabilities in Claude Code itself to
 Anthropic, and in GitHub Actions to GitHub.
 
-Fixes land on the `test` branch and are included in the next published
-release. There is no long-term support branch.
+Fixes land on `main` through a pull request and are included in the next
+published `v0.1.N` release. There is no long-term support branch, and the
+immutable `v0.1.0` tag is the rollback point.
 
 [advisory]: https://github.com/hughzadora/rill/security/advisories/new

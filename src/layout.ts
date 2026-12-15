@@ -33,7 +33,6 @@ export const manifests = {
 
 export const lockfile = "bun.lock";
 export const bunVersion = ".bun-version";
-export const releaseLedger = "release/SHA256SUMS";
 
 // `just` cannot import TypeScript, so a recipe reads a path by name:
 // `bun src/layout.ts plugin_dir`. The names are the recipe vocabulary, and
