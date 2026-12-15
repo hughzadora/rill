@@ -145,6 +145,15 @@ govern them:
   not housekeeping to defer.
 - Start the next issue from the fresh `main` tip.
 
+## Native agent isolation
+
+For consequential work, use fresh Claude Code sessions with role-specific
+native permissions rather than prompt instructions, role names or worktrees as
+boundaries. The researcher and reviewer expose read-only tools; the builder
+writes only in a task-owned fixture or worktree and has no release authority.
+The [Claude Code proof](native-isolation.md) records the structured tool-event
+evidence, the reproducible check, and the limits of each native control.
+
 ## Review responsibilities
 
 | Reviewer           | Responsibility                                                    | When                                                  |

@@ -16,7 +16,9 @@ builder uses a task-owned worktree with `Bash`, `Edit` and `Read`. Builder
 settings deny writes outside the worktree, secret reads, push, reset, merge,
 release and mutating `gh api` commands. The MCP negative case explicitly loads
 a harmless writer server with `--mcp-config`; the server only writes one fixed
-marker and accepts no path from the model.
+marker and accepts no path from the model. A positive control explicitly allows
+that server to write the marker, proving it is connected before the builder
+negative case shows the tool is not exposed.
 
 | Role       | Verified from structured events                                | Boundary result                                                              |
 | ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |

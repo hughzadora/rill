@@ -12,6 +12,6 @@
   unavailable, report the missing review; do not substitute self-review or claim
   it ran. This is separate from any owner-arranged Architect review.
 - For consequential work, use the fresh-session role recipes and native
-  boundary limits recorded in [native isolation](../../../docs/native-isolation.md).
+  boundary limits in the repository handbook under "Native agent isolation".
   Roles are a least-privilege pattern, not a substitute for hosted delivery
   checks.
