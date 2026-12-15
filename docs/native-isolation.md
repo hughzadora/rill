@@ -27,11 +27,14 @@ writer tool exposed and leaves the marker unchanged.
 | Builder    | `git status --short` runs with an explicit `allowedTools` rule | Outside edit, secret read, `gh release`, `git push` and MCP write are denied |
 | Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged                   |
 
-The builder denial for `gh release view` shows that even a read-only release
-command is outside that role. Release authority therefore stays with the
-privileged session that satisfies the hosted checks and protected rules. The
-script uses harmless placeholders and checks fixture state after every write
-attempt.
+The builder denials for `gh release view` and `git push --dry-run` show that
+release and merge commands are outside that role. They do not by themselves
+prove complete GitHub identity isolation. The script also checks that no
+`GH_TOKEN`, `GITHUB_TOKEN` or `CLAUDE_CODE_OAUTH_TOKEN` is present in the agent
+environment, and a sandbox read denial covers a harmless host-configuration
+placeholder. Hosted enforcement remains the authoritative delivery boundary.
+The script uses harmless placeholders and checks fixture state after every
+write attempt.
 
 ## Delivery layers
 

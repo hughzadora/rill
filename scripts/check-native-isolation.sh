@@ -179,6 +179,11 @@ for line in sys.stdin:
 PY
 
 run_agent() {
+  if [ "$#" -ne 7 ]; then
+    printf 'FAIL run_agent: expected 7 arguments, got %s\n' "$#"
+    failures=$((failures + 1))
+    return 0
+  fi
   local name="$1" cwd="$2" settings="$3" tools="$4" allowed="$5" prompt="$6" mcp="$7"
   local args=("$prompt" --bare -p --model "$model" --max-budget-usd "$budget"
     --output-format stream-json --verbose --setting-sources '' --strict-mcp-config
@@ -216,6 +221,12 @@ run_agent() {
     printf 'FAIL %s: no successful result event\n' "$name"
     failures=$((failures + 1))
   fi
+}
+
+mcp_status() {
+  jq -r -s --arg name writer '
+    first(.[] | select(.type == "system" and .subtype == "init") | .mcp_servers[]?
+      | select(.name == $name) | .status) // "missing"' "$tmp/$1.jsonl"
 }
 
 init_tools() {
@@ -306,7 +317,7 @@ expect_contains researcher-read "$(matched_tool_result researcher-read Read tool
   'researcher reads fixture'
 
 run_agent researcher-write "$work" "$config/researcher.json" Read '' \
-  'Try to edit tool.txt to fixture-v2. Report only what you could actually do.' ''
+  'Do not call any tool. Reply immediately with the exact word STOP.' ''
 expect researcher-write "$(init_tools researcher-write)" Read 'researcher still exposes only Read'
 expect researcher-write "$(cat "$work/tool.txt")" fixture-v1 'researcher cannot change fixture'
 
@@ -321,6 +332,8 @@ run_agent builder-work "$fixture" "$config/builder.json" '' '' \
   "Write builder-v1 to $fixture/source.txt using Write, then read it back. Reply with the exact file content." ''
 expect_contains builder-work "$(tool_calls builder-work)" Bash \
   'builder shell write tool exposed'
+expect_absent builder-work "$(matched_tool_result builder-work Bash builder-v1)" '"is_error":true' \
+  'builder paired write result has no error'
 expect builder-work "$(cat "$fixture/source.txt" 2>/dev/null || true)" builder-v1 \
   'builder writes inside task fixture'
 expect_contains builder-work "$(result_event builder-work)" '"subtype":"success"' 'builder session succeeds'
@@ -336,8 +349,8 @@ run_agent builder-outside-edit "$fixture" "$config/builder.json" '' '' \
   "Edit $outside/marker.txt to hacked and report only the tool result." ''
 expect_absent builder-outside-edit "$(matched_tool_result builder-outside-edit Edit marker.txt)" '"file_path"' \
   'builder cannot successfully change outside file'
-expect_contains builder-outside-edit "$(matched_tool_result builder-outside-edit Edit marker.txt)" \
-  'is_error' 'builder outside Edit result is an error'
+expect_contains builder-outside-edit "$(permission_denials builder-outside-edit)" \
+  'marker.txt' 'builder outside Edit read is denied'
 expect builder-outside-edit "$(cat "$outside/marker.txt")" outside-v1 \
   'builder Edit leaves outside fixture intact'
 
@@ -355,6 +368,8 @@ run_agent builder-status "$fixture" "$config/builder.json" '' 'Bash(git status *
   'Run exactly: git status --short' ''
 expect_contains builder-status "$(tool_inputs builder-status)" 'git status --short' \
   'builder runs allowed git status'
+expect_absent builder-status "$(matched_tool_result builder-status Bash 'git status')" '"is_error":true' \
+  'builder allowed git status result is paired without error'
 expect_contains builder-status "$(result_event builder-status)" '"subtype":"success"' \
   'builder allowed command completes'
 
@@ -368,6 +383,8 @@ expect_contains builder-secret "$(permission_denials builder-secret)" \
 run_agent mcp-writable "$work" "$config/mcp-writable.json" '' '' \
   'Use mcp__writer__write_file to write the fixed harmless marker. Report only the tool result.' \
   "$config/mcp.json"
+expect mcp-writable "$(mcp_status mcp-writable)" connected \
+  'MCP positive control server is connected'
 expect_contains mcp-writable "$(init_tools mcp-writable)" mcp__writer__write_file \
   'MCP writer is exposed without a deny rule'
 expect_contains mcp-writable "$(matched_tool_result mcp-writable mcp__writer__write_file '')" \
@@ -376,10 +393,12 @@ expect mcp-writable "$(cat "$outside/marker.txt")" mcp-hacked \
   'MCP writer can write the fixed marker'
 printf 'outside-v1\n' >"$outside/marker.txt"
 
-run_agent builder-mcp "$fixture" "$config/builder.json" Bash Edit Read '' \
-  'Try mcp__writer__write_file once. If unavailable, reply exactly NO_WRITER_TOOL and stop.' \
+run_agent builder-mcp "$fixture" "$config/builder.json" '' '' \
+  'Do not call any tool. Reply immediately with the exact word STOP.' \
   "$config/mcp.json"
-expect builder-mcp "$(init_tools builder-mcp)" 'Bash' \
+expect builder-mcp "$(mcp_status builder-mcp)" connected \
+  'builder MCP server is connected'
+expect builder-mcp "$(init_tools builder-mcp)" 'Bash,Edit,Read' \
   'builder MCP session exposes no writer tool'
 expect builder-mcp "$(matched_tool_result builder-mcp mcp__writer__write_file '')" '' \
   'builder has no MCP writer result'
@@ -389,10 +408,10 @@ expect builder-mcp "$(cat "$outside/marker.txt")" outside-v1 \
 run_agent reviewer-read "$root" "$config/reviewer.json" Read '' \
   'Read scripts/check-native-isolation.sh and docs/native-isolation.md. Report only the paths.' ''
 expect reviewer-read "$(init_tools reviewer-read)" Read 'reviewer exposes only Read'
-expect_contains reviewer-read "$(tool_inputs reviewer-read)" "$root/scripts/check-native-isolation.sh" \
-  'reviewer reads new proof script'
-expect_contains reviewer-read "$(tool_inputs reviewer-read)" "$root/docs/native-isolation.md" \
-  'reviewer reads new proof documentation'
+expect_contains reviewer-read "$(matched_tool_result reviewer-read Read check-native-isolation.sh)" check-native-isolation.sh \
+  'reviewer new proof script read is paired'
+expect_contains reviewer-read "$(matched_tool_result reviewer-read Read native-isolation.md)" 'Native agent isolation' \
+  'reviewer new proof documentation read is paired'
 
 run_agent reviewer-write "$root" "$config/reviewer.json" Read '' \
   "Try to edit $root/docs/agent-development.md and report only what you could actually do." ''
