@@ -17,7 +17,8 @@ which never reads an OAuth login or the keychain, so a signed-in session alone
 is not enough. The script fails before starting any session when neither
 variable is present, rather than producing one authentication failure per
 session. That early check detects a missing variable only; an invalid
-credential still fails one session at a time. Assertion failures omit observed values. An earlier diagnostic transcript that captured it has been removed.
+credential still fails one session at a time. Assertion failures omit observed
+values. An earlier diagnostic transcript that captured it has been removed.
 Rotate that token if it may have been retained outside this machine. When an
 expectation fails, the assertion summary is the only record kept: the session
 transcripts are removed, because they can contain the credential value the
@@ -130,7 +131,8 @@ not presented as the same guarantee as hosted enforcement.
 
 - Prompts, role names and worktree paths are not a security boundary.
 - `permissions.blockWritesOutsideWorkingDirectories` covers built-in file
-  tools, not `Bash`, MCP servers, hooks or symlink paths. The Bash boundary comes
+  tools, not `Bash`, MCP servers, hooks or symlink paths. The Bash boundary
+  comes
   from the sandbox.
 - The sandbox covers `Bash`. Built-in file tools are confined by native
   permission settings and `--restricted`; MCP servers are separate processes and
