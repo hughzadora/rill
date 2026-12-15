@@ -3,11 +3,9 @@
     ".": {
       "entry": [
         "src/index.ts",
-        "scripts/package-release.ts",
         "scripts/*.test.ts",
         "test/**/*.test.ts",
         "toolchain/*.ts",
-        "scripts/release-sequence.ts",
         "scripts/check-release-versions.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "toolchain/**/*.ts"],

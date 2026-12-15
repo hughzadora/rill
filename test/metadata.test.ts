@@ -4,7 +4,9 @@ import { symlinkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { APP_SCHEMA, getUserAgent, getVersion, getApiPath } from "../src/index";
+import { formatUserAgent } from "../src/app";
 import { manifests } from "../src/layout";
+import { readProject } from "../src/manifest";
 
 const host = manifests.host;
 const market = manifests.marketplace;
@@ -20,13 +22,27 @@ test("Rill exposes only immutable metadata and resolves versions by unit", () =>
     "features",
   ]);
   expect(getApiPath?.("health")).toBe("/api/health");
+  expect(getApiPath?.("foo..bar/baz")).toBe("/api/foo..bar/baz");
+  for (const invalid of ["../escape", "/absolute", "a?x=1", "a//b", "a%2e%2e/b", "a b", ".", ""]) {
+    expect(() => getApiPath?.(invalid)).toThrow("Invalid API route");
+  }
   for (const [unit, file] of [
     ["standard", standard],
     ["plugin", "plugin.json"],
   ] as const) {
     const { name, version } = JSON.parse(readFileSync(file, "utf8"));
     expect(getVersion(unit)).toBe(version);
-    expect(getUserAgent(unit)).toBe(`${name.replace(/^@/, "").replace("/", "-")}/${version}`);
+    expect(getUserAgent?.(unit)).toBe(`${name.replace(/^@/, "").replace("/", "-")}/${version}`);
+  }
+  expect(formatUserAgent({ name: "@demo/tool", version: "1.2.3-rc.1" })).toBe(
+    "demo-tool/1.2.3-rc.1",
+  );
+  for (const unit of [
+    { name: "Bad Name", version: "1.2.3" },
+    { name: "tool", version: "1.2" },
+    { name: "tool", version: "1.2.3\r\nX-Evil: 1" },
+  ]) {
+    expect(() => formatUserAgent(unit)).toThrow("Invalid release identity");
   }
 });
 
@@ -130,6 +146,106 @@ test("bun-types must follow the .bun-version runtime pin", () => {
     });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("bun-types must match .bun-version");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function readWith(mutate: (manifest: any) => void) {
+  const root = mkdtempSync(join(tmpdir(), "project-metadata-"));
+  try {
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    mutate(manifest);
+    writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
+    return readProject(root).app;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("project metadata validates features, immutability and root fields", () => {
+  const enabled = readWith((manifest) => {
+    Object.assign(manifest.appMeta.features, {
+      web: true,
+      api: { prefix: "/api/v1" },
+      storage: { prefix: "demo" },
+      pagination: { pageSize: 30 },
+      cli: { binaries: ["tool", "quality"] },
+      claudePlugin: { marketplace: "demo", category: "tools" },
+      standard: true,
+    });
+  });
+  expect(enabled.features).toEqual({
+    web: true,
+    api: { prefix: "/api/v1" },
+    storage: { prefix: "demo" },
+    pagination: { pageSize: 30 },
+    cli: { binaries: ["tool", "quality"] },
+    claudePlugin: { marketplace: "demo", category: "tools" },
+    standard: true,
+  });
+  expect(Object.isFrozen(enabled.features)).toBe(true);
+  expect(Object.isFrozen(enabled.features.cli && enabled.features.cli.binaries)).toBe(true);
+  expect(() =>
+    readWith((manifest) => (manifest.appMeta.features.cli = { binaries: [] })),
+  ).toThrow();
+  for (const mutate of [
+    (manifest: any) => (manifest.private = false),
+    (manifest: any) => delete manifest.private,
+    (manifest: any) => (manifest.version = "1.0.0"),
+    (manifest: any) => (manifest.repository = 42),
+    (manifest: any) => (manifest.type = "other"),
+    (manifest: any) => (manifest.packageManager = ""),
+    (manifest: any) => (manifest.workspaces = "packages/*"),
+    (manifest: any) => (manifest.workspaces = ["packages/*", 1]),
+    (manifest: any) => (manifest.scripts = { bad: 1 }),
+    (manifest: any) => (manifest.dependencies = { bad: 1 }),
+    (manifest: any) => (manifest.devDependencies = { bad: 1 }),
+    (manifest: any) => (manifest.engines = { node: 1 }),
+    (manifest: any) => (manifest.license = 1),
+    (manifest: any) => (manifest.description = " "),
+    (manifest: any) => (manifest.name = "other"),
+    (manifest: any) => (manifest.appMeta.unknown = true),
+    (manifest: any) => (manifest.appMeta.displayName = "bad\u0007name"),
+    (manifest: any) => (manifest.appMeta.features.unknown = true),
+    (manifest: any) => (manifest.appMeta.features.web = "yes"),
+    (manifest: any) => (manifest.appMeta.features.api = true),
+    (manifest: any) => (manifest.appMeta.features.api = { prefix: "//outside" }),
+    (manifest: any) => (manifest.appMeta.features.api = { prefix: "/api", unknown: true }),
+    (manifest: any) => (manifest.appMeta.features.api = {}),
+    (manifest: any) => (manifest.appMeta.features.storage = { prefix: "Bad Slug" }),
+    (manifest: any) => (manifest.appMeta.features.storage = { prefix: "demo", unknown: true }),
+    (manifest: any) => (manifest.appMeta.features.pagination = { pageSize: 0 }),
+    (manifest: any) => (manifest.appMeta.features.pagination = { pageSize: "2" }),
+    (manifest: any) => (manifest.appMeta.features.pagination = { pageSize: 1.5 }),
+    (manifest: any) => (manifest.appMeta.features.cli = { binaries: ["a", "a"] }),
+    (manifest: any) => (manifest.appMeta.features.cli = { binaries: ["Bad"] }),
+    (manifest: any) => (manifest.appMeta.features.claudePlugin = { marketplace: "demo" }),
+    (manifest: any) =>
+      (manifest.appMeta.features.claudePlugin = {
+        marketplace: "demo",
+        category: "tools",
+        unknown: true,
+      }),
+    (manifest: any) => (manifest.appMeta.features.standard = "true"),
+  ]) {
+    expect(() => readWith(mutate)).toThrow();
+  }
+});
+
+test("api pins require string dependency values", () => {
+  const root = mkdtempSync(join(tmpdir(), "project-api-pins-"));
+  try {
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
+    for (const file of [manifests.api, manifests.standard]) {
+      mkdirSync(join(root, file, ".."), { recursive: true });
+      writeFileSync(join(root, file), JSON.stringify(JSON.parse(readFileSync(file, "utf8"))));
+    }
+    const api = JSON.parse(readFileSync(manifests.api, "utf8"));
+    api.dependencies.zod = ["4.6.7"];
+    writeFileSync(join(root, manifests.api), JSON.stringify(api));
+    expect(() => readProject(root).apiPins()).toThrow();
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

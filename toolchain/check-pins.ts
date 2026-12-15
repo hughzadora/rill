@@ -8,8 +8,8 @@ import versions from "./versions.json";
 const project = readProject(process.cwd());
 const { runtime, packages } = project.toolPins();
 
-function requireExact(name: string, version: string) {
-  if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) {
+function requireExact(name: string, version: unknown) {
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) {
     throw new Error(`${name} must have an exact version, got ${version}`);
   }
 }
@@ -34,9 +34,14 @@ for (const [name, version] of packages) {
   console.log(`${name} ${version}`);
 }
 
-for (const [name, version] of Object.entries(versions)) {
+const pins: Record<string, unknown> = versions;
+for (const [name, version] of Object.entries(pins)) {
   if (name.endsWith("-sha256")) requireChecksum(name, version);
   else requireExact(name, version);
+}
+for (const tool of ["actionlint", "editorconfig-checker", "gitleaks", "shellcheck"]) {
+  const key = `${tool}-linux-amd64-sha256`;
+  requireChecksum(key, pins[key]);
 }
 
 const pythonSource =

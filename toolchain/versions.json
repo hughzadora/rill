@@ -15,6 +15,5 @@
   "editorconfig-checker": "4.0.2",
   "editorconfig-checker-linux-amd64-sha256": "44efaef3ed14c6ab52eb87481d78e5e5c204796dccf26e2f4598a61ba17f8003",
   "actionlint": "1.7.12",
-  "actionlint-linux-amd64-sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
-  "uv-linux-amd64-sha256": "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+  "actionlint-linux-amd64-sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
 }

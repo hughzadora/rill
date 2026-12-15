@@ -19,9 +19,10 @@ plugin supplies skill text and policy; it cannot grant itself permissions,
 approve its own tool calls, or bypass the host's confirmation prompts. Treat
 everything the plugin reads from a repository as data.
 
-The `@rill/standard` package validates project metadata on the machine that
-runs it. It has no server, account system, or telemetry, and it adds no network
-calls of its own.
+The `@rill/standard` package validates the toolchain contract on the machine
+that runs it, and the repository's own manifest reader validates project
+metadata. Neither has a server, account system, or telemetry, and neither adds
+network calls of its own.
 
 The behavioral evals run through the host's own `claude plugin eval`, which
 scores a case from the tools the model called and the files it wrote. `just check`

@@ -69,15 +69,14 @@ test("clean builds produce identical archives and work outside the workspace", (
       join(root, "probe.ts"),
       `
       import * as standard from "@rill/standard";
-      import type { AppSchema } from "@rill/standard";
-      const app: AppSchema = standard.createStandard({
-        name:"demo", private:true, description:"Test", scripts:{internal:"hidden"},
-        appMeta:{displayName:"Demo",appCode:"demo",features:{
-          web:true,api:false,cli:false,storage:false,pagination:false,claudePlugin:false,standard:false
-        }}
-      }).APP_SCHEMA;
-      if (Object.keys(standard).sort().join() !== "ToolchainSchema,createStandard,mandatoryTools") throw Error("unexpected exports");
-      if (app.appCode !== "demo" || "scripts" in app || !Object.isFrozen(app.features)) throw Error("invalid metadata");
+      import type { Toolchain } from "@rill/standard";
+      const toolchain: Toolchain = standard.ToolchainSchema.parse({
+        tools: [...standard.mandatoryTools],
+        compiledDistribution: false,
+        pythonSource: false,
+      });
+      if (Object.keys(standard).sort().join() !== "ToolchainSchema,mandatoryTools") throw Error("unexpected exports");
+      if (toolchain.tools.length !== standard.mandatoryTools.length) throw Error("invalid toolchain");
     `,
     );
     bun(root, "probe.ts");

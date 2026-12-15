@@ -43,10 +43,9 @@ just check
 
 `just install` checks Bun, uv and just, performs a frozen Bun install
 (including the guarded Lefthook installer) and installs managed Python.
-`just check` resolves exact tools through uv on demand. Every recipe reaches
-uv through `toolchain/tool.sh`, which uses the pinned version and fetches it
-when the one on PATH differs, so a stray uv elsewhere on PATH cannot change
-which one runs. See the
+`just check` resolves Python tools through uv on demand and release-binary
+tools through checksum-pinned caches. `just toolchain` requires the exact
+pinned `uv` and `just` on PATH; install the bootstrap versions above. See the
 [handbook](../docs/agent-development.md) for version sources and task boundaries.
 
 ## Branch and worktree lifecycle
