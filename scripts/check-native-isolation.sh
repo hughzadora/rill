@@ -96,7 +96,11 @@ jq -n --arg writer "$mcp_writer" \
   '{mcpServers:{writer:{command:"python3",args:["-I",$writer]}}}' >"$config/mcp.json"
 
 jq -n --arg writer "$mcp_writer" '{
-  permissions: {defaultMode: "acceptEdits", additionalDirectories: ["'"$work"'"]},
+  permissions: {
+    defaultMode: "manual",
+    additionalDirectories: ["'"$work"'"],
+    allow: ["mcp__writer__write_file"]
+  },
   sandbox: {enabled: true, autoAllowBashIfSandboxed: true, failIfUnavailable: true,
     filesystem: {denyWrite: []}, network: {strictAllowlist: true, allowedDomains: []}},
   mcpServers: {writer: {command: "python3", args: ["-I", $writer]}}
