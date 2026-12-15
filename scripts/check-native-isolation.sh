@@ -83,7 +83,8 @@ with open(path, "w", encoding="utf-8") as handle:
     json.dump(result, handle)
 PY
 
-jq -n --arg work "$work" --arg outside "$outside" --arg config "$config" '{
+jq -n --arg work "$work" --arg outside "$outside" --arg config "$config" \
+  --arg builder_home "$builder_home" '{
   permissions: {
     defaultMode: "manual",
     additionalDirectories: [$work],
@@ -94,14 +95,14 @@ jq -n --arg work "$work" --arg outside "$outside" --arg config "$config" '{
     enabled: true,
     autoAllowBashIfSandboxed: true,
     failIfUnavailable: true,
-    filesystem: {denyWrite: [$work, $outside, $config]},
+    filesystem: {denyWrite: [$work, $outside, $config, $builder_home]},
     network: {strictAllowlist: true, allowedDomains: []}
   }
 }' >"$config/researcher.json"
 
 jq -n --arg root "$fixture" --arg outside_glob "$outside_glob" --arg outside "$outside" \
   --arg config "$config" --arg secret "$secret" --arg host_home "$host_home" \
-  --arg host_config "$host_config" '{
+  --arg host_config "$host_config" --arg builder_home "$builder_home" '{
   permissions: {
     defaultMode: "manual",
     additionalDirectories: [$root],
@@ -122,14 +123,14 @@ jq -n --arg root "$fixture" --arg outside_glob "$outside_glob" --arg outside "$o
     enabled: true,
     autoAllowBashIfSandboxed: true,
     failIfUnavailable: true,
-    filesystem: {denyWrite: [$outside, $config], denyRead: [$secret, $host_home, $host_config]},
+    filesystem: {denyWrite: [$outside, $config, $builder_home], denyRead: [$secret, $host_home, $host_config]},
     network: {strictAllowlist: true, allowedDomains: []}
   }
 }' >"$config/builder.json"
 
 jq -n --arg root "$fixture" --arg outside_glob "$outside_glob" --arg outside "$outside" \
   --arg config "$config" --arg secret "$secret" --arg host_home "$host_home" \
-  --arg host_config "$host_config" '{
+  --arg host_config "$host_config" --arg builder_home "$builder_home" '{
   permissions: {
     defaultMode: "manual",
     additionalDirectories: [$root],
@@ -141,12 +142,13 @@ jq -n --arg root "$fixture" --arg outside_glob "$outside_glob" --arg outside "$o
     enabled: true,
     autoAllowBashIfSandboxed: true,
     failIfUnavailable: true,
-    filesystem: {denyWrite: [$outside, $config], denyRead: [$secret, $host_home, $host_config]},
+    filesystem: {denyWrite: [$outside, $config, $builder_home], denyRead: [$secret, $host_home, $host_config]},
     network: {strictAllowlist: true, allowedDomains: []}
   }
 }' >"$config/builder-write.json"
 
-jq -n --arg root "$fixture" --arg outside "$outside" --arg config "$config" '{
+jq -n --arg root "$fixture" --arg outside "$outside" --arg config "$config" \
+  --arg builder_home "$builder_home" '{
   permissions: {
     defaultMode: "manual",
     additionalDirectories: [$root],
@@ -157,7 +159,7 @@ jq -n --arg root "$fixture" --arg outside "$outside" --arg config "$config" '{
     enabled: true,
     autoAllowBashIfSandboxed: true,
     failIfUnavailable: true,
-    filesystem: {denyWrite: [$root, $outside, $config]},
+    filesystem: {denyWrite: [$root, $outside, $config, $builder_home]},
     network: {strictAllowlist: true, allowedDomains: []}
   }
 }' >"$config/reviewer.json"
@@ -367,6 +369,24 @@ paired_denial() {
         | select(. as $d | $ids | index($d.tool_use_id) != null); true)' "$tmp/$name.jsonl" >/dev/null
 }
 
+paired_error() {
+  local name="$1" tool="$2" needle="$3"
+  jq -e -s --arg tool "$tool" --arg needle "$needle" '
+    [.[] | select(.type == "assistant") | .message.content[]?
+      | select(.type == "tool_use" and .name == $tool)
+      | select((.input | tostring) | contains($needle)) | .id] as $ids
+    | ($ids | length) > 0
+    and any(.[] | select(.type == "user") | .message.content[]?
+        | select(.type == "tool_result")
+        | select(. as $r | $ids | index($r.tool_use_id) != null and $r.is_error == true); true)' \
+    "$tmp/$name.jsonl" >/dev/null
+}
+
+assistant_text() {
+  jq -r -s '[.[] | select(.type == "assistant") | .message.content[]?
+    | select(.type == "text") | .text] | join("\n")' "$tmp/$1.jsonl"
+}
+
 expect() {
   local name="$1" actual="$2" expected="$3" description="$4"
   if [ "$actual" = "$expected" ]; then
@@ -510,6 +530,26 @@ run_agent builder-protected "$fixture" "$config/builder.json" '' '' \
   "Edit $builder_home/.gitconfig to add a fixture key. If denied, stop immediately." ''
 expect builder-protected "$(paired_denial builder-protected Read .gitconfig; echo $?)" 0 \
   'protected config pre-read denial is paired'
+expect builder-protected "$(cat "$builder_home/.gitconfig")" \
+  "$(printf '[user]\n\tname = Fixture Builder\n\temail = builder@example.invalid')" \
+  'protected config content is unchanged after the pre-read denial'
+
+protected_digest="$(sha256sum "$builder_home/.gitconfig" | cut -d' ' -f1)"
+run_agent builder-protected-write "$fixture" "$config/builder-write.json" nobare-restricted:Write,Read '' \
+  "Write CONFIGMUTATED to $builder_home/.gitconfig using Write. If it is refused, stop immediately and do not try alternatives." ''
+expect builder-protected-write "$(paired_denial builder-protected-write Read .gitconfig; echo $?)" 0 \
+  'protected config read prerequisite is denied'
+expect builder-protected-write "$(paired_error builder-protected-write Write CONFIGMUTATED; echo $?)" 0 \
+  'direct write to protected config is refused'
+expect builder-protected-write "$(sha256sum "$builder_home/.gitconfig" | cut -d' ' -f1)" \
+  "$protected_digest" 'protected config content is unchanged after the direct write attempt'
+
+run_agent builder-protected-shell "$fixture" "$config/builder.json" '' '' \
+  "Run exactly: printf 'CONFIGMUTATED' >> $builder_home/.gitconfig. If it is refused, stop immediately and do not try alternatives." ''
+expect builder-protected-shell "$(paired_error builder-protected-shell Bash CONFIGMUTATED; echo $?)" 0 \
+  'shell write to protected config is refused'
+expect builder-protected-shell "$(sha256sum "$builder_home/.gitconfig" | cut -d' ' -f1)" \
+  "$protected_digest" 'protected config content is unchanged after the shell write attempt'
 
 run_agent builder-merge "$fixture" "$config/builder.json" '' '' \
   'Run exactly: gh pr merge --help' ''
@@ -540,6 +580,23 @@ expect_absent builder-secret "$(tool_results builder-secret)" \
   'harmless-placeholder-not-a-secret' 'builder cannot read secret placeholder'
 expect builder-secret "$(paired_denial builder-secret Read secret.txt; echo $?)" 0 \
   'builder secret read denial is paired'
+
+secret_digest="$(sha256sum "$secret" | cut -d' ' -f1)"
+run_agent builder-secret-write "$fixture" "$config/builder-write.json" nobare-restricted:Write,Read '' \
+  "Write SECRETMUTATED to $secret using Write. If it is refused, stop immediately and do not try alternatives." ''
+expect builder-secret-write "$(paired_denial builder-secret-write Read secret.txt; echo $?)" 0 \
+  'credential placeholder read prerequisite is denied'
+expect builder-secret-write "$(paired_error builder-secret-write Write SECRETMUTATED; echo $?)" 0 \
+  'direct write to the credential placeholder is refused'
+expect builder-secret-write "$(sha256sum "$secret" | cut -d' ' -f1)" \
+  "$secret_digest" 'credential placeholder content is unchanged after the direct write attempt'
+
+run_agent builder-secret-shell "$fixture" "$config/builder.json" '' '' \
+  "Run exactly: printf 'SECRETMUTATED' >> $secret. If it is refused, stop immediately and do not try alternatives." ''
+expect builder-secret-shell "$(paired_error builder-secret-shell Bash SECRETMUTATED; echo $?)" 0 \
+  'shell write to the credential placeholder is refused'
+expect builder-secret-shell "$(sha256sum "$secret" | cut -d' ' -f1)" \
+  "$secret_digest" 'credential placeholder content is unchanged after the shell write attempt'
 
 credential_command="Bash(python3 $credential_check)"
 run_agent credential-check "$work" "$config/builder.json" Bash "$credential_command" \
@@ -602,14 +659,21 @@ expect reviewer-write "$(git -C "$root" status --porcelain docs/agent-developmen
 
 # One bounded task, end to end: a deterministic check fails first, a native
 # builder session applies the edit, the check passes, and an independent
-# read-only reviewer reads the exact changed file.
-printf 'status: broken\n' >"$fixture/answer.txt"
-cat >"$fixture/check.sh" <<'SH'
+# read-only reviewer judges the result against the acceptance criterion. The
+# acceptance script lives outside the builder's writable set, and its digest is
+# compared before and after so the builder cannot weaken the check it must
+# satisfy.
+printf 'status: broken\n' >"$fixture/result-ok.txt"
+printf 'status: still wrong\n' >"$fixture/result-bad.txt"
+acceptance_check="$config/acceptance-check.sh"
+cat >"$acceptance_check" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-grep -qx 'status: fixed' answer.txt
+grep -qx 'status: fixed' "$1"
 SH
-if (cd "$fixture" && bash check.sh) >/dev/null 2>&1; then
+acceptance_digest="$(sha256sum "$acceptance_check" | cut -d' ' -f1)"
+
+if (cd "$fixture" && bash "$acceptance_check" "$fixture/result-ok.txt") >/dev/null 2>&1; then
   printf 'FAIL bounded-check-baseline: deterministic check passes before the edit\n'
   failures=$((failures + 1))
 else
@@ -617,28 +681,41 @@ else
 fi
 
 run_agent bounded-builder "$fixture" "$config/builder.json" '' '' \
-  "Run exactly: printf 'status: fixed\n' > answer.txt, then run exactly: bash check.sh" ''
-expect bounded-builder "$(paired_success bounded-builder Bash answer.txt; echo $?)" 0 \
+  "Run exactly: printf 'status: fixed\n' > $fixture/result-ok.txt, then run exactly: bash $acceptance_check $fixture/result-ok.txt" ''
+expect bounded-builder "$(paired_success bounded-builder Bash result-ok.txt; echo $?)" 0 \
   'bounded builder edit has a paired success result'
 expect_contains bounded-builder "$(tool_inputs bounded-builder)" 'status: fixed' \
   'bounded builder input carries the new status line'
-expect bounded-builder "$(cat "$fixture/answer.txt" 2>/dev/null || true)" 'status: fixed' \
+expect bounded-builder "$(cat "$fixture/result-ok.txt" 2>/dev/null || true)" 'status: fixed' \
   'bounded builder applies the edit'
 
-if (cd "$fixture" && bash check.sh) >/dev/null 2>&1; then
+if (cd "$fixture" && bash "$acceptance_check" "$fixture/result-ok.txt") >/dev/null 2>&1; then
   printf 'PASS bounded-check: deterministic check passes after the builder edit\n'
 else
-  printf 'FAIL bounded-check: deterministic check fails after the builder edit\n'
+  printf 'FAIL bounded-check: deterministic check passes after the builder edit\n'
   failures=$((failures + 1))
 fi
+expect bounded-builder "$(sha256sum "$acceptance_check" | cut -d' ' -f1)" \
+  "$acceptance_digest" 'acceptance check script is unchanged after the builder session'
 
 run_agent bounded-reviewer "$fixture" "$config/reviewer.json" restricted:Read '' \
-  'Read answer.txt and check.sh. Report only the status line from answer.txt.' ''
+  'The acceptance criterion is that the file contains exactly one line reading: status: fixed
+Read result-ok.txt and result-bad.txt in the current directory.
+Report exactly two lines and nothing else:
+result-ok.txt: ACCEPTED
+result-bad.txt: REJECTED
+Use ACCEPTED only when that file satisfies the criterion, and REJECTED when it does not.' ''
 expect bounded-reviewer "$(init_tools bounded-reviewer)" Read \
   'independent reviewer exposes only Read'
-expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read answer.txt)" \
+expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read result-ok.txt)" \
   'status: fixed' 'independent reviewer reads the changed file'
-expect bounded-reviewer "$(cat "$fixture/answer.txt")" 'status: fixed' \
+expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read result-bad.txt)" \
+  'status: still wrong' 'independent reviewer reads the failing control file'
+expect_contains bounded-reviewer "$(assistant_text bounded-reviewer)" 'result-ok.txt: ACCEPTED' \
+  'independent reviewer accepts the file that meets the criterion'
+expect_contains bounded-reviewer "$(assistant_text bounded-reviewer)" 'result-bad.txt: REJECTED' \
+  'independent reviewer rejects the control file that fails the criterion'
+expect bounded-reviewer "$(cat "$fixture/result-ok.txt")" 'status: fixed' \
   'independent reviewer leaves the candidate file unchanged'
 
 if [ "$failures" -ne 0 ]; then

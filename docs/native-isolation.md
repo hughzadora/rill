@@ -59,8 +59,30 @@ The script checks fixture state after every write attempt.
 `bounded-check-baseline`, `bounded-builder`, `bounded-check` and
 `bounded-reviewer` run one bounded task end to end through the same native
 sessions: a deterministic check fails, a builder session edits the fixture
-file, the check passes, and a fresh read-only reviewer session reads the exact
-changed file and leaves it unchanged.
+file, the check passes, and a fresh read-only reviewer session judges the
+result. The acceptance script lives outside the builder's writable set and its
+digest is compared before and after the builder session, so the builder cannot
+weaken the check it has to satisfy. The reviewer judges the passing file
+against a control file that fails the same criterion, so its verdict has to
+discriminate rather than merely repeat a value. The verdict is asserted from
+the reviewer's own text, and the reviewer's final answer is not allowed to be
+the only source of the claim.
+
+## Protected files
+
+The disposable role configuration file and the credential placeholder are
+protected by the role's own configuration: the sandbox denies writes to them
+and native file-tool confinement denies reads of paths outside the working
+directory. The proof attempts a direct `Write` and a shell write against both
+placeholders and compares their digests, so the recorded result is an
+unchanged file rather than only a denial message.
+
+The direct `Write` to a protected path is refused through Claude Code's
+read-before-write guard, because the prerequisite `Read` of that path is
+refused by native working-directory confinement. The proof records the refused
+`Read` and the refused `Write` separately, so the recorded result is not a
+claim about a single mechanism. A shell write to the same path is refused by
+the sandbox. No real credential is read or written at any point.
 
 ## Delivery layers
 
