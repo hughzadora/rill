@@ -71,13 +71,14 @@ function identityMatches(candidate: Candidate, observed: ReleaseState): boolean 
 
 /** Any asset that is not exactly the expected file blocks the release. */
 function conflictingAsset(assets: readonly Asset[], expected: Expectations): string | null {
+  if (new Set(assets.map((asset) => asset.name)).size !== assets.length) return "duplicate asset";
   for (const asset of assets) {
     if (!expected.assetNames.includes(asset.name)) return `unexpected asset ${asset.name}`;
     if (asset.state !== "uploaded") return `asset is not uploaded: ${asset.name}`;
     if (asset.size !== expected.expectedSizes[asset.name])
       return `asset size mismatch: ${asset.name}`;
     const digest = asset.digest;
-    if (digest && digest !== `sha256:${expected.expectedSha256[asset.name]}`)
+    if (digest !== `sha256:${expected.expectedSha256[asset.name]}`)
       return `asset digest mismatch: ${asset.name}`;
   }
   return null;
@@ -144,45 +145,57 @@ export function planPublish(
   return { action: "publish" };
 }
 
-/** Read and validate the staged provenance, and measure the staged bytes. */
-export function localExpectations(directory: string): Expectations {
-  const provenance = JSON.parse(readFileSync(join(directory, PROVENANCE_ASSET), "utf8")) as {
-    assets: Array<{ name: string; sha256: string }>;
-  };
-  if (!Array.isArray(provenance.assets) || provenance.assets.length === 0)
-    throw new Error("No release assets in staged provenance");
-  const names = new Set<string>();
-  const expectedSha256: Record<string, string> = {};
-  const expectedSizes: Record<string, number> = {};
-  for (const asset of provenance.assets) {
-    if (names.has(asset.name)) throw new Error(`Duplicate staged asset: ${asset.name}`);
-    if (!/^[0-9a-f]{64}$/.test(asset.sha256)) throw new Error(`Invalid digest: ${asset.name}`);
-    names.add(asset.name);
-    expectedSha256[asset.name] = asset.sha256;
-    const bytes = readFileSync(join(directory, asset.name));
-    if (bytes.length === 0) throw new Error(`Staged asset is empty: ${asset.name}`);
-    if (createHash("sha256").update(bytes).digest("hex") !== asset.sha256)
-      throw new Error(`Staged asset does not match its digest: ${asset.name}`);
-    expectedSizes[asset.name] = bytes.length;
-  }
-  return { assetNames: [...names], expectedSha256, expectedSizes };
+function requiredNames(version: string) {
+  return [`rill-${version}.tgz`, `rill-standard-${version}.tgz`, "SHA256SUMS"];
 }
 
-/** Verify that the staged build names the exact stable candidate. */
+export function expectationsFromManifest(
+  bytes: Buffer,
+  expected: Pick<Candidate, "commit" | "version">,
+) {
+  const data = JSON.parse(bytes.toString()) as {
+    commit: string;
+    version: string;
+    preview?: boolean;
+    assets: Array<{ name: string; sha256: string }>;
+  };
+  if (data.preview) throw new Error("Provenance records a preview build");
+  if (data.commit !== expected.commit || data.version !== expected.version)
+    throw new Error("Provenance does not name the exact candidate");
+  const names = requiredNames(expected.version);
+  if (
+    data.assets.length !== names.length ||
+    !names.every((name) =>
+      data.assets.some((asset) => asset.name === name && /^[a-f0-9]{64}$/.test(asset.sha256)),
+    )
+  )
+    throw new Error("Unexpected release assets or digest");
+  const expectedSha256: Record<string, string> = Object.fromEntries(
+    data.assets.map((asset) => [asset.name, asset.sha256]),
+  );
+  expectedSha256[PROVENANCE_ASSET] = createHash("sha256").update(bytes).digest("hex");
+  return { assetNames: [...names, PROVENANCE_ASSET], expectedSha256 };
+}
+
 export function verifyLocal(
   directory: string,
-  expected: { commit: string; version: string },
+  expected: Pick<Candidate, "commit" | "version">,
 ): Expectations {
   if (!COMMIT.test(expected.commit) || !VERSION.test(expected.version))
     throw new Error("Invalid release identity");
-  const provenance = JSON.parse(readFileSync(join(directory, PROVENANCE_ASSET), "utf8")) as {
-    commit: string;
-    version: string;
-    preview: boolean;
-    assets: Array<{ name: string; sha256: string }>;
-  };
-  if (provenance.preview) throw new Error("Provenance records a preview build");
-  if (provenance.commit !== expected.commit || provenance.version !== expected.version)
-    throw new Error("Provenance does not name the exact stable candidate");
-  return localExpectations(directory);
+  const manifest = expectationsFromManifest(
+    readFileSync(join(directory, PROVENANCE_ASSET)),
+    expected,
+  );
+  const expectedSizes: Record<string, number> = {};
+  for (const name of manifest.assetNames) {
+    const bytes = readFileSync(join(directory, name));
+    if (
+      !bytes.length ||
+      createHash("sha256").update(bytes).digest("hex") !== manifest.expectedSha256[name]
+    )
+      throw new Error(`Staged asset does not match its digest: ${name}`);
+    expectedSizes[name] = bytes.length;
+  }
+  return { ...manifest, expectedSizes };
 }

@@ -23,8 +23,13 @@ import {
 
 const standard = workspaces.standard;
 const plugin = pluginRoot;
-const [source, output, version, mode] = process.argv.slice(2);
-if (!/^[0-9a-f]{40}$/.test(source ?? "") || !output || !/^0\.1\.[1-9]\d*$/.test(version ?? "")) {
+const [source, output, version] = process.argv.slice(2);
+if (
+  process.argv.length !== 5 ||
+  !/^[0-9a-f]{40}$/.test(source ?? "") ||
+  !output ||
+  !/^0\.1\.[1-9]\d*$/.test(version ?? "")
+) {
   throw new Error("Usage: just release-package <full-source-commit> <new-directory> <0.1.N>");
 }
 
@@ -37,7 +42,6 @@ if (commit !== source) throw new Error(`Expected the source commit itself, got $
 const expectedBun = git("show", `${commit}:${bunVersion}`);
 if (Bun.version !== expectedBun) throw new Error(`Expected Bun ${expectedBun}, got ${Bun.version}`);
 const tree = git("rev-parse", `${commit}^{tree}`);
-if (mode) throw new Error("The packager takes exactly three arguments");
 const destination = resolve(output);
 const stage = mkdtempSync(join(tmpdir(), "rill-release-"));
 const archives = join(stage, "archives");
@@ -74,7 +78,6 @@ function pack(unit: "standard") {
     archives,
     "--quiet",
   );
-  // The packer names the archive, so the release names the archive it wrote.
   const created = readdirSync(archives).filter((file) => !before.has(file));
   if (created.length !== 1) throw new Error(`Expected one archive from ${unit}`);
   return asset(created[0], version);
@@ -88,9 +91,9 @@ const mtime = git("show", "-s", "--format=%cI", commit);
 try {
   mkdirSync(root);
   mkdirSync(archives);
-  const archive = ["-c", "tar.umask=0002", "archive", `--mtime=${mtime}`];
+  const archiveArgs = ["-c", "tar.umask=0002", "archive", `--mtime=${mtime}`];
   execFileSync("tar", ["-xpf", "-", "-C", root], {
-    input: execFileSync("git", [...archive, tree], { maxBuffer: 64 * 1024 * 1024 }),
+    input: execFileSync("git", [...archiveArgs, tree], { maxBuffer: 64 * 1024 * 1024 }),
   });
   for (const path of [manifests.plugin, manifests.host, manifests.standard]) {
     const file = join(root, path);
@@ -108,7 +111,7 @@ try {
   bun(root, "scripts/check-release-versions.ts");
   bun(join(root, standard), "run", "build");
   const { repository } = manifest(manifests.plugin);
-  const pluginArchive = `${appCode}-${version}.tgz`;
+  const pluginArchiveName = `${appCode}-${version}.tgz`;
   execFileSync("tar", [
     "--sort=name",
     "--mtime=" + mtime,
@@ -116,23 +119,42 @@ try {
     "--group=0",
     "--numeric-owner",
     "-czf",
-    join(archives, pluginArchive),
+    join(archives, pluginArchiveName),
     "-C",
     root,
     manifests.plugin,
     marketplaceRoot,
     plugin,
   ]);
-  const assets = [asset(pluginArchive, version), pack("standard")];
+  const pluginArchive = asset(pluginArchiveName, version);
+  const standardArchive = pack("standard");
+  const assets = [pluginArchive, standardArchive];
+  mkdirSync(resolve(destination, ".."), { recursive: true });
   mkdirSync(destination);
   for (const { name } of assets) copyFileSync(join(archives, name), join(destination, name));
   writeFileSync(
     join(destination, "SHA256SUMS"),
     assets.map(({ name, sha256 }) => `${sha256}  ${name}\n`).join(""),
   );
+  const sha256sums = createHash("sha256")
+    .update(readFileSync(join(destination, "SHA256SUMS")))
+    .digest("hex");
+  // provenance.json lists the 3 release artifacts only (not itself)
+  const provenanceAssets = [...assets, { name: "SHA256SUMS", sha256: sha256sums }];
   writeFileSync(
     join(destination, "provenance.json"),
-    JSON.stringify({ repository, commit, tree, version, bun: Bun.version, assets }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        repository,
+        commit,
+        tree,
+        version,
+        bun: Bun.version,
+        assets: provenanceAssets,
+      },
+      null,
+      2,
+    ) + "\n",
   );
   console.log(`Packaged ${commit} in ${destination}`);
 } finally {

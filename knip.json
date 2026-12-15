@@ -7,7 +7,6 @@
         "scripts/*.test.ts",
         "test/**/*.test.ts",
         "toolchain/*.ts",
-        "scripts/publish-release.ts",
         "scripts/release-sequence.ts",
         "scripts/check-release-versions.ts"
       ],

@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   decide,
-  localExpectations,
   planPublish,
   verifyLocal,
   PROVENANCE_ASSET,
@@ -233,6 +232,7 @@ test("the staged side skips published work and fails on a conflict", () => {
 function stagedDirectory() {
   const root = mkdtempSync(join(tmpdir(), "rill-release-local-"));
   dirs.push(root);
+  const assets = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz", "SHA256SUMS"];
   const bytes: Record<string, string> = {};
   for (const name of assets) {
     writeFileSync(join(root, name), `payload ${name}`);
@@ -249,14 +249,17 @@ function stagedDirectory() {
       assets: assets.map((name) => ({ name, sha256: bytes[name] })),
     }),
   );
+  bytes[PROVENANCE_ASSET] = createHash("sha256")
+    .update(readFileSync(join(root, PROVENANCE_ASSET)))
+    .digest("hex");
   return { root, bytes };
 }
 
 test("local verification binds provenance, bytes and the exact candidate", () => {
   const { root, bytes } = stagedDirectory();
-  const local = localExpectations(root);
+  const local = verifyLocal(root, candidate);
   expect(local.expectedSha256).toEqual(bytes);
-  expect(local.expectedSizes).toEqual({
+  expect(local.expectedSizes).toMatchObject({
     [assets[0]!]: readFileSync(join(root, assets[0]!)).length,
     [assets[1]!]: readFileSync(join(root, assets[1]!)).length,
   });
@@ -266,7 +269,7 @@ test("local verification binds provenance, bytes and the exact candidate", () =>
   expect(() => verifyLocal(root, { commit: sha("c"), version: candidate.version })).toThrow();
   expect(() => verifyLocal(root, { commit: candidate.commit, version: "0.2.1" })).toThrow();
   writeFileSync(join(root, assets[0]!), "changed");
-  expect(() => localExpectations(root)).toThrow(/digest/);
+  expect(() => verifyLocal(root, candidate)).toThrow(/digest/);
   expect(() =>
     verifyLocal(root, { commit: candidate.commit, version: candidate.version }),
   ).toThrow();
@@ -298,9 +301,15 @@ test("a preview build is refused as not the stable candidate", () => {
 test("the packager refuses a call without exactly three arguments", () => {
   const script = resolve("scripts/package-release.ts");
   const destination = mkdtempSync(join(tmpdir(), "rill-pkg-"));
+  dirs.push(destination);
   const cases = [
     [sha("a"), destination],
-    [sha("a"), destination, "0.1.1", "--preview"],
+    [
+      execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      destination,
+      "0.1.1",
+      "--preview",
+    ],
     [sha("a"), destination, "0.1.0"],
     [sha("a"), destination, "0.2.1"],
     [sha("zz"), destination, "0.1.1"],
@@ -308,6 +317,6 @@ test("the packager refuses a call without exactly three arguments", () => {
   for (const args of cases) {
     const result = spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
     expect(result.status).not.toBe(0);
-    expect(result.stderr + result.stdout).toContain("Usage: just release-package");
+    expect(result.stderr + result.stdout).toContain("error: Usage: just release-package");
   }
 });

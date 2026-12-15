@@ -46,7 +46,8 @@ static, dynamic and CommonJS imports of package manifests.
 
 After changing metadata run `just metadata-sync`, then `just metadata-check`.
 The latter compares without writing; no build hook rewrites source. Sync
-preserves package versions and derives the plugin and marketplace manifests.
+mirrors the plugin version into Standard and derives the plugin and
+marketplace manifests.
 `just pins` checks the actual pinned inventory against the Standard baseline.
 
 `just api` starts the private Bun API on loopback (default port 3000; set

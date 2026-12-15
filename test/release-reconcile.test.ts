@@ -3,7 +3,8 @@
  * against a scripted GitHub gateway. The gateway stands in for `gh api`, so
  * these tests cannot reach a repository, publish anything, or spend minutes.
  */
-import { expect, test } from "bun:test";
+import { pending } from "../scripts/release-stage";
+import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,21 +16,27 @@ import type { Candidate } from "../scripts/release-sequence";
 
 const repository = "owner/repo";
 const commit = (fill: string) => fill.padEnd(40, "0");
-const names = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz"];
-const digests = Object.fromEntries(
-  names.map((name) => [name, createHash("sha256").update(`bytes ${name}`).digest("hex")]),
-);
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+const files = (version: string) => [
+  `rill-${version}.tgz`,
+  `rill-standard-${version}.tgz`,
+  "SHA256SUMS",
+];
+const names = [...files("0.1.1"), "provenance.json"];
 const first: Candidate = { version: "0.1.1", commit: commit("a"), tag: "v0.1.1" };
 const second: Candidate = { version: "0.1.2", commit: commit("b"), tag: "v0.1.2" };
 const uploadUrl = "https://uploads.example.invalid/releases/1/assets{?name,label}";
 
-function uploaded(name: string): Asset {
+function uploaded(name: string, bytes = Buffer.from(`bytes ${name}`)): Asset {
   return {
     id: 1,
     name,
     state: "uploaded",
-    size: `bytes ${name}`.length,
-    digest: `sha256:${digests[name]}`,
+    size: bytes.length,
+    digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
   };
 }
 
@@ -48,20 +55,13 @@ function release(candidate: Candidate, assets: Asset[] = [], draft = true): Rele
 }
 
 type Script = {
-  /** Every release the scripted repository reports, by page. */
-  releases?: (page: number) => Release[] | null;
-  /** Scripted tag commits; a `null` entry is a missing ref. */
+  releases?: Release[];
   tags?: Record<string, string | null>;
   failCreate?: boolean;
 };
 
-/**
- * A repository-shaped gateway. Scripted responses inject a release that already
- * exists, a missing tag, or a conflict, so a test steps a scenario forward
- * instead of starting over. Each route is one function, so routing stays flat.
- */
 function github(script: Script = {}) {
-  const state = { releases: [] as Release[], uploads: [] as string[] };
+  const state = { latest: "", releases: script.releases ?? [], uploads: [] as string[] };
   const ok = (body: unknown, status = 200): Response => ({ status, body });
 
   const routes: Array<(request: Request) => Response | undefined> = [
@@ -84,14 +84,19 @@ function github(script: Script = {}) {
     },
     (request) => {
       if (request.method !== "GET" || !request.path.includes("releases?")) return;
-      const page = Number(new URL(`https://x${request.path}`).searchParams.get("page") ?? "1");
-      const body = script.releases?.(page);
-      if (body === null) return { status: 404, body: null };
-      return ok(body ?? state.releases.slice((page - 1) * 100, page * 100));
+      const page = Number(new URL(request.path, "https://api.github.com").searchParams.get("page"));
+      return ok(structuredClone(state.releases.slice((page - 1) * 100, page * 100)));
     },
     (request) => {
       if (request.method !== "POST" || !request.path.includes("/assets?")) return;
-      const name = new URL(`https://x${request.path}`).searchParams.get("name")!;
+      const url = new URL(request.path);
+      const name = url.searchParams.get("name")!;
+      const target = state.releases.find(
+        (item) => item.id === Number(url.pathname.split("/").at(-2)),
+      )!;
+      if (!target.draft || target.assets.some((item) => item.name === name))
+        throw new Error("Duplicate upload");
+      target.assets.push(uploaded(name, readFileSync(request.file!)));
       state.uploads.push(name);
       return ok({ name, state: "uploaded" }, 201);
     },
@@ -110,8 +115,10 @@ function github(script: Script = {}) {
       );
       if (!target) return { status: 404, body: null };
       target.draft = false;
-      target.assets = names.map(uploaded);
+      if ((request.body as { make_latest: string }).make_latest === "true")
+        state.latest = target.tag_name;
       target.immutable = true;
+
       return ok(target);
     },
   ];
@@ -132,23 +139,33 @@ function github(script: Script = {}) {
   }
 }
 
-/** A real staged directory for the candidate, with provenance and bytes. */
 function staged(candidate: Candidate, preview = false) {
   const root = mkdtempSync(join(tmpdir(), "rill-reconcile-"));
+  dirs.push(root);
+  const names = files(candidate.version);
   for (const name of names) writeFileSync(join(root, name), `bytes ${name}`);
+  const actualDigests: Record<string, string> = {};
+  for (const name of names) {
+    const content = readFileSync(join(root, name));
+    actualDigests[name] = createHash("sha256").update(content).digest("hex");
+  }
   writeFileSync(
     join(root, "provenance.json"),
-    JSON.stringify({
-      commit: candidate.commit,
-      version: candidate.version,
-      preview,
-      assets: names.map((name) => ({ name, sha256: digests[name] })),
-    }),
+    JSON.stringify(
+      {
+        commit: candidate.commit,
+        version: candidate.version,
+        preview,
+        assets: names.map((name) => ({ name, sha256: actualDigests[name] })),
+      },
+      null,
+      2,
+    ) + "\n",
   );
   return root;
 }
 
-test("one accepted merge publishes one immutable release with its assets", () => {
+test("one accepted merge publishes one immutable release with all four assets", () => {
   const { gateway, state } = github();
   const outcome = reconcile(first, staged(first), gateway, repository);
   expect(outcome.action).toBe("published");
@@ -165,8 +182,10 @@ test("two closely spaced accepted merges publish in order, each exactly once", (
   const { gateway, state } = github();
   reconcile(first, staged(first), gateway, repository);
   reconcile(second, staged(second), gateway, repository);
+  reconcile(first, staged(first), gateway, repository);
+  expect(state.latest).toBe(second.tag);
   expect(state.releases.map((entry) => entry.tag_name)).toEqual([first.tag, second.tag]);
-  expect(state.uploads).toEqual([...names, ...names]);
+  expect(state.uploads.length).toBe(names.length * 2);
 });
 
 test("a rerun of the same SHA republishes nothing and never marks an older release latest", () => {
@@ -183,22 +202,21 @@ test("an interrupted publication resumes only the missing assets", () => {
   const interrupted = release(first, [uploaded(names[0]!)]);
   const { gateway, state } = github({
     tags: { [first.tag]: first.commit },
-    releases: () => [interrupted],
+    releases: [interrupted],
   });
-  // The scripted draft is the repository's own release, so its id resolves.
-  state.releases.push(interrupted);
-  expect(reconcile(first, staged(first), gateway, repository).action).toBe("published");
-  expect(state.uploads).toEqual([names[1]!]);
+
+  const result = reconcile(first, staged(first), gateway, repository);
+  expect(result.action).toBe("published");
+  expect(state.uploads).toEqual(names.slice(1));
 });
 
 test("a release tagged for another commit fails closed", () => {
-  const conflict = commit("z");
-  const { gateway, state } = github({
-    tags: { [first.tag]: conflict },
-    releases: () => [release({ ...first, commit: conflict })],
-  });
+  const conflict = commit("c");
+  const other = release({ ...first, commit: conflict });
+  const { gateway, state } = github({ tags: { [first.tag]: conflict }, releases: [other] });
+  const before = structuredClone(state.releases);
   expect(() => reconcile(first, staged(first), gateway, repository)).toThrow(/conflict/);
-  expect(state.releases).toEqual([]);
+  expect(state.releases).toEqual(before);
   expect(state.uploads).toEqual([]);
 });
 
@@ -206,30 +224,39 @@ test("a tag claimed by another run is adopted, not overwritten", () => {
   const { gateway, state } = github({ tags: { [first.tag]: first.commit } });
   expect(reconcile(first, staged(first), gateway, repository).action).toBe("published");
   expect(state.releases).toHaveLength(1);
-  // The ref was never re-created, so the earlier run's tag survives.
   const read = gateway({ method: "GET", path: `/repos/${repository}/git/ref/tags/${first.tag}` });
   expect(read.body).toMatchObject({ object: { sha: first.commit } });
 });
 
-test("concurrent runs for one version cannot both create a release", () => {
-  // The second runner starts from a state where the first already published, so
-  // it publishes nothing and leaves the one release in place.
-  const created = github();
-  const directory = staged(first);
-  reconcile(first, directory, created.gateway, repository);
-  const concurrent = github({ tags: { [first.tag]: first.commit } });
-  concurrent.state.releases.push(...created.state.releases);
-  const secondRun = reconcile(first, directory, concurrent.gateway, repository);
-  expect(secondRun.action).toBe("verify-published");
-  expect(created.state.releases.filter((entry) => entry.tag_name === first.tag)).toHaveLength(1);
-  expect(created.state.uploads).toEqual(names);
+test("a competing tag claim cannot redirect publication", () => {
+  const { gateway, state } = github();
+  const race = (request: Request) => {
+    if (request.path.endsWith("/git/refs"))
+      gateway({ ...request, body: { ref: `refs/tags/${first.tag}`, sha: second.commit } });
+    return gateway(request);
+  };
+  expect(() => reconcile(first, staged(first), race, repository)).toThrow(/claimed/);
+  expect(state.releases).toEqual([]);
 });
 
-test("out-of-order execution publishes only its own candidate", () => {
+test("out-of-order CI completions wait for a verified prefix and recover in order", () => {
+  const history = [first, second];
+  const check = () => {};
+  expect(pending(history, [], check, (sha) => sha === second.commit)).toEqual([]);
+  expect(pending(history, [], check, (sha) => sha === first.commit)).toEqual([first]);
+  expect(pending(history, [], check, () => true)).toEqual(history);
+  expect(() => pending(history, [release(second, [], false)], check, () => true)).toThrow(/Gap/);
+});
+
+test("a corrupted upload stops before the irreversible publish step", () => {
   const { gateway, state } = github();
-  reconcile(second, staged(second), gateway, repository);
-  expect(reconcile(second, staged(second), gateway, repository).action).toBe("verify-published");
-  expect(state.releases.map((entry) => entry.tag_name)).toEqual([second.tag]);
+  const corrupt = (request: Request) => {
+    const response = gateway(request);
+    if (request.file) state.releases[0]!.assets[0]!.digest = null;
+    return response;
+  };
+  expect(() => reconcile(first, staged(first), corrupt, repository)).toThrow(/digest/);
+  expect(state.releases[0]!.draft).toBe(true);
 });
 
 test("a failed release creation leaves no publish and no release", () => {

@@ -18,7 +18,7 @@ concurrency:
   # One serialized publication queue per repository. A superseded wake-up is
   # cancelled by the default queue behaviour, so it cannot publish a stale
   # sequence; the next run re-reads the current tip.
-  group: main-release
+  group: main-release-${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && 'verified' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -35,6 +35,7 @@ jobs:
       # no `contents: write`: the code it stages cannot reach the token that
       # publishes.
       actions: read
+      contents: read
     outputs:
       staged: ${{ steps.plan.outputs.staged }}
     steps:
@@ -45,6 +46,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Select the verified revision from main history
+        env:
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$TRIGGER_SHA" origin/main
+          git switch --detach "$TRIGGER_SHA"
+
       - name: Install pinned Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -54,36 +63,51 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           main=$(git rev-parse origin/main)
-          test "$(git rev-parse "$TRIGGER_SHA^{commit}")" = "$TRIGGER_SHA"
-          git merge-base --is-ancestor "$TRIGGER_SHA" "$main"
-          # A wake-up from an older successful run cannot publish newer commits
-          # or regress `latest`; every candidate is checked at its own SHA.
-          if bun scripts/release-stage.ts "$main"; then
-            echo "staged=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "staged=false" >> "$GITHUB_OUTPUT"
-            exit 1
-          fi
+          bun scripts/release-stage.ts "$main" "$RUNNER_TEMP/staged"
+          if test -d "$RUNNER_TEMP/staged"; then echo 'staged=true' >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload staged assets
+        if: steps.plan.outputs.staged == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/staged
+          if-no-files-found: error
+          retention-days: 1
 
   publish:
     needs: stage
     if: needs.stage.outputs.staged == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Only this job holds `contents: write`, and it never runs checked-out code.
+    # Only the publisher gets write access. It does not build or run staged files.
     permissions:
       contents: write
+      actions: read
     steps:
-      - name: Check out the trusted default branch
+      - name: Download staged plan and assets
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/staged
+
+      - name: Check out the verified publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Select the verified revision from main history
+        env:
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$TRIGGER_SHA" origin/main
+          git switch --detach "$TRIGGER_SHA"
 
       - name: Install pinned Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -93,5 +117,4 @@ jobs:
       - name: Publish in plan order
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_PLAN: ${{ runner.temp }}/release-plan.json
-        run: bun scripts/release-publish.ts
+        run: bun scripts/release-publish.ts "$(git rev-parse origin/main)" "$RUNNER_TEMP/staged"

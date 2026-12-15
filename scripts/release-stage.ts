@@ -1,35 +1,25 @@
-/**
- * Stage every unpublished release candidate for the trusted main tip.
- *
- * This is the unprivileged half of publication. It runs without a
- * `contents: write` token, so the checked-out source it packages can never
- * reach the credential that publishes. It recomputes the candidate list from
- * the immutable baseline, requires a successful exact-SHA `verify` check for
- * each candidate, stops at the first one that lacks it, and writes an ordered
- * plan the privileged publisher consumes.
- */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decide, localExpectations, planPublish, type Release } from "./release-reconcile";
-import { sequence } from "./release-sequence";
+import {
+  decide,
+  expectationsFromManifest,
+  planPublish,
+  PROVENANCE_ASSET,
+  verifyLocal,
+  type Release,
+} from "./release-reconcile";
+import { sequence, type Candidate } from "./release-sequence";
 
-const [mainTip] = process.argv.slice(2);
-if (!mainTip || !/^[0-9a-f]{40}$/.test(mainTip))
-  throw new Error("Usage: release-stage.ts <40-hex-main-tip>");
 const repository = process.env.GITHUB_REPOSITORY;
-if (!repository) throw new Error("GITHUB_REPOSITORY is required");
-const workspace = process.env.RUNNER_TEMP ?? tmpdir();
-const gh = (args: string[]) => execFileSync("gh", args, { encoding: "utf8" }).trim();
+const gh = (args: string[]) =>
+  execFileSync("gh", args, { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }).trim();
 
-/** A successful `verify` check on the exact SHA is the only accepted proof. */
 function verified(commit: string): boolean {
   const runs = gh([
     "api",
-    `/repos/${repository}/actions/runs?head_sha=${commit}&event=push&status=success`,
+    `/repos/${repository}/actions/workflows/ci.yml/runs?head_sha=${commit}&event=push&branch=main&per_page=1`,
     "--jq",
-    `.workflow_runs[] | select(.name == "ci" and .head_branch == "main" and .head_repository.full_name == "${repository}") | .id`,
+    `.workflow_runs[] | select(.conclusion == "success" and .head_sha == "${commit}" and .head_branch == "main" and .head_repository.full_name == "${repository}") | .id`,
   ]);
   if (!runs) return false;
   for (const id of runs.split("\n")) {
@@ -44,58 +34,87 @@ function verified(commit: string): boolean {
   return false;
 }
 
-function releaseOf(tag: string): Release | null {
-  const body = gh([
+function checkPublished(candidate: Candidate, release: Release) {
+  const tagCommit = execFileSync("git", ["rev-parse", `refs/tags/${candidate.tag}^{commit}`], {
+    encoding: "utf8",
+  }).trim();
+  const asset = release.assets.find((item) => item.name === PROVENANCE_ASSET);
+  if (!asset) throw new Error(`Missing provenance for ${candidate.tag}`);
+  const bytes = execFileSync("gh", [
     "api",
-    `/repos/${repository}/releases?per_page=100`,
-    "--jq",
-    `[.[] | select(.tag_name == "${tag}")] | if length > 1 then error("ambiguous ${tag}") else .[0] // null end`,
+    "-H",
+    "Accept: application/octet-stream",
+    `/repos/${repository}/releases/assets/${asset.id}`,
   ]);
-  const release = JSON.parse(body) as Release | null;
-  if (!release) return null;
-  if (release.tag_name !== tag || typeof release.target_commitish !== "string")
-    throw new Error(`Release ${tag} has no usable target`);
-  return release;
-}
-
-const root = process.cwd();
-const plan: Array<{ version: string; commit: string }> = [];
-const staged: string[] = [];
-for (const candidate of sequence(root, mainTip)) {
-  const release = releaseOf(candidate.tag);
-  const intent = planPublish(candidate, release);
-  console.log(`${candidate.tag} ${candidate.commit} ${intent.action}`);
-  if (intent.action === "fail")
-    throw new Error(`Release conflict for ${candidate.tag}: ${intent.reason}`);
-  if (intent.action === "skip") continue;
-  // Publication follows verification of the exact candidate, so a pending or
-  // failed predecessor stops the run rather than being skipped over.
-  if (!verified(candidate.commit))
-    throw new Error(`No successful exact-SHA verification for ${candidate.commit}`);
-  const directory = join(workspace, `release-${candidate.version}`);
-  mkdirSync(directory, { recursive: true });
-  execFileSync(process.execPath, [
-    join(root, "scripts/package-release.ts"),
-    candidate.commit,
-    directory,
-    candidate.version,
-  ]);
-  // The staged copy is checked against the same native state the publisher
-  // reads, so a conflict fails here instead of in the privileged job.
+  const manifest = expectationsFromManifest(bytes, candidate);
+  const expectedSizes = Object.fromEntries(release.assets.map((item) => [item.name, item.size]));
+  expectedSizes[PROVENANCE_ASSET] = bytes.length;
   const decision = decide({
     candidate,
-    observed: { tagCommit: release?.target_commitish ?? null, release },
-    expectations: localExpectations(directory),
+    observed: { tagCommit, release },
+    expectations: { ...manifest, expectedSizes },
   });
-  if (decision.action === "block")
-    throw new Error(`Release conflict for ${candidate.tag}: ${decision.reason}`);
-  if (decision.action === "verify-published") continue;
-  plan.push({ version: candidate.version, commit: candidate.commit });
-  staged.push(directory);
+  if (decision.action !== "verify-published")
+    throw new Error(`Invalid published release ${candidate.tag}`);
 }
-if (plan.length)
-  writeFileSync(
-    join(workspace, "release-plan.json"),
-    JSON.stringify({ plan, staged }, null, 2) + "\n",
-  );
-console.log(`Staged ${plan.length} release(s)`);
+
+export function pending(
+  history: Candidate[],
+  releases: Release[],
+  check: typeof checkPublished,
+  success: typeof verified,
+) {
+  const remaining: Candidate[] = [];
+  for (const candidate of history) {
+    const matches = releases.filter((item) => item.tag_name === candidate.tag);
+    if (matches.length > 1) throw new Error(`Duplicate releases for ${candidate.tag}`);
+    const release = matches[0] ?? null;
+    const intent = planPublish(candidate, release);
+    if (intent.action === "fail") throw new Error(`Release conflict: ${intent.reason}`);
+    if (intent.action === "skip") {
+      if (remaining.length) throw new Error("Gap in release sequence");
+      check(candidate, release!);
+    } else remaining.push(candidate);
+  }
+  const ready: Candidate[] = [];
+  for (const candidate of remaining) {
+    if (!success(candidate.commit)) break;
+    ready.push(candidate);
+  }
+  return ready;
+}
+
+export function candidates(tip: string) {
+  if (!repository) throw new Error("GITHUB_REPOSITORY is required");
+  const history = sequence(process.cwd(), tip);
+  const releases = (
+    JSON.parse(
+      gh(["api", "--paginate", "--slurp", `/repos/${repository}/releases?per_page=100`]),
+    ) as Release[][]
+  ).flat();
+  const published = releases.filter((item) => !item.draft);
+  if (published.some((item) => !history.some((entry) => entry.tag === item.tag_name)))
+    throw new Error("Unexpected published version");
+  const ready = pending(history, releases, checkPublished, verified);
+  if (
+    published.length &&
+    gh(["api", `/repos/${repository}/releases/latest`, "--jq", ".tag_name"]) !==
+      history[published.length - 1]!.tag
+  )
+    throw new Error("Unexpected latest release");
+  return ready;
+}
+
+if (import.meta.main) {
+  const [tip, root] = process.argv.slice(2);
+  if (!tip || !root) throw new Error("Expected main tip and staging directory");
+  for (const candidate of candidates(tip)) {
+    const directory = join(root, candidate.version);
+    execFileSync(
+      process.execPath,
+      ["scripts/package-release.ts", candidate.commit, directory, candidate.version],
+      { stdio: "inherit" },
+    );
+    verifyLocal(directory, candidate);
+  }
+}
