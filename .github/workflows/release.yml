@@ -18,26 +18,23 @@ concurrency:
   # One serialized publication queue per repository. A superseded wake-up is
   # cancelled by the default queue behaviour, so it cannot publish a stale
   # sequence; the next run re-reads the current tip.
-  group: main-release-${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && 'verified' || github.run_id }}
+  group: main-release-${{ github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event) && 'verified' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   stage:
     if: >-
-      github.event.workflow_run.event == 'push' &&
+      contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event) &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      # This job installs dependencies and runs checked-out source, so it holds
-      # no `contents: write`: the code it stages cannot reach the token that
-      # publishes.
       actions: read
       contents: read
     outputs:
-      staged: ${{ steps.plan.outputs.staged }}
+      candidates: ${{ steps.plan.outputs.candidates }}
     steps:
       - name: Check out the trusted default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -59,28 +56,61 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      - name: Stage the linear release sequence from the baseline
+      - name: Select the verified prefix
         id: plan
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          main=$(git rev-parse origin/main)
-          bun scripts/release-stage.ts "$main" "$RUNNER_TEMP/staged"
-          if test -d "$RUNNER_TEMP/staged"; then echo 'staged=true' >> "$GITHUB_OUTPUT"; fi
+          candidates=$(bun scripts/release-stage.ts "$(git rev-parse origin/main)")
+          echo "candidates=$candidates" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: stage
+    if: needs.stage.outputs.candidates != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.stage.outputs.candidates) }}
+    steps:
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select the verified revision from main history
+        env:
+          TRIGGER_SHA: ${{ matrix.commit }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$TRIGGER_SHA" origin/main
+          git switch --detach "$TRIGGER_SHA"
+
+      - name: Install pinned Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Package the exact candidate with its own toolchain
+        env:
+          VERSION: ${{ matrix.version }}
+        run: bun scripts/package-release.ts "$(git rev-parse HEAD)" "$RUNNER_TEMP/package" "$VERSION"
 
       - name: Upload staged assets
-        if: steps.plan.outputs.staged == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: release-plan
-          path: ${{ runner.temp }}/staged
+          name: release-${{ matrix.version }}
+          path: ${{ runner.temp }}/package
           if-no-files-found: error
           retention-days: 1
 
   publish:
-    needs: stage
-    if: needs.stage.outputs.staged == 'true'
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Only the publisher gets write access. It does not build or run staged files.
@@ -88,10 +118,10 @@ jobs:
       contents: write
       actions: read
     steps:
-      - name: Download staged plan and assets
+      - name: Download versioned assets
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-plan
+          pattern: release-*
           path: ${{ runner.temp }}/staged
 
       - name: Check out the verified publisher

@@ -142,26 +142,29 @@ flowchart LR
 
 ### 第 1 步：注册 marketplace 并安装
 
+Use the latest immutable GitHub release, not a checkout of `main`. The first
+install requires `gh`, `tar` and Claude Code. Keep the extracted
+marketplace directory. Until the first release, use the local preview below.
+
 ```sh
-claude plugin marketplace add hughzadora/rill
+set -eu
+repo=hughzadora/rill
+tag=$(gh release view -R "$repo" --json tagName -q .tagName)
+archive="rill-${tag#v}.tgz"
+market="$HOME/.local/share/rill/$tag"
+mkdir -p "$market"
+gh release download "$tag" -R "$repo" -p "$archive" -D "$market"
+gh release verify-asset "$tag" "$market/$archive" -R "$repo"
+tar -xzf "$market/$archive" -C "$market"
+claude plugin marketplace add "$market"
 claude plugin install rill@rill
-```
-
-启动一个新的 Claude Code 会话，确认插件已启用：
-
-```sh
 claude plugin list
-claude plugin details rill@rill
 ```
 
 ### 第 2 步：保持更新
 
-```sh
-claude plugin marketplace update rill
-claude plugin update rill@rill
-```
-
-更新后重启 Claude Code。卸载用 `claude plugin uninstall rill@rill`；安装损坏时先卸载再重装。
+For a newer version, remove the old registration with `claude plugin
+marketplace remove rill`, then repeat step 1 and restart Claude Code.
 
 ### 第 3 步：在仓库里用起来
 

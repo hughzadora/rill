@@ -208,8 +208,9 @@ so one accepted merge produces one release candidate. A push to `main` runs
 trusted first-parent history from `v0.1.0`.
 
 For each unpublished candidate, the reconciler requires a successful exact-SHA
-CI run, stages a deterministic build with `bun scripts/package-release.ts
-<full-sha> <new-directory> <0.1.N>`, verifies it, and publishes only after
+CI run. Each matrix job uses its own commit and Bun pin to build with
+`bun scripts/package-release.ts
+<full-sha> <new-directory> <0.1.N>`. A single publisher proceeds only after
 checking the tag target, asset names, sizes and digests. A matching published
 release is a no-op; a partial draft resumes only its missing assets. Wrong
 targets, digests, sizes, missing checks and non-immutable releases fail closed.

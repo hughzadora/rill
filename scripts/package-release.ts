@@ -59,15 +59,14 @@ function manifest(path: string) {
   return data;
 }
 
-function asset(name: string, version: string) {
-  const sha256 = createHash("sha256")
-    .update(readFileSync(join(archives, name)))
-    .digest("hex");
-  return { name, version, sha256, commit };
+function asset(name: string) {
+  const bytes = readFileSync(join(archives, name));
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { name, sha256, size: bytes.length };
 }
 
 function pack(unit: "standard") {
-  const { version } = manifest(manifests[unit]);
+  manifest(manifests[unit]);
   const before = new Set(readdirSync(archives));
   bun(
     join(root, workspaces[unit]),
@@ -80,7 +79,7 @@ function pack(unit: "standard") {
   );
   const created = readdirSync(archives).filter((file) => !before.has(file));
   if (created.length !== 1) throw new Error(`Expected one archive from ${unit}`);
-  return asset(created[0], version);
+  return asset(created[0]);
 }
 
 // Bun preserves file permissions in tar headers, including generated declarations.
@@ -126,7 +125,7 @@ try {
     marketplaceRoot,
     plugin,
   ]);
-  const pluginArchive = asset(pluginArchiveName, version);
+  const pluginArchive = asset(pluginArchiveName);
   const standardArchive = pack("standard");
   const assets = [pluginArchive, standardArchive];
   mkdirSync(resolve(destination, ".."), { recursive: true });
@@ -136,11 +135,15 @@ try {
     join(destination, "SHA256SUMS"),
     assets.map(({ name, sha256 }) => `${sha256}  ${name}\n`).join(""),
   );
-  const sha256sums = createHash("sha256")
-    .update(readFileSync(join(destination, "SHA256SUMS")))
-    .digest("hex");
-  // provenance.json lists the 3 release artifacts only (not itself)
-  const provenanceAssets = [...assets, { name: "SHA256SUMS", sha256: sha256sums }];
+  const sums = readFileSync(join(destination, "SHA256SUMS"));
+  const provenanceAssets = [
+    ...assets,
+    {
+      name: "SHA256SUMS",
+      size: sums.length,
+      sha256: createHash("sha256").update(sums).digest("hex"),
+    },
+  ];
   writeFileSync(
     join(destination, "provenance.json"),
     JSON.stringify(

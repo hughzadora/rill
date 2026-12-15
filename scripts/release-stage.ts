@@ -1,11 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import {
   decide,
   expectationsFromManifest,
   planPublish,
   PROVENANCE_ASSET,
-  verifyLocal,
   type Release,
 } from "./release-reconcile";
 import { sequence, type Candidate } from "./release-sequence";
@@ -21,17 +19,26 @@ function verified(commit: string): boolean {
     "--jq",
     `.workflow_runs[] | select(.conclusion == "success" and .head_sha == "${commit}" and .head_branch == "main" and .head_repository.full_name == "${repository}") | .id`,
   ]);
-  if (!runs) return false;
-  for (const id of runs.split("\n")) {
-    const conclusion = gh([
+  if (runs) return successfulJob(runs, "verify");
+  const recovery = gh([
+    "api",
+    "--paginate",
+    `/repos/${repository}/actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=main&status=success&per_page=100`,
+    "--jq",
+    `.workflow_runs[] | select(.head_repository.full_name == "${repository}") | .id`,
+  ]);
+  return recovery.split("\n").some((id) => id !== "" && successfulJob(id, `recover ${commit}`));
+}
+
+function successfulJob(id: string, name: string) {
+  return (
+    gh([
       "api",
       `/repos/${repository}/actions/runs/${id}/jobs`,
       "--jq",
-      '[.jobs[] | select(.name == "verify") | .conclusion] | if length == 1 then .[0] else "multiple" end',
-    ]);
-    if (conclusion === "success") return true;
-  }
-  return false;
+      `[.jobs[] | select(.name == "${name}") | .conclusion] | if length == 1 then .[0] else "multiple" end`,
+    ]) === "success"
+  );
 }
 
 function checkPublished(candidate: Candidate, release: Release) {
@@ -47,13 +54,7 @@ function checkPublished(candidate: Candidate, release: Release) {
     `/repos/${repository}/releases/assets/${asset.id}`,
   ]);
   const manifest = expectationsFromManifest(bytes, candidate);
-  const expectedSizes = Object.fromEntries(release.assets.map((item) => [item.name, item.size]));
-  expectedSizes[PROVENANCE_ASSET] = bytes.length;
-  const decision = decide({
-    candidate,
-    observed: { tagCommit, release },
-    expectations: { ...manifest, expectedSizes },
-  });
+  const decision = decide({ candidate, observed: { tagCommit, release }, expectations: manifest });
   if (decision.action !== "verify-published")
     throw new Error(`Invalid published release ${candidate.tag}`);
 }
@@ -106,15 +107,7 @@ export function candidates(tip: string) {
 }
 
 if (import.meta.main) {
-  const [tip, root] = process.argv.slice(2);
-  if (!tip || !root) throw new Error("Expected main tip and staging directory");
-  for (const candidate of candidates(tip)) {
-    const directory = join(root, candidate.version);
-    execFileSync(
-      process.execPath,
-      ["scripts/package-release.ts", candidate.commit, directory, candidate.version],
-      { stdio: "inherit" },
-    );
-    verifyLocal(directory, candidate);
-  }
+  const tip = process.argv[2];
+  if (!tip) throw new Error("Expected main tip");
+  console.log(JSON.stringify(candidates(tip)));
 }

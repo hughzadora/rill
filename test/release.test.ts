@@ -28,7 +28,11 @@ afterEach(() => {
 
 const sha = (fill: string) => fill.padEnd(40, "0");
 
-const candidate: Candidate = { version: "0.1.1", commit: sha("a"), tag: "v0.1.1" };
+const candidate: Candidate = {
+  version: "0.1.1",
+  commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  tag: "v0.1.1",
+};
 const newer: Candidate = { version: "0.1.2", commit: sha("b"), tag: "v0.1.2" };
 const assets = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz"];
 const digests = Object.fromEntries(assets.map((name) => [name, "b".repeat(64)]));
@@ -235,7 +239,15 @@ function stagedDirectory() {
   const assets = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz", "SHA256SUMS"];
   const bytes: Record<string, string> = {};
   for (const name of assets) {
-    writeFileSync(join(root, name), `payload ${name}`);
+    writeFileSync(
+      join(root, name),
+      name === "SHA256SUMS"
+        ? assets
+            .slice(0, 2)
+            .map((file) => `${bytes[file]}  ${file}\n`)
+            .join("")
+        : `payload ${name}`,
+    );
     bytes[name] = createHash("sha256")
       .update(readFileSync(join(root, name)))
       .digest("hex");
@@ -244,9 +256,16 @@ function stagedDirectory() {
     join(root, PROVENANCE_ASSET),
     JSON.stringify({
       commit: candidate.commit,
+      tree: execFileSync("git", ["rev-parse", `${candidate.commit}^{tree}`], {
+        encoding: "utf8",
+      }).trim(),
       version: candidate.version,
       preview: false,
-      assets: assets.map((name) => ({ name, sha256: bytes[name] })),
+      assets: assets.map((name) => ({
+        name,
+        sha256: bytes[name],
+        size: readFileSync(join(root, name)).length,
+      })),
     }),
   );
   bytes[PROVENANCE_ASSET] = createHash("sha256")
@@ -283,6 +302,9 @@ test("a preview build is refused as not the stable candidate", () => {
     join(root, PROVENANCE_ASSET),
     JSON.stringify({
       commit: candidate.commit,
+      tree: execFileSync("git", ["rev-parse", `${candidate.commit}^{tree}`], {
+        encoding: "utf8",
+      }).trim(),
       version: candidate.version,
       preview: true,
       assets: assets.map((name) => ({

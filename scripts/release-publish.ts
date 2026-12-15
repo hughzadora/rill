@@ -11,8 +11,12 @@ if (!root || !tip || !repository)
 const ready = candidates(tip);
 const staged = new Set(readdirSync(root));
 for (const candidate of ready) {
-  if (!staged.has(candidate.version)) break;
-  console.log(reconcile(candidate, join(root, candidate.version), ghGateway(), repository));
-  staged.delete(candidate.version);
+  const directory = `release-${candidate.version}`;
+  if (!staged.has(directory)) break;
+  console.log(reconcile(candidate, join(root, directory), ghGateway(), repository));
+  const latest = ghGateway()({ method: "GET", path: `/repos/${repository}/releases/latest` });
+  if (latest.status !== 200 || (latest.body as { tag_name: string }).tag_name !== candidate.tag)
+    throw new Error("Latest release mismatch");
+  staged.delete(directory);
 }
 if (staged.size) throw new Error("Staged versions do not match verified main history");

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 /**
  * The reconciliation paths #6 requires, driven through the real reconciler
  * against a scripted GitHub gateway. The gateway stands in for `gh api`, so
@@ -26,8 +27,16 @@ const files = (version: string) => [
   "SHA256SUMS",
 ];
 const names = [...files("0.1.1"), "provenance.json"];
-const first: Candidate = { version: "0.1.1", commit: commit("a"), tag: "v0.1.1" };
-const second: Candidate = { version: "0.1.2", commit: commit("b"), tag: "v0.1.2" };
+const first: Candidate = {
+  version: "0.1.1",
+  commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  tag: "v0.1.1",
+};
+const second: Candidate = {
+  version: "0.1.2",
+  commit: execFileSync("git", ["rev-parse", "HEAD~1"], { encoding: "utf8" }).trim(),
+  tag: "v0.1.2",
+};
 const uploadUrl = "https://uploads.example.invalid/releases/1/assets{?name,label}";
 
 function uploaded(name: string, bytes = Buffer.from(`bytes ${name}`)): Asset {
@@ -146,6 +155,14 @@ function staged(candidate: Candidate, preview = false) {
   for (const name of names) writeFileSync(join(root, name), `bytes ${name}`);
   const actualDigests: Record<string, string> = {};
   for (const name of names) {
+    if (name === "SHA256SUMS")
+      writeFileSync(
+        join(root, name),
+        names
+          .slice(0, 2)
+          .map((file) => `${actualDigests[file]}  ${file}\n`)
+          .join(""),
+      );
     const content = readFileSync(join(root, name));
     actualDigests[name] = createHash("sha256").update(content).digest("hex");
   }
@@ -154,9 +171,16 @@ function staged(candidate: Candidate, preview = false) {
     JSON.stringify(
       {
         commit: candidate.commit,
+        tree: execFileSync("git", ["rev-parse", `${candidate.commit}^{tree}`], {
+          encoding: "utf8",
+        }).trim(),
         version: candidate.version,
         preview,
-        assets: names.map((name) => ({ name, sha256: actualDigests[name] })),
+        assets: names.map((name) => ({
+          name,
+          sha256: actualDigests[name],
+          size: readFileSync(join(root, name)).length,
+        })),
       },
       null,
       2,
@@ -284,4 +308,18 @@ test("a staged provenance that no longer matches its bytes fails closed", () => 
   expect(() => reconcile(first, directory, gateway, repository)).toThrow(/digest/);
   expect(state.releases).toEqual([]);
   rmSync(directory, { recursive: true, force: true });
+});
+
+test("contradictory tree, size or per-asset version stops before writes", () => {
+  const { gateway, state } = github();
+  const directory = staged(first);
+  const path = join(directory, "provenance.json");
+  const original = readFileSync(path, "utf8");
+  for (const change of [{ tree: "0".repeat(40) }, { version: "0.0.37" }, { size: 1 }]) {
+    const data = JSON.parse(original);
+    Object.assign("tree" in change ? data : data.assets[0], change);
+    writeFileSync(path, JSON.stringify(data));
+    expect(() => reconcile(first, directory, gateway, repository)).toThrow();
+    expect(state.releases).toEqual([]);
+  }
 });

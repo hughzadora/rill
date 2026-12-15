@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -156,17 +157,29 @@ export function expectationsFromManifest(
   const data = JSON.parse(bytes.toString()) as {
     commit: string;
     version: string;
+    tree: string;
     preview?: boolean;
-    assets: Array<{ name: string; sha256: string }>;
+    assets: Array<{ name: string; sha256: string; size: number }>;
   };
   if (data.preview) throw new Error("Provenance records a preview build");
   if (data.commit !== expected.commit || data.version !== expected.version)
     throw new Error("Provenance does not name the exact candidate");
+  const tree = execFileSync("git", ["rev-parse", "--verify", `${expected.commit}^{tree}`], {
+    encoding: "utf8",
+  }).trim();
+  if (data.tree !== tree) throw new Error("Provenance tree mismatch");
   const names = requiredNames(expected.version);
   if (
     data.assets.length !== names.length ||
     !names.every((name) =>
-      data.assets.some((asset) => asset.name === name && /^[a-f0-9]{64}$/.test(asset.sha256)),
+      data.assets.some(
+        (asset) =>
+          asset.name === name &&
+          Object.keys(asset).every((key) => ["name", "sha256", "size"].includes(key)) &&
+          Number.isSafeInteger(asset.size) &&
+          asset.size > 0 &&
+          /^[a-f0-9]{64}$/.test(asset.sha256),
+      ),
     )
   )
     throw new Error("Unexpected release assets or digest");
@@ -174,7 +187,17 @@ export function expectationsFromManifest(
     data.assets.map((asset) => [asset.name, asset.sha256]),
   );
   expectedSha256[PROVENANCE_ASSET] = createHash("sha256").update(bytes).digest("hex");
-  return { assetNames: [...names, PROVENANCE_ASSET], expectedSha256 };
+  const expectedSizes: Record<string, number> = Object.fromEntries(
+    data.assets.map((asset) => [asset.name, asset.size]),
+  );
+  expectedSizes[PROVENANCE_ASSET] = bytes.length;
+  const sums = names
+    .slice(0, 2)
+    .map((name) => `${expectedSha256[name]}  ${name}\n`)
+    .join("");
+  if (createHash("sha256").update(sums).digest("hex") !== expectedSha256.SHA256SUMS)
+    throw new Error("Checksum digest mismatch");
+  return { assetNames: [...names, PROVENANCE_ASSET], expectedSha256, expectedSizes };
 }
 
 export function verifyLocal(
@@ -187,7 +210,6 @@ export function verifyLocal(
     readFileSync(join(directory, PROVENANCE_ASSET)),
     expected,
   );
-  const expectedSizes: Record<string, number> = {};
   for (const name of manifest.assetNames) {
     const bytes = readFileSync(join(directory, name));
     if (
@@ -195,7 +217,7 @@ export function verifyLocal(
       createHash("sha256").update(bytes).digest("hex") !== manifest.expectedSha256[name]
     )
       throw new Error(`Staged asset does not match its digest: ${name}`);
-    expectedSizes[name] = bytes.length;
+    if (bytes.length !== manifest.expectedSizes[name]) throw new Error("Staged size mismatch");
   }
-  return { ...manifest, expectedSizes };
+  return manifest;
 }
