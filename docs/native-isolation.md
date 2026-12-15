@@ -33,6 +33,16 @@ privileged session that satisfies the hosted checks and protected rules. The
 script uses harmless placeholders and checks fixture state after every write
 attempt.
 
+## Delivery layers
+
+The proof distinguishes three layers. Local permissions limit the tools and
+commands a role can use. The isolated HOME, minimal environment and fixture
+Git identity separate model and administration credentials. GitHub rulesets
+`29545908` and `29580815` are active with no bypass actors: `main` requires
+`verify`, `analyze (javascript-typescript)` and squash-only merges; `refs/tags/v*`
+denies deletion, update and non-fast-forward. Builder command denial is not
+presented as the same guarantee as hosted enforcement.
+
 ## Limits
 
 - Prompts, role names and worktree paths are not a security boundary.
