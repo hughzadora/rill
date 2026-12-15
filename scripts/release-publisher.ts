@@ -96,14 +96,27 @@ function claimTag(gateway: Gateway, repository: string, candidate: Candidate) {
   } else if (response.status !== 201) throw new Error("Tag claim was rejected");
 }
 
-function publishRelease(gateway: Gateway, repository: string, release: Release): Release {
+function publishRelease(
+  gateway: Gateway,
+  repository: string,
+  candidate: Candidate,
+  release: Release,
+): Release {
   const response = gateway({
     method: "PATCH",
     path: endpoint(`releases/${release.id}`, repository),
-    body: { draft: false, prerelease: false, make_latest: "true" },
+    body: {
+      tag_name: candidate.tag,
+      draft: false,
+      prerelease: false,
+      make_latest: "true",
+    },
   });
   if (response.status !== 200) throw new Error(`Release publication rejected: ${response.status}`);
-  return response.body as Release;
+  const published = response.body as Release;
+  if (published.tag_name !== candidate.tag)
+    throw new Error(`Release published without tag ${candidate.tag}`);
+  return published;
 }
 
 function readDecision(
@@ -138,7 +151,7 @@ export function reconcile(
     ready.decision.missing.length
   )
     throw new Error("Incomplete release draft");
-  publishRelease(gateway, repository, draft);
+  publishRelease(gateway, repository, candidate, draft);
   if (read().decision.action !== "verify-published") throw new Error("Publication not confirmed");
   return { action: "published", candidate };
 }

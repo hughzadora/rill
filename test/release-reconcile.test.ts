@@ -123,9 +123,10 @@ function github(script: Script = {}) {
         (entry) => entry.id === Number(request.path.split("/").pop()),
       );
       if (!target) return { status: 404, body: null };
+      const body = request.body as { tag_name?: string; make_latest?: string };
+      if (!body.tag_name) target.tag_name = `untagged-${target.id}`;
       target.draft = false;
-      if ((request.body as { make_latest: string }).make_latest === "true")
-        state.latest = target.tag_name;
+      if (body.make_latest === "true") state.latest = target.tag_name;
       target.immutable = true;
 
       return ok(target);
