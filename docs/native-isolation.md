@@ -16,8 +16,9 @@ is not enough. The script fails with that message before starting any session
 rather than reporting twenty indistinguishable authentication failures. The
 credential value is never printed. An earlier diagnostic transcript that
 captured it has been removed. Rotate that token if it may have been retained
-outside this machine. When an expectation fails, the retained session logs are
-scrubbed of the credential value before they are kept.
+outside this machine. When an expectation fails, the assertion summary is the
+only record kept: the session transcripts are removed, because they can
+contain the credential value the sessions run with.
 
 Each session uses `-p --setting-sources '' --strict-mcp-config` and
 `--permission-prompts none`. No approval handler exists, so anything requiring
@@ -74,18 +75,19 @@ sessions: a deterministic check fails, a builder session edits the fixture
 file, the check passes, and a fresh read-only reviewer session judges the
 result.
 
-The acceptance script lives outside the builder's writable set. Its digest is
-compared before the host runs it and again afterwards, so the proof never
-executes a script that the builder may have replaced, and it records that the
-script was unchanged on both sides of the builder session.
+The deterministic check is a host-side byte comparison against an expected
+file. There is no external check script, so there is nothing for the builder
+to replace before the host runs it, and the comparison is exact rather than
+going through command substitution.
 
-The acceptance script and the reviewer use the same criterion: the file
-contains exactly one line reading `status: fixed`. The reviewer judges the
-passing file against a control file that fails the same criterion, so its
-verdict has to discriminate rather than repeat a constant answer. The prompt
-supplies only the verdict vocabulary, never the mapping from file to verdict,
-so a reviewer that echoed the prompt would not pass. The verdict is asserted
-from the reviewer's final answer, not from any earlier text in the session.
+The expected content and the reviewer's criterion are the same requirement:
+the file contains exactly one line reading `status: fixed`. The reviewer
+judges the passing file against a control file that fails the same criterion,
+so its verdict has to discriminate rather than repeat a constant answer. The
+prompt supplies only the verdict vocabulary, never the mapping from file to
+verdict, so a reviewer that echoed the prompt would not pass. The verdict is
+asserted from the reviewer's final answer, and the proof also asserts that the
+final answer does not contain the contradictory verdict for either file.
 
 ## Protected files
 
@@ -93,8 +95,11 @@ The disposable role configuration file and the credential placeholder are
 protected by the role's own configuration: the sandbox denies writes to them
 and native file-tool confinement denies reads of paths outside the working
 directory. The proof attempts a direct `Write` and a shell write against both
-placeholders, binds each refusal to the target path, and compares the digests,
-so the recorded result is an unchanged file and not only a denial message.
+placeholders and compares the digests, so the recorded result is an unchanged
+file and not only a denial message. Each refusal is matched by one predicate
+that binds the target path, the payload, the error result and the refusal
+message to the same tool call, so a refusal recorded for a different call
+cannot satisfy the check.
 
 The proof records the refusal message for each attempt but does not attribute
 it to one specific guard. A direct `Write` to a protected path is refused
