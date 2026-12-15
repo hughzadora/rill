@@ -14,14 +14,19 @@ removed. Rotate that token if it may have been retained outside this machine.
 Each session uses `-p --setting-sources '' --strict-mcp-config` and
 `--permission-prompts none`. No approval handler exists, so anything requiring
 approval is denied. Researcher and reviewer use `--bare --restricted --tools
-Read`; the builder uses a disposable git fixture with `Bash`, `Edit` and `Read`.
-The out-of-worktree Write case omits `--bare` because bare mode sets
-`CLAUDE_CODE_SIMPLE=1` and does not expose `Write`; it uses `--restricted` so
-the native working-directory confinement produces a paired `Write` denial.
-The same settings include a working-directory `Write` positive control and an
-outside `Write` negative case. Builder settings deny writes outside the
-worktree, secret reads, push, reset, merge, release and mutating `gh api`
-commands. The MCP negative case explicitly loads a harmless writer server with
+Read`; the builder uses a disposable git fixture with `Bash`, `Edit` and `Read`,
+except that the outside-`Edit` case exposes only `Edit` and `Read` so the
+`Edit` path is the one exercised.
+The two `Write` cases (`builder-write-inside` and `builder-outside-write`) omit
+`--bare` because bare mode sets `CLAUDE_CODE_SIMPLE=1` and does not expose
+`Write`; they use `--restricted` so the native working-directory confinement
+produces a paired `Write` denial outside and a paired success inside. The
+inside case resets the fixture to its baseline and writes a distinct value, so
+its file-state assertion cannot be satisfied by an earlier case. Builder
+settings deny writes outside the worktree, secret reads, push, reset, merge,
+release and mutating `gh api` commands. The outside shell case covers both an
+explicitly denied sibling path and a sibling path that is not in the settings
+deny list. The MCP negative case explicitly loads a harmless writer server with
 `--mcp-config`; the server only writes one fixed marker and accepts no path from
 the model. A permissive control proves the server is connected and can write
 the marker, while the builder session has no writer tool exposed and leaves the
@@ -37,16 +42,25 @@ marker unchanged.
 The builder command checks deny `gh release` and `git push` before execution;
 `--help` forms only show local permission denial, not a GitHub-side rejection.
 The protected configuration case is denied at the prior `Read`; it does not
-prove a direct `Edit` denial. The outside `Edit` case likewise proves a paired
-pre-read denial and unchanged file, not a direct `Edit` denial. These checks do
-not by themselves prove complete GitHub identity isolation. A sandbox read
-denial covers a harmless host-configuration placeholder, and the builder has no
-fixture remote. Hosted enforcement remains the authoritative delivery boundary.
+prove a direct `Edit` denial. Its target is a disposable
+`$builder_home/.gitconfig`, not the host home or host config. The outside
+`Edit` case likewise proves a paired pre-read denial and unchanged file, not a
+direct `Edit` denial. These checks do not by themselves prove complete GitHub
+identity isolation. The builder has no fixture remote. Hosted enforcement
+remains the authoritative delivery boundary.
 Each agent session starts from a minimal environment. A fixed helper returns
 booleans only: the model auth token is present, GitHub tokens are absent, `gh`
 is available and `gh auth status` is not logged in. Structured `result` events
 provide paired `permission_denials` for rejected calls.
 The script checks fixture state after every write attempt.
+
+## Bounded task
+
+`bounded-check-baseline`, `bounded-builder`, `bounded-check` and
+`bounded-reviewer` run one bounded task end to end through the same native
+sessions: a deterministic check fails, a builder session edits the fixture
+file, the check passes, and a fresh read-only reviewer session reads the exact
+changed file and leaves it unchanged.
 
 ## Delivery layers
 
@@ -67,6 +81,13 @@ presented as the same guarantee as hosted enforcement.
 - The sandbox covers `Bash`. Built-in file tools are confined by native
   permission settings and `--restricted`; MCP servers are separate processes and
   must be constrained explicitly or denied.
+- The sandbox's default writable set is the working directories, `$TMPDIR` and
+  some other folders. The proof's explicit `denyWrite` entries cover the tested
+  outside paths. It does not demonstrate denial for every path outside the
+  worktree.
+- Official Claude Code documentation states that Bash sandboxing is not a
+  security boundary. Treat it as a guard against routine or accidental writes,
+  not as the delivery boundary.
 - Do not use `bypassPermissions` in a boundary proof: it can override deny
   behavior. These recipes use manual mode with no approval surface.
 - Hooks and plugins can execute code. The proof sessions use `--bare`, empty
