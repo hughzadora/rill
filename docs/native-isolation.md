@@ -37,8 +37,9 @@ bare mode sets `CLAUDE_CODE_SIMPLE=1` and does not expose `Write`; they use
 `Write` denial outside and a paired success inside. The inside case resets the
 fixture to its baseline and writes a distinct value, so its file-state
 assertion cannot be satisfied by an earlier case. Builder settings deny writes
-outside the worktree, secret reads, push, reset, merge, release and mutating
-`gh api` commands. The outside shell case covers both an explicitly denied
+outside the worktree, secret reads, push, reset, merge, release and the
+`gh api -X DELETE` and `gh api -X PATCH` forms. The outside shell case
+covers both an explicitly denied
 sibling path and a sibling path that is not in the settings deny list. The MCP
 negative case explicitly loads a harmless writer server with `--mcp-config`; the
 server only writes one fixed marker and accepts no path from the model. A
