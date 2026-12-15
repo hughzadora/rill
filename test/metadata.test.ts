@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { APP_SCHEMA, getUserAgent, getVersion, getApiPath } from "../src/index";
 import { manifests } from "../src/layout";
+import { readProject } from "../src/manifest";
 
 const host = manifests.host;
 const market = manifests.marketplace;
@@ -130,6 +131,21 @@ test("bun-types must follow the .bun-version runtime pin", () => {
     });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("bun-types must match .bun-version");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("project metadata rejects malformed feature configuration", () => {
+  const root = mkdtempSync(join(tmpdir(), "project-metadata-"));
+  try {
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    manifest.appMeta.features.api = { prefix: "//outside" };
+    writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
+    expect(() => readProject(root)).toThrow("appMeta.features.api.prefix");
+    manifest.appMeta.features.api = { prefix: "/api", unknown: true };
+    writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
+    expect(() => readProject(root)).toThrow("unknown field unknown");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

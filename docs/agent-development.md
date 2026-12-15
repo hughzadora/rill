@@ -30,19 +30,17 @@ plugin, host and Standard manifests and the Bun lockfile in a staged build.
 `bun scripts/metadata.ts sync` keeps ordinary manifest identity fields
 mirrored; release versions are injected only in the staged build.
 
-`@rill/standard` exports `createStandard`, `ToolchainSchema`, `mandatoryTools` and
-inferred types. Pass a private root manifest with a description and explicit
-`appMeta` to the factory. Its frozen `APP_SCHEMA` contains only the description,
-display name, app code and features. Set conditional features to `false` or
-supply the complete feature object. Only API consumers receive path and
-package-specific User-Agent helpers. Storage and pagination enable their own
-helpers independently. Zod 4 owns these contracts.
+`@rill/standard` exports `ToolchainSchema`, `mandatoryTools` and the inferred
+`Toolchain` type. It is the portable toolchain contract: every mandatory tool
+must be listed, with `tsdown` required for compiled distributions and `ruff`
+when Python sources exist. Projects own their metadata and configuration.
 
 The root `package.json` owns `appMeta` and the product description. The exact
 workspace Standard comes from the same commit and its checked lockfile entry.
-`src/manifest.ts` ingests manifests; use `src/index.ts` for `APP_SCHEMA`, API
-paths and release-unit-specific versions and User-Agents. Oxlint rejects
-static, dynamic and CommonJS imports of package manifests.
+`src/manifest.ts` reads the project manifest and exposes the project-owned
+`APP_SCHEMA`; use `src/index.ts` for API paths and release-unit-specific
+versions and User-Agents. Oxlint rejects static, dynamic and CommonJS imports of
+package manifests.
 
 After changing metadata run `just metadata-sync`, then `just metadata-check`.
 The latter compares without writing; no build hook rewrites source. Sync
@@ -65,10 +63,11 @@ tracked file against the mandatory `.editorconfig` baseline with pinned
 editorconfig-checker. The release-binary tools run through
 `toolchain/tool.sh`: it uses a PATH binary when its version matches and
 otherwise fetches the checksum-pinned archive once into
-`~/.cache/rill-toolchain`. uv runs the same way, so every recipe uses the
-pinned uv whatever version PATH carries. CI installs uv and just with
-maintained upstream actions; the other tools use the same cached fetch, so no
-recipe repeats a URL, checksum or extraction step.
+`~/.cache/rill-toolchain`. Python tools run through `uv tool run` and JavaScript
+tools through Bun, so no recipe repeats a URL, checksum or extraction step.
+`just toolchain` requires the exact pinned `uv` and `just` on PATH; CI installs
+them with maintained upstream actions and the bootstrap installs the same
+versions.
 
 - `.bun-version` pins Bun for bootstrap and commit-derived packaging. Root
   `packageManager` is a checked mirror for Turbo, not a second authority.
@@ -82,7 +81,7 @@ recipe repeats a URL, checksum or extraction step.
   `just commits <base> <head>` on the PR range.
 - `just typecheck` runs tsrs for root sources and delegates workspace checks
   to Turbo. `just test` runs the repository and hook suites, then runs the
-  package graph with Semgrep. Turbo caches no-emit typechecks and the Standard
+  package graph. Turbo caches no-emit typechecks and the Standard
   tsdown build. `just build` emits ESM and declarations in
   `packages/standard/dist`. Tests always run, including independent rebuilds,
   byte comparison with the workspace archive and a clean external Bun install.

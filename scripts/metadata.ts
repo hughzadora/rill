@@ -8,10 +8,9 @@ import { manifests, pluginRoot } from "../src/layout";
 const mode = process.argv[2];
 if (mode !== "check" && mode !== "sync") throw new Error("Expected check or sync");
 const {
-  standard: { APP_SCHEMA },
+  app: { features, appCode, description, displayName },
   release,
 } = readProject(process.cwd());
-const { features, appCode, description, displayName } = APP_SCHEMA;
 const pending = new Map<string, Record<string, unknown>>();
 const changed = new Set<string>();
 

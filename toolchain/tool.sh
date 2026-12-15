@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Run a pinned binary tool.
+# Run a checksum-pinned release-binary tool.
 #
 # The tool is taken from PATH when it is already installed; otherwise the pinned
-# release archive is downloaded once into a checksum-keyed cache. Either way the
-# version comes from toolchain/versions.json, so no recipe repeats a URL, a
-# checksum or an extraction step.
+# release archive is downloaded once into a checksum-keyed cache. Python tools
+# use uv directly and JavaScript tools come from Bun; only binaries without a
+# matching native package-manager path are fetched here.
 #
 #   toolchain/tool.sh <tool> [args...]     run the tool
 #   toolchain/tool.sh dir <tool>           print the directory holding the tool
@@ -20,8 +20,8 @@ else
   mode=run
 fi
 
-version=$(bun toolchain/version.ts "$tool")
-checksum=$(bun toolchain/version.ts "$tool-linux-amd64-sha256")
+version=$(jq -r --arg tool "$tool" '.[$tool]' toolchain/versions.json)
+checksum=$(jq -r --arg tool "$tool-linux-amd64-sha256" '.[$tool]' toolchain/versions.json)
 
 # A PATH binary is used only when its own version output names the pinned
 # version.
@@ -38,7 +38,6 @@ case "$tool" in
     asset="editorconfig-checker/editorconfig-checker/releases/download/v$version/editorconfig-checker-linux-amd64.tar.gz" ;;
   gitleaks) asset="gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_x64.tar.gz" ;;
   shellcheck) asset="koalaman/shellcheck/releases/download/v$version/shellcheck-v$version.linux.x86_64.tar.xz" ;;
-  uv) asset="astral-sh/uv/releases/download/$version/uv-x86_64-unknown-linux-gnu.tar.gz" ;;
   *) printf 'No download for %s\n' "$tool" >&2; exit 2 ;;
 esac
 

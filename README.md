@@ -49,7 +49,7 @@
 - 小事不啰嗦，大事有流程：低风险小改动跳过头脑风暴
 - 需要你决定的事走原生选项框，不塞 Markdown 问卷
 - 证据优先：在确切提交上运行仓库自己的检查，并记录结果
-- 附带 `@rill/standard` 契约包和本地 `api`，供仓库自身校验元数据与版本
+- 附带 `@rill/standard` 工具链契约包和本地 `api`，供仓库自身校验工具链与元数据
 
 ---
 
@@ -126,7 +126,7 @@ flowchart TB
 | 组件             | 位置                 | 作用                                                        |
 | ---------------- | -------------------- | ----------------------------------------------------------- |
 | Rill 插件        | `plugins/rill/`      | 技能、适配器、工程策略和行为评估用例                        |
-| `@rill/standard` | `packages/standard/` | 根 manifest 校验、功能开关与工具链契约                      |
+| `@rill/standard` | `packages/standard/` | 工具链契约（必选工具与条件工具校验）                        |
 | `@rill/api`      | `apps/api/`          | 本地 API：`/health`、`/ready`、`/metadata`、`/openapi.json` |
 | 仓库检查         | `justfile`           | 一条 `just check` 跑完 lint、类型、测试、Semgrep 和必需校验 |
 
@@ -291,7 +291,7 @@ sequenceDiagram
 | `plugins/rill/skills/`   | 用户可见的技能、流程和本地参考              |
 | `plugins/rill/adapters/` | 宿主适配：原生提问、任务和独立审查          |
 | `plugins/rill/evals/`    | 行为评估用例，由 Claude Code 自带评估器运行 |
-| `packages/standard/`     | `@rill/standard` 契约与 schema              |
+| `packages/standard/`     | `@rill/standard` 工具链契约与 schema        |
 | `apps/api/`              | 本地 Bun API（`just api` 启动）             |
 | `scripts/`               | 元数据同步、发布序列、打包与发布对账        |
 | `toolchain/`             | 工具版本固定与校验和缓存下载                |
