@@ -11,7 +11,6 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { checksums, verifyAsset } from "./release-integrity";
 import {
   appCode,
   bunVersion,
@@ -19,15 +18,19 @@ import {
   manifests,
   marketplaceRoot,
   pluginRoot,
-  releaseLedger,
   workspaces,
 } from "../src/layout";
 
 const standard = workspaces.standard;
 const plugin = pluginRoot;
-const [source, output, mode] = process.argv.slice(2);
-if (!/^[0-9a-f]{40}$/.test(source ?? "") || !output) {
-  throw new Error("Usage: just release-package <full-source-commit> <new-directory>");
+const [source, output, version] = process.argv.slice(2);
+if (
+  process.argv.length !== 5 ||
+  !/^[0-9a-f]{40}$/.test(source ?? "") ||
+  !output ||
+  !/^0\.1\.[1-9]\d*$/.test(version ?? "")
+) {
+  throw new Error("Usage: just release-package <full-source-commit> <new-directory> <0.1.N>");
 }
 
 function git(...args: string[]) {
@@ -39,13 +42,6 @@ if (commit !== source) throw new Error(`Expected the source commit itself, got $
 const expectedBun = git("show", `${commit}:${bunVersion}`);
 if (Bun.version !== expectedBun) throw new Error(`Expected Bun ${expectedBun}, got ${Bun.version}`);
 const tree = git("rev-parse", `${commit}^{tree}`);
-const pins = checksums(git("show", `${commit}:${releaseLedger}`));
-const calculated = execFileSync("bash", ["scripts/version.sh", commit], {
-  encoding: "utf8",
-}).trim();
-const preview = mode === "--preview";
-if (preview && !calculated.includes("-dev.")) throw new Error("Expected a development build");
-const version = preview ? calculated.split("-")[0] : calculated;
 const destination = resolve(output);
 const stage = mkdtempSync(join(tmpdir(), "rill-release-"));
 const archives = join(stage, "archives");
@@ -63,16 +59,14 @@ function manifest(path: string) {
   return data;
 }
 
-function asset(name: string, version: string) {
-  const sha256 = createHash("sha256")
-    .update(readFileSync(join(archives, name)))
-    .digest("hex");
-  if ((!preview && !version.includes("-dev.")) || pins.has(name)) verifyAsset(pins, name, sha256);
-  return { name, version, sha256, commit };
+function asset(name: string) {
+  const bytes = readFileSync(join(archives, name));
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { name, sha256, size: bytes.length };
 }
 
 function pack(unit: "standard") {
-  const { version } = manifest(manifests[unit]);
+  manifest(manifests[unit]);
   const before = new Set(readdirSync(archives));
   bun(
     join(root, workspaces[unit]),
@@ -83,10 +77,9 @@ function pack(unit: "standard") {
     archives,
     "--quiet",
   );
-  // The packer names the archive, so the release names the archive it wrote.
   const created = readdirSync(archives).filter((file) => !before.has(file));
   if (created.length !== 1) throw new Error(`Expected one archive from ${unit}`);
-  return asset(created[0], version);
+  return asset(created[0]);
 }
 
 // Bun preserves file permissions in tar headers, including generated declarations.
@@ -97,9 +90,9 @@ const mtime = git("show", "-s", "--format=%cI", commit);
 try {
   mkdirSync(root);
   mkdirSync(archives);
-  const archive = ["-c", "tar.umask=0002", "archive", `--mtime=${mtime}`];
+  const archiveArgs = ["-c", "tar.umask=0002", "archive", `--mtime=${mtime}`];
   execFileSync("tar", ["-xpf", "-", "-C", root], {
-    input: execFileSync("git", [...archive, tree], { maxBuffer: 64 * 1024 * 1024 }),
+    input: execFileSync("git", [...archiveArgs, tree], { maxBuffer: 64 * 1024 * 1024 }),
   });
   for (const path of [manifests.plugin, manifests.host, manifests.standard]) {
     const file = join(root, path);
@@ -117,7 +110,7 @@ try {
   bun(root, "scripts/check-release-versions.ts");
   bun(join(root, standard), "run", "build");
   const { repository } = manifest(manifests.plugin);
-  const pluginArchive = `${appCode}-${version}.tgz`;
+  const pluginArchiveName = `${appCode}-${version}.tgz`;
   execFileSync("tar", [
     "--sort=name",
     "--mtime=" + mtime,
@@ -125,25 +118,43 @@ try {
     "--group=0",
     "--numeric-owner",
     "-czf",
-    join(archives, pluginArchive),
+    join(archives, pluginArchiveName),
     "-C",
     root,
     manifests.plugin,
     marketplaceRoot,
     plugin,
   ]);
-  const assets = [asset(pluginArchive, version), pack("standard")];
+  const pluginArchive = asset(pluginArchiveName);
+  const standardArchive = pack("standard");
+  const assets = [pluginArchive, standardArchive];
+  mkdirSync(resolve(destination, ".."), { recursive: true });
   mkdirSync(destination);
-  if (!preview)
-    for (const { name } of assets) copyFileSync(join(archives, name), join(destination, name));
+  for (const { name } of assets) copyFileSync(join(archives, name), join(destination, name));
   writeFileSync(
     join(destination, "SHA256SUMS"),
     assets.map(({ name, sha256 }) => `${sha256}  ${name}\n`).join(""),
   );
+  const sums = readFileSync(join(destination, "SHA256SUMS"));
+  const provenanceAssets = [
+    ...assets,
+    {
+      name: "SHA256SUMS",
+      size: sums.length,
+      sha256: createHash("sha256").update(sums).digest("hex"),
+    },
+  ];
   writeFileSync(
     join(destination, "provenance.json"),
     JSON.stringify(
-      { repository, commit, tree, calculated, preview, bun: Bun.version, assets },
+      {
+        repository,
+        commit,
+        tree,
+        version,
+        bun: Bun.version,
+        assets: provenanceAssets,
+      },
       null,
       2,
     ) + "\n",

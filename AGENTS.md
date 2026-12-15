@@ -50,12 +50,12 @@ never replaces the issue.
 
 Branch, worktree, commit, pull request, merge, and cleanup steps are operation,
 and they live in [CONTRIBUTING](.github/CONTRIBUTING.md). The rules that govern
-them are: one focused branch per issue from the latest `test` tip, one writer
+them are: one focused branch per issue from the latest `main` tip, one writer
 per worktree, no stacked unmerged work, and cleanup immediately after merge.
 
-The Architect reviews the complete integrated `test` branch once, at the parent
-gate, and never per child issue. Use `/advisor` for independent review of
-ordinary changes.
+Use `/advisor` for independent review of ordinary changes. The Architect
+reviews the integrated `main` state once at the parent gate, never per child
+issue.
 
 ## Defect discipline
 
@@ -102,16 +102,15 @@ behavior.
 - Each external tool version has one authoritative source beside its
   enforcement code; CI and `just` read that source rather than duplicating
   versions.
-- GitVersion 6 calculates one SemVer for the plugin and Standard.
-  `main` is the trunk. `test` is the final external review gate before `main`.
-  `plugin.json` declares the release number and the build adds the development
-  counter, so a development build reads `<release>-dev.N`. Only an Owner-pushed
-  `vX.Y.Z` tag on `main` can produce a stable build, and that tag must name
-  the declared release number. `plugin.json` is the one source version; the
-  Standard manifest mirrors it, and `bun scripts/metadata.ts sync` regenerates
-  it with the host manifest and Bun lockfile.
-  Every feature change advances the patch with `just version-bump`. Inject the
-  computed version only in the staged build and verify those mirrors.
-  `just version-check` proves the calculation on a disposable copy.
-- Before pushing a PR branch, run `just workflow-prerun` on the committed
-  head. It runs actionlint and the PR verification job through act.
+- `main` is the only permanent development branch. Ordinary changes arrive
+  through pull requests merged with squash, so one accepted merge is one
+  release commit. The immutable `v0.1.0` tag is the baseline; each subsequent
+  first-parent commit on `main` is released once as the next `v0.1.N`.
+- The release number is computed from the verified baseline history, never
+  from commit messages, workflow run numbers, or manual bump commits. The
+  staged build injects it into the plugin, host and Standard manifests and
+  the Bun lockfile, then verifies those mirrors before packaging.
+- Publication is a separate reconciler. It refuses a missing or failing
+  exact-SHA verification, an existing tag at the wrong commit, unexpected
+  assets, or a non-immutable published release. Matching state is a no-op.
+- Before pushing a PR branch, run `just workflow-lint` on the committed head.

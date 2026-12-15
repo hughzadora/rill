@@ -11,8 +11,7 @@
     "hooks:install": "lefthook install",
     "prepare": "bun run hooks:install",
     "sync:metadata": "bun scripts/metadata.ts sync",
-    "check:metadata": "bun scripts/metadata.ts check",
-    "bump:version": "bun scripts/bump-version.ts"
+    "check:metadata": "bun scripts/metadata.ts check"
   },
   "dependencies": {
     "@rill/standard": "workspace:*"

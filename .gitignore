@@ -6,7 +6,6 @@ bun.lockb
 *.tgz
 dist/
 .turbo/
-/.actrc
 /.secrets
 /.env
 /.vars

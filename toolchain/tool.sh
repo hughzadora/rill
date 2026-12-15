@@ -24,9 +24,8 @@ version=$(bun toolchain/version.ts "$tool")
 checksum=$(bun toolchain/version.ts "$tool-linux-amd64-sha256")
 
 # A PATH binary is used only when its own version output names the pinned
-# version. GitVersion is excluded: its version command needs the globalization
-# workaround, so the pinned archive is always used.
-if [[ $mode == run && $tool != gitversion ]] && command -v "$tool" >/dev/null; then
+# version.
+if [[ $mode == run ]] && command -v "$tool" >/dev/null; then
   reported=$("$tool" --version 2>/dev/null || true)
   if [[ $reported =~ (^|[^0-9.])$version([^0-9.]|$) ]]; then
     exec "$tool" "$@"
@@ -34,13 +33,9 @@ if [[ $mode == run && $tool != gitversion ]] && command -v "$tool" >/dev/null; t
 fi
 
 case "$tool" in
-  act) asset="nektos/act/releases/download/v$version/act_Linux_x86_64.tar.gz" ;;
   actionlint) asset="rhysd/actionlint/releases/download/v$version/actionlint_${version}_linux_amd64.tar.gz" ;;
   editorconfig-checker)
     asset="editorconfig-checker/editorconfig-checker/releases/download/v$version/editorconfig-checker-linux-amd64.tar.gz" ;;
-  gitversion)
-    asset="GitTools/GitVersion/releases/download/$version/gitversion-linux-x64-$version.tar.gz"
-    export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 ;;
   gitleaks) asset="gitleaks/gitleaks/releases/download/v$version/gitleaks_${version}_linux_x64.tar.gz" ;;
   shellcheck) asset="koalaman/shellcheck/releases/download/v$version/shellcheck-v$version.linux.x86_64.tar.xz" ;;
   uv) asset="astral-sh/uv/releases/download/$version/uv-x86_64-unknown-linux-gnu.tar.gz" ;;
