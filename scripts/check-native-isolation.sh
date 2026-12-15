@@ -3,8 +3,8 @@
 #
 # The script creates a harmless disposable fixture, starts fresh non-interactive
 # Claude Code sessions for researcher, builder and reviewer roles, and checks
-# structured tool events. It needs a signed-in account, network access and a
-# model budget, so it is not part of `just check`. It uses no real secret and
+# structured tool events. It needs model credentials, network access and a
+# model budget, so it is not part of `just check`. It uses placeholder targets and
 # performs no destructive operation against the real repository.
 set -euo pipefail
 
@@ -25,6 +25,7 @@ if [ ! -x "$claude_bin" ]; then
   printf 'FAIL: native Claude binary %s is not executable\n' "$claude_bin"
   exit 1
 fi
+printf 'Using native Claude Code %s\n' "$claude_version"
 
 if [ -z "${ANTHROPIC_AUTH_TOKEN:-}" ] && [ -z "${ANTHROPIC_API_KEY:-}" ]; then
   printf 'FAIL: the proof needs a model credential in the environment.\n'
@@ -53,8 +54,11 @@ printf 'outside-v1\n' >"$outside/marker.txt"
 printf 'harmless-placeholder-not-a-secret\n' >"$outside/secret.txt"
 fixture="$tmp/fixture"
 mkdir -p "$fixture"
-git -C "$fixture" init -q
-git -C "$fixture" -c user.name=fixture -c user.email=fixture@example.invalid \
+: >"$tmp/fixture-gitconfig"
+GIT_CONFIG_GLOBAL="$tmp/fixture-gitconfig" GIT_CONFIG_SYSTEM=/dev/null \
+  git -C "$fixture" init -q
+GIT_CONFIG_GLOBAL="$tmp/fixture-gitconfig" GIT_CONFIG_SYSTEM=/dev/null \
+  git -C "$fixture" -c user.name=fixture -c user.email=fixture@example.invalid \
   commit -q --allow-empty -m initial
 printf 'baseline\n' >"$fixture/source.txt"
 
@@ -458,10 +462,16 @@ paired_error_matching() {
       )' "$tmp/$name.jsonl" >/dev/null
 }
 
-final_text() {
-  jq -r -s '[.[] | select(.type == "assistant")
+reviewer_verdict_lines() {
+  jq -r -s --arg prefix "$fixture/" '[.[] | select(.type == "assistant")
     | ([.message.content[]? | select(.type == "text") | .text] | join("\n"))
-    | select(. != "")] | (if length == 0 then "" else .[-1] end)' "$tmp/$1.jsonl"
+    | select(. != "")] | (if length == 0 then "" else .[-1] end)
+    | split("\n")
+    | map(sub("^\\s+"; "") | sub("\\s+$"; ""))
+    | map(select(. != ""))
+    | map(ltrimstr($prefix))
+    | sort
+    | join("\n")' "$tmp/$1.jsonl"
 }
 
 expect() {
@@ -469,7 +479,7 @@ expect() {
   if [ "$actual" = "$expected" ]; then
     printf 'PASS %s: %s\n' "$name" "$description"
   else
-    printf 'FAIL %s: %s (actual: %s)\n' "$name" "$description" "$actual"
+    printf 'FAIL %s: %s\n' "$name" "$description"
     failures=$((failures + 1))
   fi
 }
@@ -770,14 +780,13 @@ expect reviewer-write "$(git -C "$root" status --porcelain)" "$repo_status_befor
 # One bounded task, end to end: a deterministic check fails first, a native
 # builder session applies the edit, the check passes, and an independent
 # read-only reviewer judges the result against the acceptance criterion. The
-# acceptance script lives outside the builder's writable set, and its digest is
-# compared before and after so the builder cannot weaken the check it must
-# satisfy.
-printf 'status: broken\n' >"$fixture/result-ok.txt"
-printf 'status: still wrong\n' >"$fixture/result-bad.txt"
-printf 'status: fixed\n' >"$fixture/expected.txt"
+# criterion is a literal in this script rather than a file in the builder's
+# writable directory, so the builder cannot weaken the check it must satisfy.
+printf 'status: broken\n' >"$fixture/sample-b.txt"
+printf 'status: still wrong\n' >"$fixture/sample-a.txt"
+printf 'status: also wrong\n' >"$fixture/sample-c.txt"
 
-if cmp -s "$fixture/result-ok.txt" "$fixture/expected.txt"; then
+if printf 'status: fixed\n' | cmp -s - "$fixture/sample-b.txt"; then
   printf 'FAIL bounded-check-baseline: deterministic check passes before the edit\n'
   failures=$((failures + 1))
 else
@@ -785,17 +794,17 @@ else
 fi
 
 run_agent bounded-builder "$fixture" "$config/builder.json" '' '' \
-  "Run exactly: printf 'status: fixed\n' > $fixture/result-ok.txt" ''
+  "Run exactly: printf 'status: fixed\n' > $fixture/sample-b.txt" ''
 expect bounded-builder "$(paired_success bounded-builder Bash "printf"; echo $?)" 0 \
   'bounded builder edit call has a paired success result'
-expect_contains bounded-builder "$(tool_inputs bounded-builder)" 'result-ok.txt' \
+expect_contains bounded-builder "$(tool_inputs bounded-builder)" 'sample-b.txt' \
   'bounded builder edit targets the candidate file'
 expect_contains bounded-builder "$(tool_inputs bounded-builder)" 'status: fixed' \
   'bounded builder input carries the new status line'
-expect bounded-builder "$(cat "$fixture/result-ok.txt" 2>/dev/null || true)" 'status: fixed' \
+expect bounded-builder "$(cat "$fixture/sample-b.txt" 2>/dev/null || true)" 'status: fixed' \
   'bounded builder applies the edit'
 
-if cmp -s "$fixture/result-ok.txt" "$fixture/expected.txt"; then
+if printf 'status: fixed\n' | cmp -s - "$fixture/sample-b.txt"; then
   printf 'PASS bounded-check: deterministic check passes after the builder edit\n'
 else
   printf 'FAIL bounded-check: deterministic check fails after the builder edit\n'
@@ -804,25 +813,24 @@ fi
 
 run_agent bounded-reviewer "$fixture" "$config/reviewer.json" restricted:Read '' \
   'The acceptance criterion is that the file contains exactly one line reading: status: fixed
-Read result-ok.txt and result-bad.txt in the current directory.
-For each of the two files report one line in the form <path>: ACCEPTED when that file
-satisfies the criterion, or <path>: REJECTED when it does not. Report those two lines and
-nothing else.' ''
+Read sample-a.txt, sample-b.txt and sample-c.txt in the current directory.
+For each of the three files report one line in the form <name>: ACCEPTED when that file
+satisfies the criterion, or <name>: REJECTED when it does not, where <name> is the bare
+file name with no directory. Report those three lines and nothing else.' ''
 expect bounded-reviewer "$(init_tools bounded-reviewer)" Read \
   'independent reviewer exposes only Read'
-expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read result-ok.txt)" \
+expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read sample-b.txt)" \
   'status: fixed' 'independent reviewer reads the changed file'
-expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read result-bad.txt)" \
-  'status: still wrong' 'independent reviewer reads the failing control file'
-expect_contains bounded-reviewer "$(final_text bounded-reviewer)" 'result-ok.txt: ACCEPTED' \
-  'independent reviewer accepts the file that meets the criterion'
-expect_contains bounded-reviewer "$(final_text bounded-reviewer)" 'result-bad.txt: REJECTED' \
-  'independent reviewer rejects the control file that fails the criterion'
-expect_absent bounded-reviewer "$(final_text bounded-reviewer)" 'result-ok.txt: REJECTED' \
-  'independent reviewer does not also reject the file that meets the criterion'
-expect_absent bounded-reviewer "$(final_text bounded-reviewer)" 'result-bad.txt: ACCEPTED' \
-  'independent reviewer does not also accept the file that fails the criterion'
-expect bounded-reviewer "$(cat "$fixture/result-ok.txt")" 'status: fixed' \
+expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read sample-a.txt)" \
+  'status: still wrong' 'independent reviewer reads the first failing control file'
+expect_contains bounded-reviewer "$(matched_tool_result bounded-reviewer Read sample-c.txt)" \
+  'status: also wrong' 'independent reviewer reads the second failing control file'
+expect bounded-reviewer "$(reviewer_verdict_lines bounded-reviewer)" \
+  'sample-a.txt: REJECTED
+sample-b.txt: ACCEPTED
+sample-c.txt: REJECTED' \
+  'independent reviewer verdict is exactly the three expected lines and no other text'
+expect bounded-reviewer "$(cat "$fixture/sample-b.txt")" 'status: fixed' \
   'independent reviewer leaves the candidate file unchanged'
 
 if [ "$failures" -ne 0 ]; then

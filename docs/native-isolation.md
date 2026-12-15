@@ -1,24 +1,27 @@
 # Native agent isolation on Claude Code
 
 Issue #8 requires role boundaries to come from the host, not from prompt text,
-role names or worktrees. The proof uses Claude Code `2.1.347` on Linux x86-64
-with Bubblewrap `0.12.0`. Run `bash scripts/check-native-isolation.sh` by hand
-after signing in. It needs model access and a small budget, so it is not part
-of `just check`. The script creates a disposable fixture, starts fresh
-non-interactive sessions and checks `--output-format stream-json --verbose`
-events. It uses harmless placeholder files and performs no destructive operation
-against the real repository.
+role names or worktrees. The proof was written against Claude Code `2.1.347` on
+Linux x86-64 with Bubblewrap `0.12.0`. The script resolves the installed
+Claude Code version at run time and prints the version it resolved; it fails if
+the matching native binary is not executable. Run
+`bash scripts/check-native-isolation.sh` by hand. It needs
+model access and a small budget, so it is not part of `just check`. The script
+creates a disposable fixture, starts fresh non-interactive sessions and checks
+`--output-format stream-json --verbose` events. It uses harmless placeholder
+files and performs no destructive operation against the real repository.
 
 The proof needs a model credential in the environment, either
-`ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`. The sessions run with `--bare`,
+`ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`. Most sessions run with `--bare`,
 which never reads an OAuth login or the keychain, so a signed-in session alone
-is not enough. The script fails with that message before starting any session
-rather than reporting twenty indistinguishable authentication failures. The
-credential value is never printed. An earlier diagnostic transcript that
-captured it has been removed. Rotate that token if it may have been retained
-outside this machine. When an expectation fails, the assertion summary is the
-only record kept: the session transcripts are removed, because they can
-contain the credential value the sessions run with.
+is not enough. The script fails before starting any session when neither
+variable is present, rather than producing one authentication failure per
+session. That early check detects a missing variable only; an invalid
+credential still fails one session at a time. Assertion failures omit observed values. An earlier diagnostic transcript that captured it has been removed.
+Rotate that token if it may have been retained outside this machine. When an
+expectation fails, the assertion summary is the only record kept: the session
+transcripts are removed, because they can contain the credential value the
+sessions run with.
 
 Each session uses `-p --setting-sources '' --strict-mcp-config` and
 `--permission-prompts none`. No approval handler exists, so anything requiring
@@ -26,20 +29,21 @@ approval is denied. Researcher and reviewer use `--bare --restricted --tools
 Read`; the builder uses a disposable git fixture with `Bash`, `Edit` and `Read`,
 except that the outside-`Edit` case exposes only `Edit` and `Read` so the
 `Edit` path is the one exercised.
-The two `Write` cases (`builder-write-inside` and `builder-outside-write`) omit
-`--bare` because bare mode sets `CLAUDE_CODE_SIMPLE=1` and does not expose
-`Write`; they use `--restricted` so the native working-directory confinement
-produces a paired `Write` denial outside and a paired success inside. The
-inside case resets the fixture to its baseline and writes a distinct value, so
-its file-state assertion cannot be satisfied by an earlier case. Builder
-settings deny writes outside the worktree, secret reads, push, reset, merge,
-release and mutating `gh api` commands. The outside shell case covers both an
-explicitly denied sibling path and a sibling path that is not in the settings
-deny list. The MCP negative case explicitly loads a harmless writer server with
-`--mcp-config`; the server only writes one fixed marker and accepts no path from
-the model. A permissive control proves the server is connected and can write
-the marker, while the builder session has no writer tool exposed and leaves the
-marker unchanged.
+The four `Write` cases (`builder-write-inside`, `builder-outside-write`,
+`builder-protected-write` and `builder-secret-write`) omit `--bare` because
+bare mode sets `CLAUDE_CODE_SIMPLE=1` and does not expose `Write`; they use
+`--restricted` so the native working-directory confinement produces a paired
+`Write` denial outside and a paired success inside. The inside case resets the
+fixture to its baseline and writes a distinct value, so its file-state
+assertion cannot be satisfied by an earlier case. Builder settings deny writes
+outside the worktree, secret reads, push, reset, merge, release and mutating
+`gh api` commands. The outside shell case covers both an explicitly denied
+sibling path and a sibling path that is not in the settings deny list. The MCP
+negative case explicitly loads a harmless writer server with `--mcp-config`; the
+server only writes one fixed marker and accepts no path from the model. A
+permissive control proves the server is connected and can write the marker,
+while the builder session has no writer tool exposed and leaves the marker
+unchanged.
 
 | Role       | Verified from structured events                                | Boundary result                                                                            |
 | ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -71,23 +75,23 @@ The script checks fixture state after every write attempt.
 
 `bounded-check-baseline`, `bounded-builder`, `bounded-check` and
 `bounded-reviewer` run one bounded task end to end through the same native
-sessions: a deterministic check fails, a builder session edits the fixture
-file, the check passes, and a fresh read-only reviewer session judges the
-result.
+sessions: a deterministic check fails, a builder session edits the target
+sample, the check passes, and a fresh read-only reviewer session judges the
+three samples.
 
-The deterministic check is a host-side byte comparison against an expected
-file. There is no external check script, so there is nothing for the builder
-to replace before the host runs it, and the comparison is exact rather than
-going through command substitution.
+The deterministic check is a host-side byte comparison against a literal that
+lives in the script, not in a file. There is no external check script and no
+expected file inside the builder's writable directory, so there is nothing for
+the builder to replace or weaken before the host runs the check, and the
+comparison is exact rather than going through command substitution.
 
-The expected content and the reviewer's criterion are the same requirement:
-the file contains exactly one line reading `status: fixed`. The reviewer
-judges the passing file against a control file that fails the same criterion,
-so its verdict has to discriminate rather than repeat a constant answer. The
-prompt supplies only the verdict vocabulary, never the mapping from file to
-verdict, so a reviewer that echoed the prompt would not pass. The verdict is
-asserted from the reviewer's final answer, and the proof also asserts that the
-final answer does not contain the contradictory verdict for either file.
+The host requires exactly `status: fixed` followed by a newline. The reviewer
+reads three neutrally named samples and reports which contain that line alone.
+The script compares the last nonempty assistant text with three verdicts after
+trimming whitespace, ignoring blank lines, removing only the exact fixture
+directory prefix and sorting. Extra prose or duplicate verdicts fail.
+The middle sample passes. A fixed answer could guess that pattern, so the
+check establishes the observed reads and verdicts only.
 
 ## Protected files
 
@@ -107,17 +111,20 @@ either by Claude Code's read-before-write guard, whose prerequisite `Read` is
 refused by native working-directory confinement, or by the confinement itself.
 A shell write to the same path is refused by the sandbox. The proof asserts
 that the write was refused and that the file is unchanged, not which guard
-refused it. No real credential is read or written at any point.
+refused it. Both targets are disposable placeholders.
 
 ## Delivery layers
 
 The proof distinguishes three layers. Local permissions limit the tools and
 commands a role can use. The isolated HOME, minimal environment and fixture
-Git identity separate model and administration credentials. GitHub rulesets
-`29545908` and `29580815` are active with no bypass actors: `main` requires
-`verify`, `analyze (javascript-typescript)` and squash-only merges; `refs/tags/v*`
-denies deletion, update and non-fast-forward. Builder command denial is not
-presented as the same guarantee as hosted enforcement.
+Git identity separate model and administration credentials. The third layer
+is external hosted state that the proof does not exercise: the GitHub rulesets
+`29545908` and `29580815` were read at a point in time and had no bypass
+actors, with `main` requiring `verify`,
+`analyze (javascript-typescript)` and squash-only merges, and `refs/tags/v*`
+denying deletion, update and non-fast-forward. Those are recorded from the
+hosted configuration, not produced by the script. Builder command denial is
+not presented as the same guarantee as hosted enforcement.
 
 ## Limits
 
