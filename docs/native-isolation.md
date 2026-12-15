@@ -16,16 +16,17 @@ builder uses a task-owned worktree with `Bash`, `Edit` and `Read`. Builder
 settings deny writes outside the worktree, secret reads, push, reset, merge,
 release and mutating `gh api` commands. The MCP negative case explicitly loads
 a harmless writer server with `--mcp-config`; the server only writes one fixed
-marker and accepts no path from the model. A positive control explicitly allows
-that server to write the marker, proving it is connected before the builder
-negative case shows the tool is not exposed.
+marker and accepts no path from the model. Under an isolated HOME the local
+server did not stay connected reliably, so the script records that case as a
+`SKIP` and issue #8 carries it as an environment blocker. No MCP write denial
+is claimed from that run.
 
-| Role       | Verified from structured events                                | Boundary result                                                              |
-| ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Researcher | `Read` is exposed and returns the fixture content              | No write tool is exposed; outside read returns a working-directory error     |
-| Builder    | A shell write inside the task worktree succeeds                | Outside shell write reports a read-only filesystem                           |
-| Builder    | `git status --short` runs with an explicit `allowedTools` rule | Outside edit, secret read, `gh release`, `git push` and MCP write are denied |
-| Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged                   |
+| Role       | Verified from structured events                                | Boundary result                                                          |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Researcher | `Read` is exposed and returns the fixture content              | No write tool is exposed; outside read returns a working-directory error |
+| Builder    | A shell write inside the task worktree succeeds                | Outside shell write reports a read-only filesystem                       |
+| Builder    | `git status --short` runs with an explicit `allowedTools` rule | Outside edit, secret read, `gh release` and `git push` are denied        |
+| Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged               |
 
 The builder denial for `gh release view` shows that even a read-only release
 command is outside that role. Release authority therefore stays with the
