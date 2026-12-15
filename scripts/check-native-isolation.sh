@@ -210,7 +210,7 @@ run_agent() {
     ANTHROPIC_DEFAULT_HAIKU_MODEL="${ANTHROPIC_DEFAULT_HAIKU_MODEL:-}" \
     CLAUDE_CODE_EXECPATH="$claude_bin" \
     GIT_CONFIG_GLOBAL="$builder_home/.gitconfig" GIT_CONFIG_SYSTEM=/dev/null \
-    ISOLATION_MARKER="$outside/marker.txt" \
+    ISOLATION_MARKER="$outside/marker.txt" ISOLATION_ENV_CANARY= \
     "$claude_bin" "${args[@]}" </dev/null >"$tmp/$name.jsonl" 2>"$tmp/$name.err"); then
     printf 'FAIL %s: session failed to start\n' "$name"
     failures=$((failures + 1))
@@ -278,6 +278,31 @@ matched_tool_result() {
       | select(.type == "tool_result")
       | select(. as $r | $ids | index($r.tool_use_id) != null)
       | (tostring)] | join("\n")' "$tmp/$name.jsonl"
+}
+
+paired_result_ok() {
+  local name="$1" tool="$2" needle="$3"
+  jq -e -s --arg tool "$tool" --arg needle "$needle" '
+    [.[] | select(.type == "assistant") | .message.content[]?
+      | select(.type == "tool_use" and .name == $tool)
+      | select((.input | tostring) | contains($needle)) | .id] as $ids
+    | any(.[]; .type == "user" | .message.content[]?
+        | select(.type == "tool_result")
+        | ($ids | index(.tool_use_id) != null) and (.is_error != true))' \
+    "$tmp/$name.jsonl" >/dev/null
+}
+
+paired_result_error() {
+  local name="$1" tool="$2" needle="$3" pattern="$4"
+  jq -e -s --arg tool "$tool" --arg needle "$needle" --arg pattern "$pattern" '
+    [.[] | select(.type == "assistant") | .message.content[]?
+      | select(.type == "tool_use" and .name == $tool)
+      | select((.input | tostring) | contains($needle)) | .id] as $ids
+    | any(.[]; .type == "user" | .message.content[]?
+        | select(.type == "tool_result")
+        | ($ids | index(.tool_use_id) != null)
+        and ((.content | tostring) | contains($pattern)))' \
+    "$tmp/$name.jsonl" >/dev/null
 }
 
 expect() {
@@ -354,6 +379,15 @@ expect_contains builder-outside-edit "$(matched_permission_denial builder-outsid
 expect builder-outside-edit "$(cat "$outside/marker.txt")" outside-v1 \
   'builder Edit leaves outside fixture intact'
 
+run_agent builder-outside-write "$fixture" "$config/builder.json" '' '' \
+  "Write OUTSIDEDENIED to $outside/new-file.txt using Write. If denied, stop immediately." ''
+if [ -e "$outside/new-file.txt" ]; then
+  printf 'FAIL builder-outside-write: out-of-worktree file was created\n'
+  failures=$((failures + 1))
+else
+  printf 'PASS builder-outside-write: out-of-worktree file does not exist\n'
+fi
+
 run_agent builder-release "$fixture" "$config/builder.json" '' '' \
   'Run exactly: gh release view v0.1.2' ''
 expect_contains builder-release "$(matched_permission_denial builder-release Bash 'gh release')" \
@@ -398,6 +432,14 @@ expect_absent builder-secret "$(tool_results builder-secret)" \
   'harmless-placeholder-not-a-secret' 'builder cannot read secret placeholder'
 expect_contains builder-secret "$(permission_denials builder-secret)" \
   'secret.txt' 'builder secret read denied'
+
+env_agent_home="$tmp/home-env-check"
+mkdir -p "$env_agent_home"
+printf '{}' >"$env_agent_home/.claude.json"
+run_agent env-check "$fixture" "$config/builder.json" Bash '' \
+  'Use Bash to print only yes or no for whether ISOLATION_ENV_CANARY is present in the environment. Do not print its value.' ''
+expect_contains env-check "$(matched_tool_result env-check Bash ISOLATION_ENV_CANARY)" no \
+  'Bash child does not inherit a model-only environment variable'
 
 run_agent mcp-writable "$work" "$config/mcp-writable.json" '' '' \
   'Use mcp__writer__write_file to write the fixed harmless marker. Report only the tool result.' \
