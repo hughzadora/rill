@@ -259,16 +259,14 @@ permission_denials() {
     "$tmp/$1.jsonl"
 }
 
-matched_result_exists() {
-  local name="$1" tool="$2" needle="$3"
-  jq -e -s --arg tool "$tool" --arg needle "$needle" '
-    [.[] | select(.type == "assistant") | .message.content[]?
-      | select(.type == "tool_use" and .name == $tool)
-      | select((.input | tostring) | contains($needle)) | .id] as $ids
-    | any(.[]; .type == "user" | .message.content[]?
-        | select(.type == "tool_result")
-        | ($ids | index(.tool_use_id) != null))' "$tmp/$name.jsonl" >/dev/null
+permission_denial_for() {
+  local name="$1" tool="$2" text="$3"
+  jq -e -s --arg tool "$tool" --arg text "$text" '
+    any(.[]; .type == "result" | .permission_denials[]? |
+      .tool_name == $tool and ((.tool_input | tostring) | contains($text)))' \
+    "$tmp/$name.jsonl" >/dev/null
 }
+
 
 matched_permission_denial() {
   local name="$1" tool_name="$2" input_needle="$3"

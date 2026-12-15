@@ -28,12 +28,14 @@ writer tool exposed and leaves the marker unchanged.
 | Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged                   |
 
 The builder denials for `gh release view` and `git push --dry-run` show that
-release and merge commands are outside that role. They do not by themselves
-prove complete GitHub identity isolation. A sandbox read denial covers a
-harmless host-configuration placeholder, and the builder has no fixture remote.
-Hosted enforcement remains the authoritative delivery boundary. Each agent
-session starts from a minimal environment, but model connection settings are
-still present because they are required to run the proof.
+release and merge commands are outside that role. The protected configuration
+case is denied at the prior `Read`; it does not prove a direct `Edit` denial.
+These checks do not by themselves prove complete GitHub identity isolation. A
+sandbox read denial covers a harmless host-configuration placeholder, and the
+builder has no fixture remote. Hosted enforcement remains the authoritative
+delivery boundary. Each agent session starts from a minimal environment, but
+model connection settings are still present because they are required to run
+the proof.
 The script uses harmless placeholders and checks fixture state after every
 write attempt.
 
