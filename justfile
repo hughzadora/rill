@@ -97,16 +97,16 @@ release-package commit destination version:
 
 # The Python-distributed tools run through uv, which pins the version without a
 # local install. The release-binary tools go through toolchain/tool.sh.
-markdown:
+markdown: toolchain
     uv tool run --from "rumdl==$(jq -r .rumdl toolchain/versions.json)" rumdl check .
 
-spelling:
+spelling: toolchain
     uv tool run --from "typos==$(jq -r .typos toolchain/versions.json)" typos --hidden --exclude .git --exclude node_modules .
 
-toml:
+toml: toolchain
     git ls-files -z --cached --others --exclude-standard -- '*.toml' | xargs -0 uv tool run --from "tombi==$(jq -r .tombi toolchain/versions.json)" tombi lint --offline --
 
-python:
+python: toolchain
     git ls-files -z --cached --others --exclude-standard -- '*.py' '*.pyi' '*.pyw' '*.ipynb' | xargs -0 -r uv tool run --from "ruff==$(jq -r .ruff toolchain/versions.json)" ruff check --
 
 semgrep: semgrep-custom semgrep-public
@@ -136,7 +136,7 @@ shell:
       bash toolchain/tool.sh shellcheck --severity=style "${scripts[@]}"
     fi
 
-semgrep-custom:
+semgrep-custom: toolchain
     #!/usr/bin/env bash
     set -euo pipefail
     targets_file="$(mktemp)"
@@ -155,7 +155,7 @@ semgrep-custom:
       jq -e 'if .results == [] and .errors == [] and .skipped_rules == [] and (.paths.scanned | type == "array" and length > 0) then (.paths.scanned | length) else error({results,errors,skipped_rules}|tostring) end'
 
 # 这三个 Pro 规则在 CE 上只返回内部错误，不能执行；保留全部社区规则。
-semgrep-public:
+semgrep-public: toolchain
     uv tool run --from "semgrep==$(jq -r .semgrep toolchain/versions.json)" semgrep scan \
       --config p/default --metrics=off --disable-version-check --error --strict --jobs 1 \
       --exclude-rule javascript.crypto-js.cryptojs-weak-algorithm.cryptojs-weak-algorithm \

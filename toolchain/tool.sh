@@ -20,8 +20,8 @@ else
   mode=run
 fi
 
-version=$(jq -r --arg tool "$tool" '.[$tool]' toolchain/versions.json)
-checksum=$(jq -r --arg tool "$tool-linux-amd64-sha256" '.[$tool]' toolchain/versions.json)
+version=$(jq -er --arg tool "$tool" '.[$tool]' toolchain/versions.json)
+checksum=$(jq -er --arg tool "$tool-linux-amd64-sha256" '.[$tool]' toolchain/versions.json)
 
 # A PATH binary is used only when its own version output names the pinned
 # version.
