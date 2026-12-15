@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["tsconfig.json", "package.json"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["typecheck", "^test", "build"],
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["PORT"]
+    },
+    "@rill/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/**"],
+      "outputs": []
+    }
+  }
+}

@@ -1,0 +1,15 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse releases during the rebuild
+        run: |
+          printf '%s\n' '::error::Releases are disabled during the architecture rebuild.'
+          exit 1

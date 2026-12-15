@@ -1,0 +1,25 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/index.ts",
+        "scripts/check-release-versions.ts",
+        "scripts/package-release.ts",
+        "scripts/tidy-repository.ts",
+        "scripts/*.test.ts",
+        "test/**/*.test.ts",
+        "toolchain/*.ts"
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "toolchain/**/*.ts"],
+      "ignoreDependencies": ["dependency-cruiser", "oxfmt", "turbo"]
+    },
+    "packages/standard": {
+      "entry": ["src/index.ts", "test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
+    "apps/api": {
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    }
+  }
+}

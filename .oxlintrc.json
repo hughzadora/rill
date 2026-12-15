@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "oxc", "unicorn"],
+  "rules": {
+    "no-debugger": "error",
+    "no-unused-vars": "error",
+    "no-duplicate-imports": "error",
+    "eslint/complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "(^|/)package\\.json([?#]|$)",
+            "message": "Use APP_SCHEMA instead of importing a manifest."
+          }
+        ]
+      }
+    ],
+    "typescript/no-require-imports": "error"
+  },
+  "ignorePatterns": ["node_modules", ".git"],
+  "overrides": [
+    {
+      "files": ["plugins/rill/skills/brainstorming/scripts/server.cjs"],
+      "rules": {
+        "typescript/no-require-imports": "off"
+      }
+    }
+  ]
+}

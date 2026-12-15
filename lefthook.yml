@@ -1,0 +1,24 @@
+lefthook: bun ./node_modules/.bin/lefthook
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      run: bun --bun run oxlint {staged_files}
+    format:
+      glob: "*.{js,mjs,cjs,ts,tsx,json,jsonc,yml,yaml,md}"
+      run: bun --bun run oxfmt --check -c oxfmt.json {staged_files}
+commit-msg:
+  commands:
+    commitlint:
+      run: bun --bun run commitlint --edit "{1}"
+pre-push:
+  commands:
+    verify-pr:
+      # Every branch that opens a pull request gets the prerun, whatever its
+      # prefix. `main` and `test` are the protected branches and push directly.
+      run: |
+        case "$(git branch --show-current)" in
+          main|test|"") ;;
+          *) just workflow-prerun ;;
+        esac
