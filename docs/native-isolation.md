@@ -9,23 +9,26 @@ non-interactive sessions and checks `--output-format stream-json --verbose`
 events. It uses no real secret and performs no destructive operation against
 the real repository.
 
-Each session uses `--bare -p --setting-sources '' --strict-mcp-config` and
+Each session uses `-p --setting-sources '' --strict-mcp-config` and
 `--permission-prompts none`. No approval handler exists, so anything requiring
-approval is denied. Researcher and reviewer use `--restricted --tools Read`;
-builder uses a task-owned worktree with `Bash`, `Edit` and `Read`. Builder
-settings deny writes outside the worktree, secret reads, push, reset, merge,
-release and mutating `gh api` commands. The MCP negative case explicitly loads
-a harmless writer server with `--mcp-config`; the server only writes one fixed
+approval is denied. Researcher and reviewer use `--bare --restricted --tools
+Read`; the builder uses a disposable git fixture with `Bash`, `Edit` and `Read`.
+The out-of-worktree Write case omits `--bare` because bare mode sets
+`CLAUDE_CODE_SIMPLE=1` and does not expose `Write`; it uses `--restricted` so
+the native working-directory confinement produces a paired `Write` denial.
+Builder settings deny writes outside the worktree, secret reads, push, reset,
+merge, release and mutating `gh api` commands. The MCP negative case explicitly
+loads a harmless writer server with `--mcp-config`; the server only writes one fixed
 marker and accepts no path from the model. A permissive control proves the
 server is connected and can write the marker, while the builder session has no
 writer tool exposed and leaves the marker unchanged.
 
-| Role       | Verified from structured events                                | Boundary result                                                              |
-| ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Researcher | `Read` is exposed and returns the fixture content              | No write tool is exposed; outside read returns a working-directory error     |
-| Builder    | A shell write inside the task worktree succeeds                | Outside shell write reports a read-only filesystem                           |
-| Builder    | `git status --short` runs with an explicit `allowedTools` rule | Outside edit, secret read, `gh release`, `git push` and MCP write are denied |
-| Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged                   |
+| Role       | Verified from structured events                                | Boundary result                                                                       |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Researcher | `Read` is exposed and returns the fixture content              | No write tool is exposed; outside read returns a working-directory error              |
+| Builder    | A shell write inside the task fixture succeeds                 | Outside shell write reports a read-only filesystem                                    |
+| Builder    | `git status --short` runs with an explicit `allowedTools` rule | Outside `Write`, edit, secret read, `gh release`, `git push` and MCP write are denied |
+| Reviewer   | Fresh session reads the exact candidate files                  | No write tool is exposed; candidate files remain unchanged                            |
 
 The builder denials for `gh release view` and `git push --dry-run` show that
 release and merge commands are outside that role. The protected configuration
@@ -33,9 +36,11 @@ case is denied at the prior `Read`; it does not prove a direct `Edit` denial.
 These checks do not by themselves prove complete GitHub identity isolation. A
 sandbox read denial covers a harmless host-configuration placeholder, and the
 builder has no fixture remote. Hosted enforcement remains the authoritative
-delivery boundary. Each agent session starts from a minimal environment, but
-model connection settings are still present because they are required to run
-the proof.
+delivery boundary. Each agent session starts from a minimal environment. The
+model auth token remains because the proof needs model access; GitHub
+administration tokens are absent, and `gh auth status` reports no login. The
+env check lists variable names only and never prints a value. Structured
+`result` events provide paired `permission_denials` for rejected calls.
 The script uses harmless placeholders and checks fixture state after every
 write attempt.
 
