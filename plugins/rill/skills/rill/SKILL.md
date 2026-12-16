@@ -18,10 +18,23 @@ using host-specific capabilities.
   upstream options. Verify relevant claims against original sources. State the
   concrete gap before adding custom logic. Stop researching when the evidence
   is sufficient.
+- When a workflow service must be opened by a browser or client on another
+  machine, bind it to `0.0.0.0` and advertise a Tailscale IPv4 address when
+  available, otherwise a private LAN IPv4. Never advertise loopback, wildcard,
+  public, or virtual-bridge addresses as the client URL. Remember that binding to
+  `0.0.0.0` listens on every interface; the chosen URL alone does not limit the
+  listener's reach. Keep network routes limited to the intended SSH, Tailscale,
+  or LAN path, preserve the service's authentication protections, and
+  tell the Owner when the host firewall or route needs configuration. Confirm
+  remote reachability with the actual client where the environment permits it.
 - Resolve facts and routine, reversible technical choices from the repository
   and tools. Ask the Owner only when an unresolved product, scope, architecture,
   security, privacy, risk, cost, or authorization decision would change the
-  result. Use the host's native question interface.
+  result. Get every such decision through the host's native selection interface:
+  present 2–4 concrete options, put the recommendation first and mark it
+  `(Recommended)`, and state each option's consequence. Never ask for a decision
+  through free-form conversational questions. If the interface is unavailable,
+  report the blocker and pause without assuming a choice or consent.
 - Use the project's issue and pull request tracker as its console for scope,
   decisions, progress, checks, acceptance evidence, and delivery; use GitHub when
   the project uses GitHub. Keep one harness-native task aligned with each active

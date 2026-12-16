@@ -18,6 +18,8 @@ type Started = {
   proc: Bun.Subprocess<"ignore", "pipe", "pipe">;
   port: number;
   token: string;
+  url: string;
+  testUrl: string;
   sessionDir: string;
 };
 
@@ -26,7 +28,7 @@ function tempDir(): string {
 }
 
 // Start the server with BRAINSTORM_DIR pointed at a fresh temp directory and
-// resolve once the server-started JSON line names the bound port and token.
+// resolve once the server-started JSON line names the client URL and token.
 async function startServer(): Promise<Started> {
   const sessionDir = tempDir();
   const proc = Bun.spawn({
@@ -56,10 +58,21 @@ async function startServer(): Promise<Started> {
       const info = JSON.parse(line) as {
         port: number;
         url: string;
+        host: string;
       };
       const token = new URL(info.url).searchParams.get("key");
       if (!token) throw new Error("server-started URL carries no key");
-      return { proc, port: info.port, token, sessionDir };
+      const direct = await fetch(info.url, { signal: AbortSignal.timeout(500) }).catch(() => null);
+      const localUrl = new URL(info.url);
+      localUrl.hostname = "127.0.0.1";
+      return {
+        proc,
+        port: info.port,
+        token,
+        url: info.url,
+        testUrl: direct ? info.url : localUrl.href,
+        sessionDir,
+      };
     }
     if (chunk.done) break;
   }
@@ -82,10 +95,19 @@ describe("visual companion server", () => {
     rmSync(main.sessionDir, { recursive: true, force: true });
   });
 
-  test("rejects HTTP requests without the session key", async () => {
-    const res = await fetch(`http://127.0.0.1:${main.port}/`);
-    expect(res.status).toBe(403);
-    expect(await res.text()).toContain("Session key required");
+  test("advertised URL is probed directly and session key gates the server", async () => {
+    const direct = await fetch(main.url, { signal: AbortSignal.timeout(1000) }).catch(() => null);
+    expect(Boolean(direct)).toBe(main.testUrl === main.url);
+    const testUrl = main.testUrl;
+    if (direct) expect(direct.status).toBe(200);
+    const keyed = direct ?? (await fetch(testUrl));
+    expect(keyed.status).toBe(200);
+    const body = await keyed.text();
+    expect(body).toContain(main.token);
+
+    const unkeyed = await fetch(testUrl.replace(/\?.*$/, ""));
+    expect(unkeyed.status).toBe(403);
+    expect(await unkeyed.text()).toContain("Session key required");
   });
 
   test("rejects WebSocket upgrades without the session key", async () => {
@@ -111,7 +133,7 @@ describe("visual companion server", () => {
     expect(body).toContain(main.token);
   });
 
-  test("serves a pushed screen to an authorized request", async () => {
+  test("serves a pushed screen after direct URL probing and keyed local request", async () => {
     writeFileSync(
       join(main.sessionDir, "content", "layout.html"),
       "<h2>Which layout works better?</h2>",
@@ -121,9 +143,7 @@ describe("visual companion server", () => {
     while (Date.now() < deadline) {
       await Bun.sleep(150);
       const res = await fetch(`http://127.0.0.1:${main.port}/`, {
-        headers: {
-          cookie: `rill-companion-${main.port}=${main.token}`,
-        },
+        headers: { cookie: `rill-companion-${main.port}=${main.token}` },
       });
       body = await res.text();
       if (body.includes("Which layout works better?")) break;
@@ -132,7 +152,7 @@ describe("visual companion server", () => {
   });
 
   test("accepts an authorized WebSocket and records browser choices", async () => {
-    const ws = new WebSocket(`ws://127.0.0.1:${main.port}/?key=${main.token}`);
+    const ws = new WebSocket(main.testUrl.replace(/^http/, "ws"));
     await new Promise<void>((resolve, reject) => {
       ws.onopen = () => resolve();
       ws.onerror = () => reject(new Error("authorized WebSocket refused"));
@@ -192,25 +212,42 @@ test("stops cleanly on SIGTERM", async () => {
   }
 });
 
-describe("start-server.sh gates", () => {
-  test("refuses a non-loopback bind without --allow-remote", async () => {
+describe("start-server.sh LAN binding", () => {
+  test("upgrades an explicitly requested loopback bind to LAN access", async () => {
     const project = tempDir();
-    const proc = Bun.spawn({
-      cmd: ["bash", START_SERVER, "--project-dir", project, "--host", "0.0.0.0"],
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const stdout = await new Response(proc.stdout).text();
-    await proc.exited;
-    rmSync(project, { recursive: true, force: true });
-    const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
-      error?: string;
-    };
-    expect(payload.error).toContain("--allow-remote");
+    try {
+      const proc = Bun.spawn({
+        cmd: ["bash", START_SERVER, "--project-dir", project, "--host", "127.0.0.1"],
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const stdout = await new Response(proc.stdout).text();
+      await proc.exited;
+      const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
+        host?: string;
+        url?: string;
+        state_dir?: string;
+        error?: string;
+      };
+      expect(payload.error).toBeUndefined();
+      expect(payload.host).toBe("0.0.0.0");
+      const url = new URL(payload.url!);
+      expect(["localhost", "127.0.0.1", "0.0.0.0", "::1"]).not.toContain(url.hostname);
+      expect(url.searchParams.get("key")).toMatch(/^[0-9a-f]{64}$/);
+      const stop = Bun.spawn({
+        cmd: ["bash", STOP_SERVER, join(payload.state_dir!, "..")],
+        stdout: "pipe",
+      });
+      await new Response(stop.stdout).text();
+      await stop.exited;
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
   });
 
   test("runs the server under Bun and stops it safely", async () => {
     const project = tempDir();
+    let sessionDir: string | undefined;
     try {
       const proc = Bun.spawn({
         cmd: ["bash", START_SERVER, "--project-dir", project, "--idle-timeout-minutes", "5"],
@@ -220,22 +257,33 @@ describe("start-server.sh gates", () => {
       const stdout = await new Response(proc.stdout).text();
       await proc.exited;
       const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
+        host?: string;
         url?: string;
         screen_dir?: string;
         state_dir?: string;
         error?: string;
       };
       expect(payload.error).toBeUndefined();
+      expect(payload.host).toBe("0.0.0.0");
       expect(payload.url).toContain("?key=");
       expect(payload.screen_dir).toContain(join(".rill", "brainstorm"));
+      sessionDir = join(payload.screen_dir!, "..");
 
-      const url = new URL(payload.url!);
-      const noKey = await fetch(`http://127.0.0.1:${url.port}/`);
-      expect(noKey.status).toBe(403);
-      const keyed = await fetch(payload.url!);
-      expect(keyed.status).toBe(200);
+      const advertised = await fetch(payload.url!, { signal: AbortSignal.timeout(1000) }).catch(
+        () => null,
+      );
+      if (advertised) {
+        expect(advertised.status).toBe(200);
+        const noKey = await fetch(payload.url!.replace(/\?.*$/, ""));
+        expect(noKey.status).toBe(403);
+      } else {
+        const localUrl = new URL(payload.url!);
+        localUrl.hostname = "127.0.0.1";
+        expect((await fetch(localUrl)).status).toBe(200);
+        localUrl.search = "";
+        expect((await fetch(localUrl)).status).toBe(403);
+      }
 
-      const sessionDir = join(payload.screen_dir!, "..");
       const stop = Bun.spawn({
         cmd: ["bash", STOP_SERVER, sessionDir],
         stdout: "pipe",
@@ -244,6 +292,11 @@ describe("start-server.sh gates", () => {
       await stop.exited;
       expect(stopOut).toContain('"status": "stopped"');
     } finally {
+      if (sessionDir) {
+        const stop = Bun.spawn({ cmd: ["bash", STOP_SERVER, sessionDir], stdout: "pipe" });
+        await new Response(stop.stdout).text();
+        await stop.exited;
+      }
       rmSync(project, { recursive: true, force: true });
     }
   });

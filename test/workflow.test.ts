@@ -4,7 +4,7 @@ import { pluginRoot } from "../src/layout";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const skillRoot = `${pluginRoot}/skills`;
-const expectedSkills = ["grilling", "rill", "visual-companion"];
+const expectedSkills = ["brainstorming", "grilling", "rebuild", "rill", "visual-companion"];
 
 test("Claude Code can discover the intended Skills from their directories", () => {
   const discovered = readdirSync(skillRoot)
@@ -21,6 +21,11 @@ test("Claude Code can discover the intended Skills from their directories", () =
   }
 
   expect(read(`${skillRoot}/grilling/SKILL.md`)).toContain("disable-model-invocation: true");
+  expect(read(`${skillRoot}/brainstorming/builder-check-prompt.md`)).toContain(
+    "Read [DOCUMENT_PATH]",
+  );
+  expect(read(`${skillRoot}/brainstorming/SKILL.md`)).toContain("AskUserQuestion");
+  expect(read(`${skillRoot}/rebuild/SKILL.md`)).toContain("pin the fallback");
 });
 
 test("README language mirrors keep runnable commands and diagrams aligned", () => {
@@ -41,10 +46,12 @@ test("upstream-derived Skills retain the registered license notices", () => {
     entries: Array<{ id: string; license: { notice: string }; integration: string[] }>;
   };
   const companion = register.entries.find((entry) => entry.id === "superpowers-visual-companion");
+  const brainstorming = register.entries.find((entry) => entry.id === "superpowers-brainstorming");
   const grilling = register.entries.find((entry) => entry.id === "mattpocock-grilling");
   expect(companion?.integration).toContain("plugins/rill/skills/visual-companion");
+  expect(brainstorming?.integration).toContain("plugins/rill/skills/brainstorming");
   expect(grilling?.integration).toContain("plugins/rill/skills/grilling");
-  for (const entry of [companion, grilling]) {
+  for (const entry of [companion, brainstorming, grilling]) {
     expect(entry).toBeDefined();
     expect(existsSync(entry!.license.notice)).toBe(true);
   }

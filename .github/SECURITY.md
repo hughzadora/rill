@@ -49,9 +49,11 @@ server
 `scripts/start-server.sh`) that shows
 design mockups in your browser. Its threat model:
 
-- It binds to `127.0.0.1` by default. A non-loopback bind is refused unless
-  you pass `--allow-remote`, which is meant only for an explicit user
-  decision to expose it; the script prints an exposure warning when you do.
+- It always binds to `0.0.0.0`, which listens on every interface. Its returned
+  URL uses a Tailscale IPv4 when available, otherwise a private LAN IPv4; that
+  URL choice does not restrict the other interfaces. Share the full URL,
+  including its per-session key, only with the intended client. Host firewall
+  rules and Tailscale ACLs determine which clients can reach the port.
 - Every HTTP request and WebSocket upgrade must carry a per-session random
   256-bit key, delivered as `?key=` on the URL and mirrored into an
   `HttpOnly` cookie. Requests without it get `403`; WebSocket upgrades
@@ -63,8 +65,8 @@ design mockups in your browser. Its threat model:
   log embed the key, so they stay owner-only too.
 - The server exits on idle timeout, when its owner process dies, and via
   `stop-server.sh`, which verifies the server instance id before signaling.
-- It makes no outbound network requests. All traffic stays on the loopback
-  interface (or the interface you explicitly chose).
+- It makes no outbound network requests. Traffic reaches the host through its
+  LAN/Tailscale interfaces.
 
 ## Scope
 

@@ -25,12 +25,16 @@ understand this better by seeing it than reading it?**
   features are in scope?"
 - **Conceptual A/B/C choices** — picking between approaches described in words
 - **Tradeoff lists** — pros/cons, comparison tables
-- **Technical decisions** — API design, data modeling, architectural approach selection
-- **Clarifying questions** — anything where the answer is words, not a visual preference
+- **Technical decisions** — API design, data modeling, architectural approach
+  selection
+- **Fact finding** — anything whose answer is words, not a visual preference;
+  investigate it in project context or research before involving the Owner
 
 A question _about_ a UI topic is not automatically a visual question.
-"What kind of wizard do you want?" is conceptual — use the terminal.
-"Which of these wizard layouts feels right?" is visual — use the browser.
+A fact needed to build a wizard should be researched or read from the project.
+A material choice between wizard layouts should use `AskUserQuestion`; browser
+mockups can provide supplementary evidence, but clicks do not record the
+decision.
 
 ## How It Works
 
@@ -49,15 +53,16 @@ write full documents when you need complete control over the page.
 ## Starting a Session
 
 ```bash
-# Start AFTER the user approves the companion. --open auto-opens their browser on
-# the first screen; --project-dir persists mockups and enables same-port restart.
+# Start the LAN-accessible companion. It binds 0.0.0.0 and reports a Tailscale
+# IPv4 when available, otherwise a private LAN IPv4. --open opens the local
+# browser; share the complete keyed URL with the remote browser.
 bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" \
   --project-dir /path/to/project --open
 
 # Returns: {"type":"server-started","port":52341,
-#           "url":"http://localhost:52341/?key=ab12…",
-#           "screen_dir":"/path/to/project/.rill/brainstorm/12345-1706000000/content",
-#           "state_dir":"/path/to/project/.rill/brainstorm/12345-1706000000/state"}
+#           "url":"http://100.64.0.2:52341/?key=ab12…",
+#           "screen_dir":"/path/to/project/.rill/brainstorm/12345/content",
+#           "state_dir":"/path/to/project/.rill/brainstorm/12345/state"}
 ```
 
 Save `screen_dir` and `state_dir` from the response. With `--open`, the
@@ -84,6 +89,12 @@ directory.
 `/tmp` and get cleaned up. Remind the user to add `.rill/` to `.gitignore`
 if it's not already there.
 
+The listener always binds `0.0.0.0`, including when a caller passes an older
+loopback `--host` value. The URL uses a Tailscale IPv4 address when available,
+otherwise a private LAN IPv4. Share the complete URL including `?key=…` with the
+browser on the SSH client or another authorized network device. Network and
+host firewall rules still need to allow the selected port between those devices.
+
 **Launching the server (Claude Code only):**
 
 The visual companion is supported on Claude Code. Other hosts are not
@@ -100,23 +111,21 @@ If the tool call must not block, use `run_in_background: true` so the server
 survives across conversation turns, then read `$STATE_DIR/server-info` on
 the next turn to get the URL and port.
 
-If the URL is unreachable from your browser (common in remote/containerized
-setups), a non-loopback bind is possible but gated: `start-server.sh`
-refuses any non-loopback `--host` unless you also pass `--allow-remote`.
-Loopback is the safe default. Pass `--allow-remote` **only after the user
-explicitly approves exposing the companion beyond this machine** — the
-response then carries a warning that the URL works for anyone who can reach
-that host.
+The server binds `0.0.0.0` so browsers on the SSH client, Tailscale network,
+or reachable LAN can connect. The keyed URL is a bearer credential: share it
+only with the intended client, and stop the server when the session ends. The
+listener does not configure firewall rules or expose the port through a router
+or tunnel; the host network must already permit that route.
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" \
   --project-dir /path/to/project \
-  --host 0.0.0.0 \
-  --url-host localhost \
-  --allow-remote
+  --url-host 100.64.0.2
 ```
 
-Use `--url-host` to control what hostname is printed in the returned URL JSON.
+Use `--url-host` to select a different private, routable IPv4 address for the
+returned URL. The server rejects public, localhost, loopback, wildcard,
+multicast, and non-IPv4 overrides so the URL remains on a private network.
 
 ## The Loop
 
@@ -131,29 +140,32 @@ Use `--url-host` to control what hostname is printed in the returned URL JSON.
      `--idle-timeout-minutes`).
    - Use semantic filenames: `platform.html`, `visual-style.html`, `layout.html`
    - **Never reuse filenames** — each screen gets a fresh file
-   - Use your file-creation tool — **never use cat/heredoc** (dumps noise into terminal)
+   - Use your file-creation tool — **never use cat/heredoc** (dumps noise
+     into terminal)
    - Server automatically serves the newest file
 
-2. **Tell user what to expect and end your turn:**
-   - Remind them of the URL (every step, not just first)
-   - Give a brief text summary of what's on screen (e.g., "Showing 3 layout
-     options for the homepage")
-   - Ask them to respond in the terminal: "Take a look and let me know what
-     you think. Click to select an option if you'd like."
+2. **Present the screen:**
+   - Remind the user of the URL and briefly describe what's on screen (e.g.,
+     "Showing 3 layout options for the homepage").
+   - Use browser clicks only as supplementary visual feedback. They do not
+     establish or replace an Owner decision.
 
-3. **On your next turn** — after the user responds in the terminal:
-   - Read `$STATE_DIR/events` if it exists — this contains the user's
-     browser interactions (clicks, selections) as JSON lines
-   - Merge with the user's terminal text to get the full picture
-   - The terminal message is the primary feedback; `state_dir/events`
-     provides structured interaction data
+3. **After visual feedback:**
+   - Read `$STATE_DIR/events` if it exists — this contains browser interactions
+     (clicks, selections) as JSON lines.
+   - If the user's material product choice is still unresolved after reviewing
+     the visual evidence, ask only that choice through Claude Code's
+     `AskUserQuestion`, with 2–4 concrete options, the recommendation first
+     marked `(Recommended)`, and consequences stated. Do not request a free-form
+     response. If the native interface is unavailable, pause only work that
+     depends on the decision and report the blocker.
 
-4. **Iterate or advance** — if feedback changes current screen, write a new
-   file (e.g., `layout-v2.html`). Only move to the next question when the
-   current step is validated.
+4. **Iterate or advance** — if the visual evidence supports refining the screen,
+   write a new file (e.g., `layout-v2.html`). Advance when no material Owner
+   decision remains unresolved; otherwise use the native selection interface.
 
 5. **Unload when returning to terminal** — when the next step doesn't need
-   the browser (e.g., a clarifying question, a tradeoff discussion), push a
+   the browser (e.g., fact finding, a tradeoff discussion), push a
    waiting screen to clear the stale content:
 
    ```html
@@ -312,18 +324,20 @@ recorded to `$STATE_DIR/events` (one JSON object per line). The file is
 cleared automatically when you push a new screen.
 
 ```jsonl
-{"type":"click","choice":"a","text":"Option A - Simple Layout","timestamp":1706000101}
-{"type":"click","choice":"c","text":"Option C - Complex Grid","timestamp":1706000108}
+{"type":"click","choice":"a","text":"Option A - Simple
+Layout","timestamp":1706000101}
+{"type":"click","choice":"c","text":"Option C - Complex
+Grid","timestamp":1706000108}
 {"type":"click","choice":"b","text":"Option B - Hybrid","timestamp":1706000115}
 ```
 
 The full event stream shows the user's exploration path — they may click
-multiple options before settling. The last `choice` event is typically the
-final selection, but the pattern of clicks can reveal hesitation or
-preferences worth asking about.
+multiple options while comparing them. Browser clicks never establish the
+Owner's decision, including the last click. Treat all events as supplementary
+context and obtain any material Owner decision through `AskUserQuestion`.
 
-If `$STATE_DIR/events` doesn't exist, the user didn't interact with the
-browser — use only their terminal text.
+If `$STATE_DIR/events` doesn't exist, no browser interaction was recorded. Use
+the selected native option; do not ask for a free-form response.
 
 ## Design Tips
 
@@ -337,7 +351,8 @@ browser — use only their terminal text.
 - **Use real content when it matters** — realistic sample text and locally
   generated placeholder graphics beat lorem ipsum. Placeholder content
   obscures design issues. Do not load images from external services.
-- **Keep mockups simple** — focus on layout and structure, not pixel-perfect design
+- **Keep mockups simple** — focus on layout and structure, not pixel-perfect
+  design
 
 ## File Naming
 
@@ -360,5 +375,7 @@ on stop.
 
 ## Reference
 
-- Frame template (CSS reference): `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/frame-template.html`
-- Helper script (client-side): `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/helper.js`
+- Frame template (CSS reference):
+  `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/frame-template.html`
+- Helper script (client-side):
+  `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/helper.js`

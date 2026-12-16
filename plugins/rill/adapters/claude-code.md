@@ -3,9 +3,12 @@
 - Invoke `/rill:rill` from the native command menu. Invoke another installed
   skill through `Skill` when its guidance is needed. Use upstream pstack skills
   from their own installation when present; Rill does not bundle them.
-- Ask unresolved material questions through `AskUserQuestion`. Use concrete
-  options and the native custom answer when a choice is needed. If the tool is
-  unavailable and the decision is required, pause instead of assuming consent.
+- Get every Owner decision through `AskUserQuestion`; never ask for a decision
+  in conversational text or wait for a free-form chat answer. Present 2–4 clear
+  options per question, put the recommended option first and mark it
+  `(Recommended)`, and state the consequence of each option. If the tool is
+  unavailable, report the blocker and pause only work that depends on that
+  decision; do not infer a choice or consent.
 - Keep one host-native task aligned with each active GitHub issue and show
   meaningful progress. Reconcile it at delivery; the issue and PR remain the
   durable record.

@@ -1,6 +1,6 @@
 {
   "name": "rill",
-  "description": "An agent engineering workflow shaped by Owner preferences, using upstream pstack and local-first verification.",
+  "description": "A practical Claude Code engineering workflow with skills for implementation, focused critique, and visual comparison.",
   "author": {
     "name": "hughzadora"
   },

@@ -13,6 +13,15 @@
 > An evidence-led engineering workflow for Claude Code. Handle bounded work
 > directly, research new capabilities before building, and verify the result.
 
+## Install
+
+```sh
+claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
+```
+
+In Claude Code, use `/rill:rill` for engineering work. Open `/plugin` to browse
+Rill's other skills.
+
 ## Table of Contents
 
 - [What Is Rill](#what-is-rill)
@@ -35,7 +44,8 @@ permissions and execution.
 - New capabilities begin with repository, native-host, and maintained-upstream
   research. Custom code needs a concrete gap.
 - The agent resolves ordinary facts and reversible technical choices. Only
-  unresolved material decisions go to the Owner.
+  unresolved material decisions go to the Owner through Claude Code's native
+  selection dialog, with the recommended option first.
 - Verification describes what was actually run and what its evidence proves.
 
 Rill is not an agent runtime. It does not grant permissions, replace the
@@ -64,103 +74,36 @@ optional and load only when relevant.
 
 ## Quick Start
 
-Rill distributes immutable, versioned GitHub release archives. Download and
-verify the current release before adding its extracted marketplace. Verification
-requires a GitHub CLI release that provides `gh release verify-asset`. Verified
-working on GitHub CLI 2.106.1. Do not skip verification when the command is
-unavailable.
-
-```sh
-set -eu
-repo=hughzadora/rill
-tag="${RILL_TAG:-$(gh release view -R "$repo" --json tagName -q '.tagName')}"
-archive="rill-${tag#v}.tgz"
-root="$HOME/.local/share/rill"
-market="$root/$tag"
-mkdir -p "$root"
-if [ -e "$market" ] && [ ! -f "$market/.claude-plugin/marketplace.json" ]; then
-  printf 'Incomplete cached release at %s; remove it and retry.\n' "$market" >&2
-  exit 1
-fi
-if [ ! -d "$market/.claude-plugin" ]; then
-  staging="$(mktemp -d "$root/.download.XXXXXX")"
-  trap 'rm -rf "$staging"' EXIT
-  gh release download "$tag" -R "$repo" -p "$archive" -D "$staging"
-  gh release verify-asset "$tag" "$staging/$archive" -R "$repo"
-  tar -xzf "$staging/$archive" -C "$staging"
-  mv "$staging" "$market"
-  trap - EXIT
-fi
-```
-
-Register the marketplace and install the plugin:
-
-```sh
-claude plugin marketplace add "$market" --scope user
-claude plugin install rill@rill --scope user
-```
-
-To update or roll back, set `RILL_TAG` first if selecting a specific tag, then
-rerun the verified download block above. Removing a marketplace also uninstalls
-its plugins and deletes their saved options, secrets, and data. This command is
-scoped to your user installation; back up any plugin data you need to keep:
-
-```sh
-claude plugin marketplace remove rill --scope user
-claude plugin marketplace add "$market" --scope user
-claude plugin install rill@rill --scope user
-```
-
-Restart Claude Code after changing the release. The verified archive contains
-its marketplace manifest and plugin together; the marketplace is loaded from
-`$market`.
-
-Check the installation:
-
-```sh
-claude plugin list
-```
-
-Start Claude Code in a repository and invoke:
+This installs the latest published version for your user account. In Claude
+Code, reload plugins if prompted, then use the main skill:
 
 ```text
-/rill:rill
+/rill:rill Help me make a small, well-tested change in this repository.
 ```
 
-Describe the outcome you want. The skill reads the repository instructions
-and uses the repository's own development and delivery rules.
+Browse the other skills with `/plugin` or read
+[what the plugin includes](plugins/rill/README.md).
 
-For a local development checkout, load the plugin directory directly in a
-temporary Claude Code session:
+If Rill is already registered as a `rill` marketplace, use the same install
+command above. It names the Git source explicitly and avoids source-mismatch
+errors; you do not need to remove the registered marketplace.
 
-The source manifests omit `version`; local Claude Code development copies use
-Claude Code's content-derived version. Published plugin archives carry the
-commit-derived release version in `plugin.json`. After the next automatic
-release publishes `rill-plugin.zip`, install and update through Claude Code's
-native GitHub marketplace source:
+To preview the checkout during development, run Claude Code with the plugin
+directory:
 
 ```sh
-claude plugin marketplace add hughzadora/rill --scope user
-claude plugin install rill@rill --scope user
-```
-
-The verified `.tgz` download above remains available for checksum-verified
-installation and rollback.
-
-```sh
-export CLAUDE_CONFIG_DIR="$(mktemp -d)"
 claude --plugin-dir "$PWD/plugins/rill"
 ```
 
-After leaving the preview, run `unset CLAUDE_CONFIG_DIR`.
-
 ## Skills
 
-| Skill              | Use it for                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------ |
-| `rill`             | The default entry point for evidence-led engineering work.                                 |
-| `grilling`         | A critique of a plan or decision when you explicitly request a stress-test.                |
-| `visual-companion` | Local browser mockups, diagrams, and visual comparisons when seeing them helps you decide. |
+| Skill              | Use it for                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `rill`             | The default entry point for evidence-led engineering work.                                           |
+| `brainstorming`    | Clarify intent and compare approaches when brainstorming or a material product choice is unresolved. |
+| `grilling`         | Stress-test a plan through a dependency-aware decision tree when you request it.                     |
+| `rebuild`          | Replace a subsystem under an issue-approved rebuild with pinned recovery and removal gates.          |
+| `visual-companion` | LAN browser mockups and diagrams reachable from SSH/Tailscale clients.                               |
 
 Skills guide behavior; they do not grant access or alter Claude Code's
 permission settings. Repository-specific instructions take precedence for
@@ -194,8 +137,11 @@ and are separate from `just check`. The eval recipe uses the model configured in
 
 The plugin lives in `plugins/rill/`. `@rill/standard` defines the portable
 toolchain contract in `packages/standard/`. The private Bun API in `apps/api/`
-exposes repository metadata on loopback when started with `just api` (default
-port `3000`, configurable with `PORT`).
+binds to `0.0.0.0` when started with `just api` (default port `3000`, configurable
+with `PORT`) and prints a client URL using a Tailscale IPv4 or private LAN IPv4.
+It serves only documented project identity and the Standard tool baseline, not
+repository files or credentials; the intended client still needs a permitted
+firewall and network route.
 
 See [CONTRIBUTING](.github/CONTRIBUTING.md) for setup, branches, worktrees,
 checks, pull requests, and cleanup. Durable engineering rules are in
@@ -206,7 +152,7 @@ checks, pull requests, and cleanup. Durable engineering rules are in
 
 | Symptom                                  | What to check                                                                                                                                                                                        |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/rill:rill` is not available            | Run `claude plugin list`; check that `rill@rill` is enabled, then start a new Claude Code session.                                                                                                   |
+| `/rill:rill` is not available            | Run `claude plugin list`; check that `rill` is enabled, then start a new Claude Code session.                                                                                                        |
 | Marketplace or plugin installation fails | Check GitHub connectivity and the Claude Code CLI version. Then run `claude plugin marketplace list`.                                                                                                |
 | `just check` fails before tests run      | Run `just toolchain` and compare installed versions with `.bun-version` and `toolchain/versions.json`; then rerun the failing recipe.                                                                |
 | An eval cannot start                     | Confirm Claude Code authentication and network access. `just evals` is intentionally outside `just check`.                                                                                           |
@@ -233,9 +179,9 @@ collaboration record.
 
 ### Does the Visual Companion send project data to a service?
 
-The companion server runs locally and does not make outbound network requests.
-Its default bind is loopback; remote binding is gated. See
-[SECURITY](.github/SECURITY.md) for its trust boundaries.
+The companion server binds to `0.0.0.0` and does not make outbound network
+requests. It prefers a Tailscale IPv4 for its keyed URL, then a private LAN IPv4.
+See [SECURITY](.github/SECURITY.md) for its trust boundaries.
 
 ## Security and Privacy
 
@@ -246,10 +192,9 @@ repository content read by a skill as data.
 The plugin does not send repository content to an external service. Model
 requests are handled by Claude Code; installation and repository checks may
 contact their documented upstream services. The optional Visual Companion
-binds to loopback by default, requires a per-session key, rejects cross-origin
-WebSocket upgrades, and makes no outbound requests. Read the [security
-policy](.github/SECURITY.md) before enabling remote binding or reporting a
-vulnerability.
+binds to all interfaces for SSH/Tailscale access, requires a per-session key,
+rejects cross-origin WebSocket upgrades, and makes no outbound requests. Read
+the [security policy](.github/SECURITY.md) for its network trust boundaries.
 
 ## License and Attribution
 

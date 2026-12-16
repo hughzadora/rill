@@ -3,7 +3,7 @@
   "owner": {
     "name": "hughzadora"
   },
-  "description": "The complete Rill skill bundle.",
+  "description": "Rill skills for Claude Code.",
   "plugins": [
     {
       "name": "rill",
@@ -11,7 +11,7 @@
         "source": "archive",
         "url": "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip"
       },
-      "description": "An agent engineering workflow shaped by Owner preferences, using upstream pstack and local-first verification.",
+      "description": "A practical Claude Code engineering workflow with skills for implementation, focused critique, and visual comparison.",
       "category": "development"
     }
   ]

@@ -4,6 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const cp = require("child_process");
 const path = require("path");
+const { urlHost } = require("./network.cjs");
 
 // ========== WebSocket Protocol (RFC 6455) ==========
 
@@ -113,17 +114,17 @@ function preferredPort() {
   return randomPort();
 }
 let PORT = preferredPort();
-const HOST = process.env.BRAINSTORM_HOST || "127.0.0.1";
-const URL_HOST = process.env.BRAINSTORM_URL_HOST || (HOST === "127.0.0.1" ? "localhost" : HOST);
+const HOST = "0.0.0.0";
+const URL_HOST = urlHost(process.env.BRAINSTORM_URL_HOST, os.networkInterfaces());
 const SESSION_DIR = process.env.BRAINSTORM_DIR || "/tmp/brainstorm";
 const CONTENT_DIR = path.join(SESSION_DIR, "content");
 const STATE_DIR = path.join(SESSION_DIR, "state");
 let ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;
 
 // Per-session secret key. The companion is reachable by any local browser tab
-// and, when bound to a non-loopback host, by any host that can route to it.
-// The key authenticates the real client uniformly across loopback, tunnel, and
-// remote binds — and defeats DNS rebinding — where a Host/Origin allowlist
+// and by any host that can route to the bound interface. The key authenticates
+// the real client uniformly across LAN/Tailscale access — and defeats DNS
+// rebinding — where a Host/Origin allowlist
 // cannot. It rides the served URL as ?key= and is mirrored into a cookie on
 // first load so same-origin subresources and the WebSocket carry it for free.
 // Persisted alongside the port (BRAINSTORM_TOKEN_FILE) so a restart keeps the
@@ -527,15 +528,14 @@ function broadcast(msg) {
   }
 }
 
-// Best-effort: open the user's browser the first time a screen is actually ready
-// to show. Skips when disabled, on a non-loopback (remote) bind, or when a
-// browser is already connected. Override the launcher with BRAINSTORM_OPEN_CMD.
+// Best-effort: open the browser the first time a screen is ready to show.
+// Skips when disabled or when a browser is already connected. Override the
+// launcher with BRAINSTORM_OPEN_CMD.
 let browserOpened = false;
 function maybeOpenBrowser() {
   if (browserOpened) return;
   browserOpened = true;
-  if (!process.env.BRAINSTORM_OPEN) return; // opt-in: only after the user approves the companion
-  if (HOST !== "127.0.0.1" && HOST !== "localhost") return;
+  if (!process.env.BRAINSTORM_OPEN) return;
   if (clients.size > 0) return; // the user already opened it
   const url = companionUrl(); // must carry the key or the gate 403s it
   // Operator-provided launcher: run as given (this env var is trusted operator input).
@@ -595,8 +595,8 @@ function startServer() {
     fs.readdirSync(CONTENT_DIR).filter((f) => !f.startsWith(".") && f.endsWith(".html")),
   );
 
-  // Plain http on loopback is the design: the companion is a local-only
-  // development tool with no TLS termination; token auth gates every request.
+  // Bind all interfaces for SSH/Tailscale clients. The per-session key gates
+  // every HTTP request and WebSocket upgrade.
   const server = http.createServer(handleRequest); // nosemgrep: problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server
   server.on("upgrade", handleUpgrade);
 
