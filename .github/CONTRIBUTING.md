@@ -108,27 +108,41 @@ candidate; no local run substitutes for it.
 
 Open a focused pull request into `main`, linked to its issue. Record in the body:
 
-- exact base and head SHAs,
-- the checks run and their results,
 - known exceptions and how to reproduce them,
 - the recovery step if the change is reverted,
 - a squash commit body with non-empty `Why:` and `How:` sections.
 
-Write the whole message (Conventional title, blank line, then the `Why:` and
-`How:` sections) to a file and lint it before merging, because the merged body
-cannot be corrected afterwards:
+GitHub records the head SHA, every check result, and the merge commit on the
+pull request, so do not transcribe them into the body. Quote a result only when
+a check could not run and that limitation is the point of the PR.
+
+Write the squash body (`Why:` and `How:` sections) to a file and lint it as a
+complete message before merging, because the merged body cannot be corrected
+afterwards:
 
 ```sh
-bun --bun run commitlint --edit squash-message.txt
+printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
+  | bun --bun run commitlint --edit /dev/stdin
 ```
 
 The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
-and the `main` ruleset admits squash merges only. After both checks pass and the
-independent `/advisor` review is recorded, merge with squash. GitHub's squash
-merge uses `COMMIT_MESSAGES`, so pass the linted title as `--subject` and the
-linted body as the merge body, then verify the resulting commit message after
-merge. The Architect reviews the integrated `main` state once at the parent gate,
-not each child issue.
+and the `main` ruleset admits squash merges only. After the independent `/advisor`
+review is recorded, hand the merge to GitHub so it waits for the required checks
+instead of polling them by hand:
+
+```sh
+gh pr merge <number> --squash --auto --match-head-commit <reviewed sha> \
+  --subject "<linted title>" --body-file squash-message.txt
+```
+
+`--match-head-commit` fails the merge if the branch moved after review. The
+repository already deletes the remote branch on merge, so drop the local
+worktree and branch yourself afterwards.
+
+GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
+`--body-file` carries the linted body. Verify the resulting commit message after
+the merge. The Architect reviews the integrated `main` state once at the parent
+gate, not each child issue.
 
 ## After merge
 

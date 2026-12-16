@@ -58,9 +58,11 @@ and they live in [CONTRIBUTING](.github/CONTRIBUTING.md). The rules that govern
 them are: one focused branch per issue from the latest `main` tip, one writer
 per worktree, no stacked unmerged work, and cleanup immediately after merge.
 
-Use `/advisor` for independent review of ordinary changes. The Architect
-reviews the integrated `main` state once at the parent gate, never per child
-issue.
+Run `/advisor` once per change before merge. Re-review only for a material
+finding: correctness, security, privacy, reliability, release, recovery, or a
+required gate. Do not loop on cosmetic findings or chase the SHA of every
+follow-up push. The Architect reviews the integrated `main` state once at the
+parent gate, never per child issue.
 
 ## Defect discipline
 

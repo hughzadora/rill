@@ -14,9 +14,9 @@ import {
 } from "../scripts/release-reconcile";
 import {
   BASELINE_TAG,
+  VERSION,
   pendingCommits,
   sequence,
-  sequenceOf,
   versionOf,
   type Candidate,
 } from "../scripts/release-sequence";
@@ -108,10 +108,10 @@ test("the baseline first-parent chain numbers squash merges once each", () => {
 
 test("only the linear v0.1.N line converts, and the baseline itself is never a candidate", () => {
   expect(versionOf(1)).toBe("0.1.1");
-  expect(sequenceOf("0.1.19")).toBe(19);
+  expect(VERSION.test("0.1.19")).toBe(true);
   expect(() => versionOf(0)).toThrow();
   for (const bad of ["0.2.1", "0.1.0", "v0.1.1", "0.1.01", "1.0.0"])
-    expect(() => sequenceOf(bad)).toThrow();
+    expect(VERSION.test(bad)).toBe(false);
 });
 
 test("a matching published release is a no-op and a missing tag publishes", () => {

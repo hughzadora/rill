@@ -27,7 +27,11 @@ pins: build
 commits base head:
     bun --bun run commitlint --from "$1" --to "$2" --verbose
 
-check: toolchain workflow-lint build pins metadata-check lint shell secrets editorconfig format-check typecheck architecture deadcode markdown spelling toml python test semgrep plugin-validate
+check: toolchain workflow-lint build pins metadata-check release-versions lint shell secrets editorconfig format-check typecheck architecture deadcode markdown spelling toml python test semgrep plugin-validate
+
+# Packaging fails closed on drift; this catches it on the live tree instead.
+release-versions: build
+    bun scripts/check-release-versions.ts
 
 [positional-arguments]
 standard-pack destination: build
