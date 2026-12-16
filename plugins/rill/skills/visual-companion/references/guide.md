@@ -51,7 +51,8 @@ write full documents when you need complete control over the page.
 ```bash
 # Start AFTER the user approves the companion. --open auto-opens their browser on
 # the first screen; --project-dir persists mockups and enables same-port restart.
-bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" --project-dir /path/to/project --open
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" \
+  --project-dir /path/to/project --open
 
 # Returns: {"type":"server-started","port":52341,
 #           "url":"http://localhost:52341/?key=ab12…",
@@ -91,7 +92,8 @@ plugin does not test or document.
 
 ```bash
 # Default mode works — the script backgrounds the server itself.
-bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" --project-dir /path/to/project --open
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" \
+  --project-dir /path/to/project --open
 ```
 
 If the tool call must not block, use `run_in_background: true` so the server
@@ -348,7 +350,8 @@ browser — use only their terminal text.
 
 ```bash
 # Pass the session directory (the parent of state_dir from server-info):
-bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/stop-server.sh" /path/to/project/.rill/brainstorm/12345-1706000000
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/stop-server.sh" \
+  /path/to/project/.rill/brainstorm/12345-1706000000
 ```
 
 If the session used `--project-dir`, mockup files persist in
