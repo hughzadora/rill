@@ -3,4 +3,4 @@
 # through this repository's scan. See
 # plugins/rill/skills/rill-heritage/references/register.json.
 paths-ignore:
-  - plugins/rill/skills/brainstorming/scripts
+  - plugins/rill/skills/visual-companion/scripts

@@ -101,30 +101,19 @@ versions.
 
 ## Work intake and scope
 
-The Rill workflow is intent to approved design to delivery. Classify the request
-first: a fully specified, low-risk, bounded change proceeds without
-brainstorming, while ambiguous or consequential intent enters discovery.
+Use `/rill:rill` for evidence-led engineering judgment. Fully specified, low-risk,
+bounded work proceeds directly. For a new capability, inspect the current
+implementation, repository instructions, local tools, native host features, and
+maintained upstream options. Verify relevant claims against original sources and
+state the concrete gap before custom implementation. Ask the Owner only when an
+unresolved material decision would change the outcome.
 
-1. Read the parent issue and the owning child issue completely. The parent owns
-   program-level decisions and final acceptance; the child owns the current
-   unit's scope and observable acceptance.
-2. Inspect the repository, issues, code, docs, constraints, and tools before
-   asking anything. Never ask the Owner for context that already exists.
-3. Clarify intent, then grill the design for assumptions, feasibility,
-   dependencies, risk, cost, and maintenance.
-4. Present the viable approaches with one recommendation and obtain explicit
-   design approval before non-trivial implementation.
-5. Produce the design or spec under `docs/specs/`, then the phased plan and one
-   GitHub issue per unit with its native blocked-by dependencies.
-6. Check the latest `main` SHA, branch protections, CI status, and worktree
-   state before editing.
-7. Use the session's native Todo task for visible progress, one per GitHub
-   child issue.
-8. Surface unresolved product or architecture choices through the host's
-   native decision mechanism. Routine technical choices are the agent's
-   responsibility.
-9. Keep a change within the owning issue. New work needs a new linked issue
-   and branch, not a silently widened scope.
+GitHub issues own approved scope and observable acceptance. Read the owning
+issue and any relevant parent decisions before editing, keep changes within that
+scope, and use the repository's branch, review, release, and recovery rules.
+Routine technical choices belong to the agent. Use the session's native Todo
+for visible progress when work is tracked by a GitHub child issue. `grilling` is
+optional and user-requested; it is not a required workflow stage.
 
 ## Branch, worktree, and integration lifecycle
 

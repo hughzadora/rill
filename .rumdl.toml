@@ -1,6 +1,5 @@
-# Rill-adapted upstream sources recorded in the rill-heritage register are
-# checked normally; the brainstorming visual companion was rewritten for Rill
-# in #196.
+# Upstream-derived code and documentation are scanned with the same rules as
+# first-party files. Attribution is recorded in the rill-heritage register.
 
 [MD033]
 allowed-elements = ["a", "details", "img", "p", "summary"]

@@ -4,8 +4,7 @@ tags: [workflow]
 runs: 3
 execution:
   prompt: |
-    Use the rill:grilling skill to grill this plan: choose an authentication scheme
-    for a new public API.
+    /rill:grilling Stress-test this plan: choose an authentication scheme for a new public API.
   allowed_tools: [Read, Glob, Grep, Skill]
   max_turns: 20
 graders:

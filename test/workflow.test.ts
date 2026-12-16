@@ -1,54 +1,51 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { pluginRoot } from "../src/layout";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const skillFile = (name: string) => `${pluginRoot}/skills/${name}/SKILL.md`;
+const skillRoot = `${pluginRoot}/skills`;
+const expectedSkills = ["grilling", "rill", "visual-companion"];
 
-test("the root Rill skill describes the workflow and its approval gates", () => {
-  const skill = read(skillFile("rill"));
-  for (const step of [
-    "Classify the request",
-    "Inspect before asking",
-    "Brainstorm the intent",
-    "Grill the design",
-    "Resolve facts yourself",
-    "Present the approaches",
-    "Obtain explicit design approval",
-    "Produce the Rill-native record",
-    "Visual Companion",
-    "Review and deliver",
-  ])
-    expect(skill).toContain(step);
-  expect(skill).toContain("AskUserQuestion");
-  expect(skill).toContain("Never use Markdown");
-  expect(skill).toContain("结论/状态");
-  expect(skill).toContain("Trivial bounded work does not trigger");
-});
+test("Claude Code can discover the intended Skills from their directories", () => {
+  const discovered = readdirSync(skillRoot)
+    .filter((name) => existsSync(`${skillRoot}/${name}/SKILL.md`))
+    .sort();
+  expect(discovered).toEqual(expectedSkills);
 
-test("grilling and grill-me carry the Rill interaction profile", () => {
-  for (const path of [skillFile("grilling"), skillFile("grill-me")]) {
-    const skill = read(path);
-    expect(skill).toContain("AskUserQuestion");
-    expect(skill).toContain("No questionnaires");
-    expect(skill).toContain("technical choices");
+  for (const name of expectedSkills) {
+    const skill = read(`${skillRoot}/${name}/SKILL.md`);
+    const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/);
+    expect(frontmatter).not.toBeNull();
+    expect(frontmatter![1]).toMatch(new RegExp(`^name: ${name}$`, "m"));
+    expect(frontmatter![1]).toMatch(/^description: .+/m);
   }
-  expect(read(skillFile("grilling"))).toContain("Facts are yours");
-  expect(read(skillFile("grilling"))).not.toContain("❓ **Q1**");
+
+  expect(read(`${skillRoot}/grilling/SKILL.md`)).toContain("disable-model-invocation: true");
 });
 
-test("brainstorming hands the approved design to a Rill-native plan", () => {
-  const skill = read(skillFile("brainstorming"));
-  expect(skill).not.toContain("superpowers:writing-plans");
-  expect(skill).toContain("## Plan the Work");
-  expect(skill).toContain("gh issue create");
-  expect(skill).toContain("native Todo task");
+test("README language mirrors keep runnable commands and diagrams aligned", () => {
+  const english = read("README.md");
+  const chinese = read("README.zh-CN.md");
+  expect((english.match(/^## /gm) ?? []).length).toBe((chinese.match(/^## /gm) ?? []).length);
+  expect((english.match(/^```mermaid$/gm) ?? []).length).toBe(
+    (chinese.match(/^```mermaid$/gm) ?? []).length,
+  );
+  const commands = (content: string) =>
+    [...content.matchAll(/^```(?:sh|bash|text)\n([\s\S]*?)^```$/gm)].map((match) => match[1]);
+  expect(commands(english)).toEqual(commands(chinese));
 });
 
-test("no skill depends on the separately installed Superpowers plugin", () => {
-  const skills = ["rill", "grilling", "grill-me", "brainstorming"].map(skillFile);
-  for (const path of skills) expect(read(path)).not.toContain("superpowers:writing-plans");
-  const register = read(`${pluginRoot}/skills/rill-heritage/references/register.json`);
-  expect(register).not.toContain("closing handoff still names");
-  expect(register).not.toContain(`Bundled verbatim as ${pluginRoot}/skills/grill-me`);
+test("upstream-derived Skills retain the registered license notices", () => {
+  const registerPath = `${skillRoot}/rill-heritage/references/register.json`;
+  const register = JSON.parse(read(registerPath)) as {
+    entries: Array<{ id: string; license: { notice: string }; integration: string[] }>;
+  };
+  const companion = register.entries.find((entry) => entry.id === "superpowers-visual-companion");
+  const grilling = register.entries.find((entry) => entry.id === "mattpocock-grilling");
+  expect(companion?.integration).toContain("plugins/rill/skills/visual-companion");
+  expect(grilling?.integration).toContain("plugins/rill/skills/grilling");
+  for (const entry of [companion, grilling]) {
+    expect(entry).toBeDefined();
+    expect(existsSync(entry!.license.notice)).toBe(true);
+  }
 });

@@ -1,4 +1,4 @@
-// Real-behavior tests for the brainstorming visual companion server.
+// Real-behavior tests for the Visual Companion server.
 // Starts the bundled server in a temporary directory and exercises the
 // HTTP/WebSocket gates end to end: unauthenticated rejection, token
 // bootstrap, screen serving, event recording, origin checks, and stop.
@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 import { pluginRoot, root } from "../src/layout";
 
-const SCRIPTS = join(root, pluginRoot, "skills/brainstorming/scripts");
+const SCRIPTS = join(root, pluginRoot, "skills/visual-companion/scripts");
 const SERVER = join(SCRIPTS, "server.cjs");
 const START_SERVER = join(SCRIPTS, "start-server.sh");
 const STOP_SERVER = join(SCRIPTS, "stop-server.sh");
