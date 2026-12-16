@@ -161,25 +161,21 @@ issue, or fixed only when the correction is clear and bounded, and the work
 moves on. There is no unbounded repair loop, no reopening a phase for polish, and
 no escalating every small issue upward.
 
-## Execution evidence from real sessions
+## Reading real session traces
 
 Issue 15 asks for bounded evidence from traces that already exist, not new
-telemetry. Two real Phase 3 sessions (#16 and #17) were counted from their local
-harness transcripts:
+telemetry. Local harness transcripts answer this without adding a collector, but
+count invocations, not mentions: matching a command name as a substring also
+counts pull-request bodies, review text, and error messages that quote it. Anchor
+the match to the start of a command line, and keep a one-off tally in the owning
+issue rather than in this handbook.
 
-| Measure             | Observed                    | Reading                                                                     |
-| ------------------- | --------------------------- | --------------------------------------------------------------------------- |
-| tool calls          | 233 Bash, 108 Read, 71 Edit | Read/Edit dominate; no redundant file re-reading loop                       |
-| failed tool results | 46                          | 18 were commitlint regex iterations, 5 were PR-body rewrites                |
-| `just check` runs   | 24                          | required rechecks after edits, plus 2 failures from an uninstalled worktree |
-| `just install`      | 4                           | one per new worktree; expected                                              |
-
-The avoidable share was self-inflicted feedback, not gate overhead: iterating
-the Commitlint rule one regex at a time, rewriting a PR body to hit a line
-limit, and running a gate before installing a fresh worktree's dependencies.
-Re-running `just check` on a changed candidate is required, not waste. Tokens,
-wall-clock per feature, and Owner interventions were not measurable from these
-transcripts and are left unknown rather than estimated.
+Separate required rechecks from avoidable feedback. Running the gate again after
+the candidate changed is required. Iterating a rule one regex at a time,
+rewriting a pull-request body to hit a line limit, and running a gate before
+installing a new worktree's dependencies are self-inflicted loops that cost time
+without producing evidence. What a transcript cannot show — tokens, wall-clock
+per feature, Owner interventions — stays unknown instead of being estimated.
 
 ## Rebuild-level migrations
 
@@ -238,6 +234,14 @@ archive, `SHA256SUMS` and `provenance.json`. Immutable releases are enabled;
 verify `immutable: true` after publication. The formal marketplace install
 uses the extracted, versioned release archive because a Git-branch install
 reads the committed host manifest rather than the staging injection.
+
+Install and rollback were exercised on `v0.1.7` in an isolated
+`CLAUDE_CONFIG_DIR`: `gh release download` and `gh release verify-asset` both
+exited 0, the archive extracted, and `claude plugin install rill@rill` reported
+version 0.1.7 enabled. Removing the marketplace and reinstalling the verified
+`v0.1.6` archive reported version 0.1.6, which is the rollback path. Run this
+against a release tag, never a branch, and keep the config directory isolated so
+the test cannot disturb an existing installation.
 
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
