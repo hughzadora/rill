@@ -22,13 +22,27 @@ using host-specific capabilities.
   and tools. Ask the Owner only when an unresolved product, scope, architecture,
   security, privacy, risk, cost, or authorization decision would change the
   result. Use the host's native question interface.
-- Follow the repository's issue, branch, review, verification, release, and
-  recovery rules. Do not invent a parallel tracker or impose a process the
-  repository does not require.
-- Verify the exact candidate with the applicable deterministic checks and
-  observable behavior. Report what the evidence proves, skipped checks, and
-  remaining limitations. Record durable decisions and evidence in the owning
-  issue or pull request.
+- Use the project's issue and pull request tracker as its console for scope,
+  decisions, progress, checks, acceptance evidence, and delivery; use GitHub when
+  the project uses GitHub. Keep one harness-native task aligned with each active
+  issue and update both at meaningful transitions. The task shows progress but
+  does not replace the project record.
+- Follow the project's branch, review, verification, delivery, release, and
+  recovery rules. Complete routine delivery autonomously only when authorized,
+  using its protected checks and native automation. Never bypass host permissions
+  or branch protection; ask only for an unresolved material decision or
+  authorization.
+- Review for material correctness, security, privacy, reliability, release, and
+  recovery defects. Re-review only when a material finding changes the candidate;
+  record or defer polish without restarting delivery.
+- Verify the exact candidate with applicable deterministic checks and observable
+  behavior, including failure and recovery where relevant. Put product acceptance
+  evidence on the native PR; use commit-bound PR artifacts when the host, server,
+  and account support them. Verify required release/install behavior and issue
+  closure through native links or keywords. Report evidence, skipped checks, and
+  limits in the owning issue or PR.
+- After delivery, confirm local worktree and local/remote branch cleanup. Remove
+  only merged task-owned work and preserve unrelated or dirty work.
 
 Use `grilling` only when the user asks to stress-test a plan or decision. Use
 `visual-companion` when seeing a mockup or visual comparison would help the user
