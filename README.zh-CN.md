@@ -80,8 +80,11 @@ flowchart LR
 
 运行 `/plugin` 浏览其他技能，或查看[插件包含的功能](plugins/rill/README.md)。
 
-如果 Claude Code 中已经登记了名为 `rill` 的 marketplace，仍使用上方相同的安装
-命令。该命令明确指定 Git 来源，可避免来源不匹配；无需删除已登记的 marketplace。
+如果 `rill` 已从同一个 Git 来源登记，重新运行上方命令即可；Claude Code 会报告
+marketplace 和插件已存在。如果同名 marketplace 指向其他来源，先运行
+`claude plugin marketplace remove rill --scope user` 移除用户级冲突登记，再运行安装命令。
+受管理的 marketplace 冲突需要由管理员处理。Claude Code 会拒绝添加与现有登记来源
+冲突的 marketplace。
 
 开发预览时，在临时会话中直接加载检出的插件目录：
 

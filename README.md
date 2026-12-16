@@ -84,9 +84,13 @@ Code, reload plugins if prompted, then use the main skill:
 Browse the other skills with `/plugin` or read
 [what the plugin includes](plugins/rill/README.md).
 
-If Rill is already registered as a `rill` marketplace, use the same install
-command above. It names the Git source explicitly and avoids source-mismatch
-errors; you do not need to remove the registered marketplace.
+If `rill` is already registered from the same Git source, rerun the command
+above; Claude Code reports the existing marketplace and installed plugin. If a
+same-name marketplace points to a different source, remove the user-scope
+conflict with `claude plugin marketplace remove rill --scope user`, then rerun
+the install command. Managed marketplace conflicts must be resolved by their
+administrator. Claude Code rejects adding a marketplace whose source conflicts
+with an existing registration.
 
 To preview the checkout during development, run Claude Code with the plugin
 directory:
