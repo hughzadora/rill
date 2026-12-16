@@ -1,6 +1,16 @@
 import { expect, test } from "bun:test";
 import { mandatoryTools, ToolchainSchema } from "../src/index";
 
+test("the toolchain rejects mise while remaining extensible for other tools", () => {
+  const base = {
+    tools: [...mandatoryTools, "extra"],
+    compiledDistribution: false,
+    pythonSource: false,
+  };
+  expect(ToolchainSchema.parse(base)).toEqual(base);
+  expect(() => ToolchainSchema.parse({ ...base, tools: [...base.tools, "mise"] })).toThrow("mise");
+});
+
 test("the baseline is extensible and every required tool is enforced", () => {
   const base = {
     tools: [...mandatoryTools, "extra"],
