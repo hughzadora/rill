@@ -115,7 +115,6 @@ Check the installation:
 
 ```sh
 claude plugin list
-claude plugin details rill@rill
 ```
 
 Start Claude Code in a repository and invoke:

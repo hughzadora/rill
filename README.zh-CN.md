@@ -112,7 +112,6 @@ claude plugin install rill@rill
 
 ```sh
 claude plugin list
-claude plugin details rill@rill
 ```
 
 在仓库中启动 Claude Code，然后调用：
