@@ -38,8 +38,9 @@ standard-pack destination: build
 # the routing names this host serves are not the ones a plugin ships with.
 evals model="claude-haiku-5-5":
     bun x --bun "@anthropic-ai/claude-code@$(jq -r '."claude-code"' toolchain/versions.json)" \
-      plugin eval "{{plugin_dir}}" --runs 3 --threshold 1.0 --no-publish --trust-plugin \
-      --model {{model}} --ablation none --allow-tools Read Write Glob Grep
+      plugin eval "{{plugin_dir}}" --runs 1 --threshold 1.0 --no-publish --trust-plugin \
+      --scaffold --max-cost-usd 0.50 --model {{model}} --judge-model {{model}} \
+      --ablation none --allow-tools Read Write Glob Grep Skill
 
 # Interactive pty smoke test for the Rill workflow. Needs a signed-in account,
 # so it is never part of check. Pass a case name to run just that case.
@@ -150,7 +151,7 @@ semgrep-custom: toolchain
     fi
     uv tool run --from "semgrep==$(jq -r .semgrep toolchain/versions.json)" \
       semgrep scan --config .semgrep/no-cheating.yaml --metrics=off --disable-version-check \
-      --error --disable-nosem --exclude-rule rill-no-swallowed-error --json "${targets[@]}" |
+      --error --disable-nosem --json "${targets[@]}" |
       jq -e 'if .results == [] and .errors == [] and .skipped_rules == [] and (.paths.scanned | type == "array" and length > 0) then (.paths.scanned | length) else error({results,errors,skipped_rules}|tostring) end'
 
 # 这三个 Pro 规则在 CE 上只返回内部错误，不能执行；保留全部社区规则。

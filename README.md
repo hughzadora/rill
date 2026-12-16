@@ -75,6 +75,10 @@ archive="rill-${tag#v}.tgz"
 root="$HOME/.local/share/rill"
 market="$root/$tag"
 mkdir -p "$root"
+if [ -e "$market" ] && [ ! -f "$market/.claude-plugin/marketplace.json" ]; then
+  printf 'Incomplete cached release at %s; remove it and retry.\n' "$market" >&2
+  exit 1
+fi
 if [ ! -d "$market/.claude-plugin" ]; then
   staging="$(mktemp -d "$root/.download.XXXXXX")"
   trap 'rm -rf "$staging"' EXIT
@@ -84,44 +88,28 @@ if [ ! -d "$market/.claude-plugin" ]; then
   mv "$staging" "$market"
   trap - EXIT
 fi
-claude plugin marketplace add "$market"
 ```
 
-Install the plugin once:
+Register the marketplace and install the plugin:
 
 ```sh
+claude plugin marketplace add "$market"
 claude plugin install rill@rill
 ```
 
-For an update or rollback, run the verified download and marketplace replacement
-in one shell. Set `RILL_TAG` first to select a specific rollback tag; leave it
-unset to use the latest release:
+To update or roll back, set `RILL_TAG` first if selecting a specific tag, then
+rerun the verified download block above. Removing a marketplace also uninstalls
+its plugins, so replace it and reinstall:
 
 ```sh
-set -eu
-repo=hughzadora/rill
-tag="${RILL_TAG:-$(gh release view -R "$repo" --json tagName -q '.tagName')}"
-archive="rill-${tag#v}.tgz"
-root="$HOME/.local/share/rill"
-market="$root/$tag"
-mkdir -p "$root"
-if [ ! -d "$market/.claude-plugin" ]; then
-  staging="$(mktemp -d "$root/.download.XXXXXX")"
-  trap 'rm -rf "$staging"' EXIT
-  gh release download "$tag" -R "$repo" -p "$archive" -D "$staging"
-  gh release verify-asset "$tag" "$staging/$archive" -R "$repo"
-  tar -xzf "$staging/$archive" -C "$staging"
-  mv "$staging" "$market"
-  trap - EXIT
-fi
 claude plugin marketplace remove rill
 claude plugin marketplace add "$market"
-claude plugin update rill@rill
+claude plugin install rill@rill
 ```
 
-Restart Claude Code after changing the release. The verified archive's
-`marketplace.json` points to its matching immutable commit; the marketplace is
-local to `$market`.
+Restart Claude Code after changing the release. The verified archive contains
+its marketplace manifest and plugin together; the marketplace is loaded from
+`$market`.
 
 Check the installation:
 

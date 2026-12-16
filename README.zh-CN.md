@@ -74,6 +74,10 @@ archive="rill-${tag#v}.tgz"
 root="$HOME/.local/share/rill"
 market="$root/$tag"
 mkdir -p "$root"
+if [ -e "$market" ] && [ ! -f "$market/.claude-plugin/marketplace.json" ]; then
+  printf 'Incomplete cached release at %s; remove it and retry.\n' "$market" >&2
+  exit 1
+fi
 if [ ! -d "$market/.claude-plugin" ]; then
   staging="$(mktemp -d "$root/.download.XXXXXX")"
   trap 'rm -rf "$staging"' EXIT
@@ -83,42 +87,26 @@ if [ ! -d "$market/.claude-plugin" ]; then
   mv "$staging" "$market"
   trap - EXIT
 fi
-claude plugin marketplace add "$market"
 ```
 
-首次安装插件：
+注册 marketplace 并安装插件：
 
 ```sh
+claude plugin marketplace add "$market"
 claude plugin install rill@rill
 ```
 
-更新或回滚时，请在同一个 shell 中运行验证下载和 marketplace 替换步骤。先设置
-`RILL_TAG` 来选择特定回滚标签；留空则使用最新版本：
+更新或回滚时，如要选择特定标签，请先设置 `RILL_TAG`，然后重新运行上面的
+验证下载代码块。移除 marketplace 也会卸载它提供的插件，因此需要替换并重新安装：
 
 ```sh
-set -eu
-repo=hughzadora/rill
-tag="${RILL_TAG:-$(gh release view -R "$repo" --json tagName -q '.tagName')}"
-archive="rill-${tag#v}.tgz"
-root="$HOME/.local/share/rill"
-market="$root/$tag"
-mkdir -p "$root"
-if [ ! -d "$market/.claude-plugin" ]; then
-  staging="$(mktemp -d "$root/.download.XXXXXX")"
-  trap 'rm -rf "$staging"' EXIT
-  gh release download "$tag" -R "$repo" -p "$archive" -D "$staging"
-  gh release verify-asset "$tag" "$staging/$archive" -R "$repo"
-  tar -xzf "$staging/$archive" -C "$staging"
-  mv "$staging" "$market"
-  trap - EXIT
-fi
 claude plugin marketplace remove rill
 claude plugin marketplace add "$market"
-claude plugin update rill@rill
+claude plugin install rill@rill
 ```
 
-已验证归档中的 `marketplace.json` 指向匹配的不可变提交；marketplace 保存在本地
-`$market` 目录。切换版本后重启 Claude Code。
+已验证的归档将 marketplace manifest 和插件一同打包；marketplace 从 `$market` 加载。
+切换版本后重启 Claude Code。
 
 检查安装状态：
 
