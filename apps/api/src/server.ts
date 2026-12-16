@@ -1,8 +1,12 @@
+import os from "node:os";
 import { app, prefix } from "./app";
+import { lanAddress } from "./network";
 
 const server = Bun.serve({
-  hostname: "127.0.0.1",
+  hostname: "0.0.0.0",
   port: Number(Bun.env.PORT ?? 3000),
   fetch: app.fetch,
 });
-console.log(new URL(`${prefix}/openapi.json`, server.url).href);
+const advertisedUrl = new URL(`${prefix}/openapi.json`, server.url);
+advertisedUrl.hostname = lanAddress(os.networkInterfaces());
+console.log(advertisedUrl.href);

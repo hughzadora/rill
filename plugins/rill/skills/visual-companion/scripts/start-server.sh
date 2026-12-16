@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
 # Start the brainstorm server and output connection info
-# Usage: start-server.sh [--project-dir <path>] [--host <bind-host>] [--url-host <display-host>] [--idle-timeout-minutes <n>] [--open] [--allow-remote] [--foreground] [--background]
+# Usage: start-server.sh [--project-dir <path>] [--host <bind-host>] [--url-host <display-host>] [--idle-timeout-minutes <n>] [--open] [--foreground] [--background]
 #
-# Starts server on a random high port, outputs JSON with URL.
+# Starts on all interfaces for LAN access and outputs JSON with a session-key URL.
 # Each session gets its own directory to avoid conflicts.
 #
 # Options:
 #   --project-dir <path>  Store session files under <path>/.rill/brainstorm/
 #                         instead of /tmp. Files persist after server stops.
-#   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
-#                         Non-loopback hosts require --allow-remote.
-#   --url-host <host>     Hostname shown in returned URL JSON.
+#   --host <bind-host>    Ignored for binding; the server always uses 0.0.0.0.
+#   --url-host <host>     Hostname shown in returned URL JSON; default is a LAN IP.
 #   --idle-timeout-minutes <n>  Shut down after n minutes idle (default 240 = 4h).
-#   --open                Auto-open the browser on the first screen (use only
-#                         after the user approves the visual companion).
-#   --allow-remote        Acknowledge a non-loopback bind. Exposes the companion
-#                       beyond loopback; only use with the user's explicit OK.
+#   --open                Auto-open the browser on the first screen.
 #   --foreground          Run server in the current terminal (no backgrounding).
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -30,10 +26,8 @@ require_flag_value() {
 # Parse arguments
 PROJECT_DIR=""
 FOREGROUND="false"
-BIND_HOST="127.0.0.1"
 URL_HOST=""
 IDLE_TIMEOUT_MINUTES=""
-ALLOW_REMOTE="false"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project-dir)
@@ -43,7 +37,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --host)
       require_flag_value "$@"
-      BIND_HOST="$2"
       shift 2
       ;;
     --url-host)
@@ -60,10 +53,6 @@ while [[ $# -gt 0 ]]; do
       export BRAINSTORM_OPEN=1
       shift
       ;;
-    --allow-remote)
-      ALLOW_REMOTE="true"
-      shift
-      ;;
     --foreground|--no-daemon)
       FOREGROUND="true"
       shift
@@ -76,25 +65,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$URL_HOST" ]]; then
-  if [[ "$BIND_HOST" == "127.0.0.1" || "$BIND_HOST" == "localhost" ]]; then
-    URL_HOST="localhost"
-  else
-    URL_HOST="$BIND_HOST"
-  fi
-fi
-
-# Loopback by default. A non-loopback bind exposes the companion beyond this
-# machine; require an explicit acknowledgement and warn in the output.
-case "$BIND_HOST" in
-  127.0.0.1|localhost|::1) ;;
-  *)
-    if [[ "$ALLOW_REMOTE" != "true" ]]; then
-      echo "{\"error\": \"Refusing non-loopback bind to $BIND_HOST without --allow-remote. Loopback is the safe default; pass --allow-remote only with the user's explicit approval.\"}"
-      exit 1
-    fi
-    ;;
-esac
+# The server always listens on 0.0.0.0, including for older --host arguments.
 
 if [[ -n "$IDLE_TIMEOUT_MINUTES" ]]; then
   if ! [[ "$IDLE_TIMEOUT_MINUTES" =~ ^[0-9]+$ ]] || [[ "$IDLE_TIMEOUT_MINUTES" -lt 1 ]]; then
@@ -165,7 +136,7 @@ fi
 
 # Foreground mode for environments that reap detached/background processes.
 if [[ "$FOREGROUND" == "true" ]]; then
-  env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" bun server.cjs "--brainstorm-server-id=$SERVER_ID" &
+  env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="0.0.0.0" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" bun server.cjs "--brainstorm-server-id=$SERVER_ID" &
   SERVER_PID=$!
   echo "$SERVER_PID" > "$PID_FILE"
   wait "$SERVER_PID"
@@ -174,7 +145,7 @@ fi
 
 # Start server, capturing output to log file
 # Use nohup to survive shell exit; disown to remove from job table
-nohup env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="$BIND_HOST" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" bun server.cjs "--brainstorm-server-id=$SERVER_ID" > "$LOG_FILE" 2>&1 &
+nohup env BRAINSTORM_DIR="$SESSION_DIR" BRAINSTORM_HOST="0.0.0.0" BRAINSTORM_URL_HOST="$URL_HOST" BRAINSTORM_OWNER_PID="$OWNER_PID" bun server.cjs "--brainstorm-server-id=$SERVER_ID" > "$LOG_FILE" 2>&1 &
 SERVER_PID=$!
 disown "$SERVER_PID" 2>/dev/null
 echo "$SERVER_PID" > "$PID_FILE"
@@ -192,13 +163,13 @@ for _ in {1..50}; do
       sleep 0.1
     done
     if [[ "$alive" != "true" ]]; then
-      echo "{\"error\": \"Server started but was killed. Retry in a persistent terminal with: $SCRIPT_DIR/start-server.sh${PROJECT_DIR:+ --project-dir $PROJECT_DIR} --host $BIND_HOST --url-host $URL_HOST --foreground\"}"
+      retry_command="$SCRIPT_DIR/start-server.sh"
+      [[ -n "$PROJECT_DIR" ]] && retry_command+=" --project-dir $PROJECT_DIR"
+      [[ -n "$URL_HOST" ]] && retry_command+=" --url-host $URL_HOST"
+      echo "{\"error\": \"Server started but was killed. Retry in a persistent terminal with: $retry_command --foreground\"}"
       exit 1
     fi
     grep "server-started" "$LOG_FILE" | head -1
-    if [[ "$ALLOW_REMOTE" == "true" ]]; then
-      echo "{\"warning\": \"Companion bound to $BIND_HOST — reachable beyond this machine. Anyone with network access and the key URL can open it. Stop it when done.\"}"
-    fi
     exit 0
   fi
   sleep 0.1

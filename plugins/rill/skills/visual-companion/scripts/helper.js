@@ -31,9 +31,8 @@
 
   function websocketUrl() {
     const key = sessionKey();
-    // Same-origin cleartext socket is by design: the companion is a
-    // loopback-only local server; the page itself was served over plain
-    // http from the same host, and token auth gates every request.
+    // Same-origin cleartext socket is by design: the companion serves its page
+    // and WebSocket from the same LAN/Tailscale host; token auth gates requests.
     // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     return "ws://" + window.location.host + (key ? "/?key=" + encodeURIComponent(key) : "");
   }

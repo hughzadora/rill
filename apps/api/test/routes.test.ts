@@ -3,6 +3,7 @@ import { z } from "zod";
 import { mandatoryTools, ToolchainSchema } from "@rill/standard";
 import { APP_SCHEMA } from "../../../src/index";
 import { app, contractVersion, prefix } from "../src/app";
+import { lanAddress } from "../src/network";
 
 const { appCode, displayName, description, features } = APP_SCHEMA;
 async function get(path: string, status = 200) {
@@ -59,7 +60,69 @@ test("metadata only exposes the Standard baseline on explicit request", async ()
   }
 });
 
-test("Bun entry point serves discovery on loopback", async () => {
+test("API address selection prefers Tailscale and ignores virtual bridges", () => {
+  expect(
+    lanAddress({
+      docker0: [
+        {
+          address: "172.17.0.1",
+          family: "IPv4",
+          internal: false,
+          cidr: "172.17.0.1/16",
+          mac: "02:00:00:00:00:00",
+          netmask: "255.255.0.0",
+        },
+      ],
+      eth0: [
+        {
+          address: "192.168.1.4",
+          family: "IPv4",
+          internal: false,
+          cidr: "192.168.1.4/24",
+          mac: "02:00:00:00:00:01",
+          netmask: "255.255.255.0",
+        },
+      ],
+      tailscale0: [
+        {
+          address: "100.90.0.8",
+          family: "IPv4",
+          internal: false,
+          cidr: "100.90.0.8/32",
+          mac: "00:00:00:00:00:00",
+          netmask: "255.255.255.255",
+        },
+      ],
+    }),
+  ).toBe("100.90.0.8");
+  expect(
+    lanAddress({
+      docker0: [
+        {
+          address: "172.17.0.1",
+          family: "IPv4",
+          internal: false,
+          cidr: "172.17.0.1/16",
+          mac: "02:00:00:00:00:00",
+          netmask: "255.255.0.0",
+        },
+      ],
+      eth0: [
+        {
+          address: "172.17.0.2",
+          family: "IPv4",
+          internal: false,
+          cidr: "172.17.0.2/24",
+          mac: "02:00:00:00:00:01",
+          netmask: "255.255.255.0",
+        },
+      ],
+    }),
+  ).toBe("172.17.0.2");
+  expect(() => lanAddress({})).toThrow("No Tailscale or private LAN");
+});
+
+test("Bun entry point serves discovery on all interfaces", async () => {
   const child = Bun.spawn([process.execPath, "src/server.ts"], {
     cwd: import.meta.dir + "/..",
     env: { PORT: "0" },
@@ -68,7 +131,9 @@ test("Bun entry point serves discovery on loopback", async () => {
   try {
     const { value } = await child.stdout.getReader().read();
     const url = new URL(new TextDecoder().decode(value).trim());
-    expect(url.hostname).toBe("127.0.0.1");
+    expect(url.hostname).not.toBe("0.0.0.0");
+    expect(url.hostname).not.toBe("127.0.0.1");
+    expect(url.hostname).not.toBe("localhost");
     expect(url.pathname).toBe(`${prefix}/openapi.json`);
     const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
     expect(response.status).toBe(200);

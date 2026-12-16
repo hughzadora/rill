@@ -25,12 +25,32 @@
       "follow_up": "Update this entry and the notice when the adopted source, license, or integration changes."
     },
     {
+      "id": "superpowers-brainstorming",
+      "name": "superpowers brainstorming",
+      "category": "skill",
+      "relation": "adapted",
+      "status": "active",
+      "purpose": "Adapted as plugins/rill/skills/brainstorming from the pinned upstream workflow. Rill preserves intent discovery, project reconnaissance, viable approach comparison, design capture when warranted, builder check, and visual support, while replacing conversational Owner decisions with Claude Code's AskUserQuestion and using Rill workflow documents. Product decisions are asked only when unresolved and Owner-owned; routine choices proceed autonomously.",
+      "source": {
+        "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
+        "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "retrieved": "2026-12-16"
+      },
+      "license": {
+        "spdx": "MIT",
+        "notice": "plugins/rill/skills/rill-heritage/references/superpowers-LICENSE"
+      },
+      "integration": ["plugins/rill/skills/brainstorming"],
+      "version_source": "The reviewed source.revision in this register; Rill does not install or select a superpowers version.",
+      "follow_up": "Review upstream changes against Rill's native selection interaction and autonomous delivery policy before adopting them."
+    },
+    {
       "id": "superpowers-visual-companion",
       "name": "superpowers brainstorming visual companion",
       "category": "skill component",
       "relation": "adapted",
       "status": "active",
-      "purpose": "The visual companion server and rendering assets under plugins/rill/skills/visual-companion are adapted from the upstream brainstorming skill. The conversational brainstorming workflow and builder-check prompt were removed. Rill adds loopback-by-default binding, per-session request keys, cross-origin WebSocket rejection, owner-only state, and guarded remote exposure. The custom swallowed-error Semgrep rule is excluded for these two files because server cleanup catches absorb process races, and helper storage access catches browsers that disable sessionStorage. All other custom Semgrep rules, CodeQL, public Semgrep, and the companion's behavioral tests still cover both.",
+      "purpose": "The companion server and rendering assets under plugins/rill/skills/visual-companion are adapted from the upstream brainstorming skill. Rill binds to 0.0.0.0 for SSH/Tailscale access, selects a Tailscale or private LAN IPv4 for its keyed URL, and adds per-session request keys, cross-origin WebSocket rejection, and owner-only state. The custom swallowed-error Semgrep rule is excluded for these two files because server cleanup catches absorb process races, and helper storage access catches browsers that disable sessionStorage. All other custom Semgrep rules, CodeQL, public Semgrep, and the companion's behavioral tests still cover both.",
       "source": {
         "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
         "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
@@ -50,7 +70,7 @@
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan critique. Rill routes material unresolved decisions through Claude Code's native AskUserQuestion interface and does not require a questionnaire, design approval gate, or written plan.",
+      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan stress-testing. It preserves the upstream design tree, rounds, dependency-aware frontier, and fact-finding; only unresolved material Owner decisions are presented through AskUserQuestion with 2-4 options, the recommendation first, and consequences stated. Routine branches are resolved by the agent without confirmation.",
       "source": {
         "url": "https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity",
         "revision": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",

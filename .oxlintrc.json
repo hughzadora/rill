@@ -27,7 +27,10 @@
   "ignorePatterns": ["node_modules", ".git"],
   "overrides": [
     {
-      "files": ["plugins/rill/skills/visual-companion/scripts/server.cjs"],
+      "files": [
+        "plugins/rill/skills/visual-companion/scripts/server.cjs",
+        "plugins/rill/skills/visual-companion/scripts/network.cjs"
+      ],
       "rules": {
         "typescript/no-require-imports": "off"
       }

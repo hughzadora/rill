@@ -14,6 +14,14 @@
 >
 > 一套面向 Claude Code 的证据驱动工程工作流：直接处理边界明确的工作，先研究新能力，再实现并验证结果。
 
+## 安装
+
+```sh
+claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
+```
+
+在 Claude Code 中运行 `/rill:rill` 使用工程技能；运行 `/plugin` 浏览 Rill 的其他技能。
+
 ## 目录
 
 - [Rill 是什么](#rill-是什么)
@@ -34,8 +42,8 @@ Rill 是 Claude Code 插件和 `@rill/standard` 软件包。它的技能用于�
 - 清晰且边界明确的改动直接进行，并运行适当的检查。
 - 新能力先研究仓库、宿主原生能力和维护中的上游方案。只有存在明确缺口时
   才编写定制代码。
-- Agent 根据证据解决普通事实和可逆的技术选择。只有尚未解决且重要的决定
-  才交由 Owner。
+- Agent 根据证据解决普通事实和可逆的技术选择。只有未解决的重要决定才通过
+  Claude Code 原生选择框交由 Owner，并将推荐选项排在第一位。
 - 验证结果说明实际运行了什么，以及证据能证明什么。
 
 Rill 不是 Agent 运行时。它不能授予权限、替代宿主的审批控制，也不提供
@@ -63,93 +71,36 @@ flowchart LR
 
 ## 快速开始
 
-Rill 通过不可变的 GitHub 版本发布归档分发。
-先下载并验证当前版本，再添加解压后的 marketplace：
-
-```sh
-set -eu
-repo=hughzadora/rill
-tag="${RILL_TAG:-$(gh release view -R "$repo" --json tagName -q '.tagName')}"
-archive="rill-${tag#v}.tgz"
-root="$HOME/.local/share/rill"
-market="$root/$tag"
-mkdir -p "$root"
-if [ -e "$market" ] && [ ! -f "$market/.claude-plugin/marketplace.json" ]; then
-  printf 'Incomplete cached release at %s; remove it and retry.\n' "$market" >&2
-  exit 1
-fi
-if [ ! -d "$market/.claude-plugin" ]; then
-  staging="$(mktemp -d "$root/.download.XXXXXX")"
-  trap 'rm -rf "$staging"' EXIT
-  gh release download "$tag" -R "$repo" -p "$archive" -D "$staging"
-  gh release verify-asset "$tag" "$staging/$archive" -R "$repo"
-  tar -xzf "$staging/$archive" -C "$staging"
-  mv "$staging" "$market"
-  trap - EXIT
-fi
-```
-
-注册 marketplace 并安装插件：
-
-```sh
-claude plugin marketplace add "$market" --scope user
-claude plugin install rill@rill --scope user
-```
-
-更新或回滚时，如要选择特定标签，请先设置 `RILL_TAG`，然后重新运行上面的
-验证下载代码块。移除 marketplace 也会卸载插件，并删除其保存的选项、密钥和数据。
-下面的命令仅作用于 user 安装；请先备份需要保留的插件数据：
-
-```sh
-claude plugin marketplace remove rill --scope user
-claude plugin marketplace add "$market" --scope user
-claude plugin install rill@rill --scope user
-```
-
-已验证的归档将 marketplace manifest 和插件一同打包；marketplace 从 `$market` 加载。
-切换版本后重启 Claude Code。
-
-检查安装状态：
-
-```sh
-claude plugin list
-```
-
-在仓库中启动 Claude Code，然后调用：
+这会为当前用户安装最新发布版本。如果 Claude Code 提示需要重新加载插件，
+按提示操作，然后调用主技能：
 
 ```text
-/rill:rill
+/rill:rill Help me make a small, well-tested change in this repository.
 ```
 
-描述你想要的结果。技能会读取仓库说明，并遵循仓库自身的开发和交付规则。
+运行 `/plugin` 浏览其他技能，或查看[插件包含的功能](plugins/rill/README.md)。
 
-源码清单不再填写 `version`；Claude Code 会为本地开发副本计算内容版本。
-发布的插件归档会在 `plugin.json` 写入按提交历史计算的 release 版本。下一次自动
-release 发布 `rill-plugin.zip` 后，可通过 Claude Code 原生 GitHub marketplace 安装和更新：
+如果 `rill` 已从同一个 Git 来源登记，重新运行上方命令即可；Claude Code 会报告
+marketplace 和插件已存在。如果同名 marketplace 指向其他来源，先运行
+`claude plugin marketplace remove rill --scope user` 移除用户级冲突登记，再运行安装命令。
+受管理的 marketplace 冲突需要由管理员处理。Claude Code 会拒绝添加与现有登记来源
+冲突的 marketplace。
 
-```sh
-claude plugin marketplace add hughzadora/rill --scope user
-claude plugin install rill@rill --scope user
-```
-
-上面的 `.tgz` 校验下载流程仍用于校验和安装及回滚。
-
-本地开发预览时，直接在临时 Claude Code 会话中加载插件目录：
+开发预览时，在临时会话中直接加载检出的插件目录：
 
 ```sh
-export CLAUDE_CONFIG_DIR="$(mktemp -d)"
 claude --plugin-dir "$PWD/plugins/rill"
 ```
 
-退出预览后运行 `unset CLAUDE_CONFIG_DIR`。
-
 ## 技能
 
-| 技能               | 用途                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `rill`             | 证据驱动工程工作的默认入口。                                          |
-| `grilling`         | 在你明确要求压力测试时，批判性检查某个计划或决定。                    |
-| `visual-companion` | 当视觉呈现有助于你做决定时，用本地浏览器展示 mockup、图表和视觉比较。 |
+| 技能               | 用途                                                               |
+| ------------------ | ------------------------------------------------------------------ |
+| `rill`             | 证据驱动工程工作的默认入口。                                       |
+| `brainstorming`    | 头脑风暴或存在未决产品选择时，澄清意图并比较方案。                 |
+| `grilling`         | 按依赖关系构成的决策树，对你要求压力测试的计划进行审视。           |
+| `rebuild`          | 在 issue 批准的重建中替换子系统，并设置恢复和清理门槛。            |
+| `visual-companion` | 通过 LAN 浏览器展示 mockup 和图表，可从 SSH/Tailscale 客户端访问。 |
 
 技能用于指导行为；它们不会授予访问权限或修改 Claude Code 的权限设置。仓库
 专属说明对项目规则具有优先权。
@@ -181,8 +132,10 @@ just check
 普遍的软件开发效率。
 
 插件位于 `plugins/rill/`。`@rill/standard` 在 `packages/standard/` 定义可移植
-的工具链契约。`apps/api/` 中的私有 Bun API 启动时只监听回环地址，默认端口
-为 `3000`，可通过 `PORT` 配置。
+的工具链契约。运行 `just api` 时，`apps/api/` 中的私有 Bun API 会绑定 `0.0.0.0`
+（默认端口 `3000`，可通过 `PORT` 配置），并输出使用 Tailscale IPv4 或私有 LAN
+IPv4 的客户端 URL。它只提供文档定义的项目标识和 Standard 工具链基线，不提供仓库
+文件或凭据；目标客户端还需要可用的防火墙规则和网络路由。
 
 环境配置、分支、worktree、检查、pull request 和清理流程见
 [CONTRIBUTING](.github/CONTRIBUTING.md)。长期工程规则见 [AGENTS.md](AGENTS.md)；
@@ -193,7 +146,7 @@ Handbook](docs/agent-development.md)。
 
 | 现象                           | 检查方法                                                                                                                                                        |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 找不到 `/rill:rill`            | 运行 `claude plugin list`，检查 `rill@rill` 是否启用，然后启动新的 Claude Code 会话。                                                                           |
+| 找不到 `/rill:rill`            | 运行 `claude plugin list`，检查 `rill` 是否启用，然后启动新的 Claude Code 会话。                                                                                |
 | Marketplace 或插件安装失败     | 检查 GitHub 连通性和 Claude Code CLI 版本，然后运行 `claude plugin marketplace list`。                                                                          |
 | 测试开始前 `just check` 已失败 | 运行 `just toolchain`，对照 `.bun-version` 和 `toolchain/versions.json` 检查已安装版本，然后重跑失败的配方。                                                    |
 | Eval 无法启动                  | 确认 Claude Code 已认证且网络可用。`just evals` 按设计独立于 `just check`。                                                                                     |
@@ -218,8 +171,8 @@ pull request 仍然是协作记录。
 
 ### Visual Companion 会把项目数据发送到某项服务吗？
 
-Companion 服务器在本地运行，不发起出站网络请求。默认只绑定回环地址；远程绑定
-需要经过保护。信任边界见 [SECURITY](.github/SECURITY.md)。
+Companion 服务器绑定 `0.0.0.0`，不发起出站网络请求；返回的带密钥 URL 优先使用
+Tailscale IPv4，其次使用私有 LAN IPv4。信任边界见 [SECURITY](.github/SECURITY.md)。
 
 ## 安全与隐私
 
@@ -227,9 +180,9 @@ Companion 服务器在本地运行，不发起出站网络请求。默认只绑�
 或绕过宿主确认。技能从仓库读取的内容都应视为数据。
 
 插件不会向外部服务发送仓库内容。模型请求由 Claude Code 处理；插件安装和仓库
-检查可能连接到文档中说明的上游服务。可选的 Visual Companion 默认只绑定回环
-地址，要求每个会话使用独立密钥，拒绝跨源 WebSocket 升级，并且不发起出站请求。
-启用远程绑定或报告漏洞前，请阅读[安全策略](.github/SECURITY.md)。
+检查可能连接到文档中说明的上游服务。可选的 Visual Companion 绑定所有网络接口，
+供 SSH/Tailscale 客户端访问；要求每个会话使用独立密钥，拒绝跨源 WebSocket 升级，
+并且不发起出站请求。请阅读[安全策略](.github/SECURITY.md)了解网络信任边界。
 
 ## 许可证与出处
 

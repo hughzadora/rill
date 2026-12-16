@@ -3,7 +3,7 @@
 // HTTP/WebSocket gates end to end: unauthenticated rejection, token
 // bootstrap, screen serving, event recording, origin checks, and stop.
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,6 +18,7 @@ type Started = {
   proc: Bun.Subprocess<"ignore", "pipe", "pipe">;
   port: number;
   token: string;
+  url: string;
   sessionDir: string;
 };
 
@@ -25,8 +26,34 @@ function tempDir(): string {
   return mkdtempSync(join(tmpdir(), "companion-test-"));
 }
 
+async function stopProjectServers(project: string, knownSessionDir?: string): Promise<void> {
+  const sessionRoot = join(project, ".rill", "brainstorm");
+  const candidates = new Set(knownSessionDir ? [knownSessionDir] : []);
+  if (existsSync(sessionRoot)) {
+    for (const entry of readdirSync(sessionRoot, { withFileTypes: true })) {
+      if (entry.isDirectory()) candidates.add(join(sessionRoot, entry.name));
+    }
+  }
+  for (const sessionDir of candidates) {
+    const knownSession = sessionDir === knownSessionDir;
+    const stop = Bun.spawn({
+      cmd: ["bash", STOP_SERVER, sessionDir],
+      stdout: "pipe",
+    });
+    const output = await new Response(stop.stdout).text();
+    await stop.exited;
+    expect(stop.exitCode).toBe(0);
+    const status = (JSON.parse(output) as { status?: string }).status;
+    if (knownSession) {
+      expect(status).toBe("stopped");
+    } else if (!status || !["stopped", "not_running", "stale_pid"].includes(status)) {
+      throw new Error(`unexpected server stop status: ${status ?? "missing"}`);
+    }
+  }
+}
+
 // Start the server with BRAINSTORM_DIR pointed at a fresh temp directory and
-// resolve once the server-started JSON line names the bound port and token.
+// resolve once the server-started JSON line names the client URL and token.
 async function startServer(): Promise<Started> {
   const sessionDir = tempDir();
   const proc = Bun.spawn({
@@ -56,10 +83,11 @@ async function startServer(): Promise<Started> {
       const info = JSON.parse(line) as {
         port: number;
         url: string;
+        host: string;
       };
       const token = new URL(info.url).searchParams.get("key");
       if (!token) throw new Error("server-started URL carries no key");
-      return { proc, port: info.port, token, sessionDir };
+      return { proc, port: info.port, token, url: info.url, sessionDir };
     }
     if (chunk.done) break;
   }
@@ -82,15 +110,29 @@ describe("visual companion server", () => {
     rmSync(main.sessionDir, { recursive: true, force: true });
   });
 
-  test("rejects HTTP requests without the session key", async () => {
-    const res = await fetch(`http://127.0.0.1:${main.port}/`);
-    expect(res.status).toBe(403);
-    expect(await res.text()).toContain("Session key required");
+  test("advertised URL bootstraps a cookie that gates the same client URL", async () => {
+    const keyed = await fetch(main.url, { signal: AbortSignal.timeout(1000) });
+    expect(keyed.status).toBe(200);
+    expect(await keyed.text()).toContain("sessionStorage.setItem");
+    const setCookie = keyed.headers.get("set-cookie");
+    expect(setCookie).toContain(`rill-companion-${main.port}=${main.token}`);
+    const cookie = setCookie?.split(";")[0];
+    if (!cookie) throw new Error("keyed URL did not set its session cookie");
+
+    const clientUrl = new URL(main.url);
+    clientUrl.search = "";
+    const unkeyed = await fetch(clientUrl);
+    expect(unkeyed.status).toBe(403);
+    expect(await unkeyed.text()).toContain("Session key required");
+
+    const authenticated = await fetch(clientUrl, { headers: { cookie } });
+    expect(authenticated.status).toBe(200);
   });
 
   test("rejects WebSocket upgrades without the session key", async () => {
     let opened = false;
-    const ws = new WebSocket(`ws://127.0.0.1:${main.port}/`);
+    const advertisedUrl = new URL(main.url);
+    const ws = new WebSocket(`ws://${advertisedUrl.host}/`);
     await new Promise<void>((resolve) => {
       ws.onopen = () => {
         opened = true;
@@ -104,14 +146,20 @@ describe("visual companion server", () => {
   });
 
   test("serves the token bootstrap page for a keyed URL", async () => {
-    const res = await fetch(`http://127.0.0.1:${main.port}/?key=${main.token}`);
+    const res = await fetch(main.url);
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body).toContain("sessionStorage.setItem");
     expect(body).toContain(main.token);
+    expect(res.headers.get("set-cookie")).toContain(`rill-companion-${main.port}=${main.token}`);
   });
 
-  test("serves a pushed screen to an authorized request", async () => {
+  test("serves a pushed screen from the advertised URL after cookie bootstrap", async () => {
+    const bootstrap = await fetch(main.url);
+    const cookie = bootstrap.headers.get("set-cookie")?.split(";")[0];
+    if (!cookie) throw new Error("keyed URL did not set its session cookie");
+    const clientUrl = new URL(main.url);
+    clientUrl.search = "";
     writeFileSync(
       join(main.sessionDir, "content", "layout.html"),
       "<h2>Which layout works better?</h2>",
@@ -120,11 +168,7 @@ describe("visual companion server", () => {
     const deadline = Date.now() + 5_000;
     while (Date.now() < deadline) {
       await Bun.sleep(150);
-      const res = await fetch(`http://127.0.0.1:${main.port}/`, {
-        headers: {
-          cookie: `rill-companion-${main.port}=${main.token}`,
-        },
-      });
+      const res = await fetch(clientUrl, { headers: { cookie } });
       body = await res.text();
       if (body.includes("Which layout works better?")) break;
     }
@@ -132,7 +176,7 @@ describe("visual companion server", () => {
   });
 
   test("accepts an authorized WebSocket and records browser choices", async () => {
-    const ws = new WebSocket(`ws://127.0.0.1:${main.port}/?key=${main.token}`);
+    const ws = new WebSocket(main.url.replace(/^http/, "ws"));
     await new Promise<void>((resolve, reject) => {
       ws.onopen = () => resolve();
       ws.onerror = () => reject(new Error("authorized WebSocket refused"));
@@ -155,19 +199,28 @@ describe("visual companion server", () => {
 
   test("rejects a WebSocket upgrade with a cross-origin header", async () => {
     let response = "";
+    let closed = false;
+    let resolveClosed!: () => void;
+    const closedPromise = new Promise<void>((resolve) => {
+      resolveClosed = resolve;
+    });
+    const advertisedUrl = new URL(main.url);
     const conn = await Bun.connect({
-      hostname: "127.0.0.1",
+      hostname: advertisedUrl.hostname,
       port: main.port,
       socket: {
         data(_socket, data) {
           response += new TextDecoder().decode(data);
         },
-        close() {},
+        close() {
+          closed = true;
+          resolveClosed();
+        },
       },
     });
     conn.write(
       `GET /?key=${main.token} HTTP/1.1\r\n` +
-        `Host: 127.0.0.1:${main.port}\r\n` +
+        `Host: ${advertisedUrl.host}\r\n` +
         `Upgrade: websocket\r\n` +
         `Connection: Upgrade\r\n` +
         `Sec-WebSocket-Key: ${Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64")}\r\n` +
@@ -175,8 +228,10 @@ describe("visual companion server", () => {
         `Origin: http://evil.example\r\n` +
         `\r\n`,
     );
-    await Bun.sleep(500);
-    conn.end();
+    await Promise.race([closedPromise, Bun.sleep(2_000)]);
+    const serverClosedConnection = closed;
+    if (!serverClosedConnection) conn.end();
+    expect(serverClosedConnection).toBe(true);
     expect(response).not.toContain("101 Switching Protocols");
   });
 });
@@ -192,25 +247,42 @@ test("stops cleanly on SIGTERM", async () => {
   }
 });
 
-describe("start-server.sh gates", () => {
-  test("refuses a non-loopback bind without --allow-remote", async () => {
+describe("start-server.sh LAN binding", () => {
+  test("upgrades an explicitly requested loopback bind to LAN access", async () => {
     const project = tempDir();
-    const proc = Bun.spawn({
-      cmd: ["bash", START_SERVER, "--project-dir", project, "--host", "0.0.0.0"],
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const stdout = await new Response(proc.stdout).text();
-    await proc.exited;
-    rmSync(project, { recursive: true, force: true });
-    const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
-      error?: string;
-    };
-    expect(payload.error).toContain("--allow-remote");
+    let sessionDir: string | undefined;
+    try {
+      const proc = Bun.spawn({
+        cmd: ["bash", START_SERVER, "--project-dir", project, "--host", "127.0.0.1"],
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const stdout = await new Response(proc.stdout).text();
+      await proc.exited;
+      const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
+        host?: string;
+        url?: string;
+        state_dir?: string;
+        error?: string;
+      };
+      if (payload.state_dir) sessionDir = join(payload.state_dir, "..");
+      expect(payload.error).toBeUndefined();
+      expect(payload.host).toBe("0.0.0.0");
+      const url = new URL(payload.url!);
+      expect(["localhost", "127.0.0.1", "0.0.0.0", "::1"]).not.toContain(url.hostname);
+      expect(url.searchParams.get("key")).toMatch(/^[0-9a-f]{64}$/);
+    } finally {
+      try {
+        await stopProjectServers(project, sessionDir);
+      } finally {
+        rmSync(project, { recursive: true, force: true });
+      }
+    }
   });
 
   test("runs the server under Bun and stops it safely", async () => {
     const project = tempDir();
+    let sessionDir: string | undefined;
     try {
       const proc = Bun.spawn({
         cmd: ["bash", START_SERVER, "--project-dir", project, "--idle-timeout-minutes", "5"],
@@ -220,31 +292,31 @@ describe("start-server.sh gates", () => {
       const stdout = await new Response(proc.stdout).text();
       await proc.exited;
       const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}") as {
+        host?: string;
         url?: string;
         screen_dir?: string;
         state_dir?: string;
         error?: string;
       };
+      if (payload.state_dir) sessionDir = join(payload.state_dir, "..");
       expect(payload.error).toBeUndefined();
+      expect(payload.host).toBe("0.0.0.0");
       expect(payload.url).toContain("?key=");
       expect(payload.screen_dir).toContain(join(".rill", "brainstorm"));
-
-      const url = new URL(payload.url!);
-      const noKey = await fetch(`http://127.0.0.1:${url.port}/`);
-      expect(noKey.status).toBe(403);
-      const keyed = await fetch(payload.url!);
+      const keyed = await fetch(payload.url!, { signal: AbortSignal.timeout(1000) });
       expect(keyed.status).toBe(200);
-
-      const sessionDir = join(payload.screen_dir!, "..");
-      const stop = Bun.spawn({
-        cmd: ["bash", STOP_SERVER, sessionDir],
-        stdout: "pipe",
-      });
-      const stopOut = await new Response(stop.stdout).text();
-      await stop.exited;
-      expect(stopOut).toContain('"status": "stopped"');
+      const cookie = keyed.headers.get("set-cookie")?.split(";")[0];
+      if (!cookie) throw new Error("keyed URL did not set its session cookie");
+      const clientUrl = new URL(payload.url!);
+      clientUrl.search = "";
+      expect((await fetch(clientUrl)).status).toBe(403);
+      expect((await fetch(clientUrl, { headers: { cookie } })).status).toBe(200);
     } finally {
-      rmSync(project, { recursive: true, force: true });
+      try {
+        await stopProjectServers(project, sessionDir);
+      } finally {
+        rmSync(project, { recursive: true, force: true });
+      }
     }
   });
 });

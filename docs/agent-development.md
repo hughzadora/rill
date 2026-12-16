@@ -48,13 +48,15 @@ mirrors the plugin version into Standard and derives the plugin and
 marketplace manifests.
 `just pins` checks the actual pinned inventory against the Standard baseline.
 
-`just api` starts the private Bun API on loopback (default port 3000; set
-`PORT` to override) and prints the OpenAPI discovery URL. Under the configured
-prefix, `/health` and `/ready` report liveness and startup readiness. `/metadata`
-returns public identity; `?include=tools` adds the Standard baseline, not local
-dependencies or versions. `/openapi.json` uses relative paths and lists the
-prefix once in `servers`. The contract version belongs to `apps/api/src/app.ts`,
-not to a release unit. The API Zod dependency mirrors the Standard pin.
+`just api` binds the private Bun API to `0.0.0.0` (default port 3000; set
+`PORT` to override) and prints a direct client URL using a Tailscale IPv4 when
+available, otherwise a private LAN IPv4. It fails when neither is available and
+does not advertise loopback or a wildcard client URL. The host firewall and
+network route must permit the intended client to reach the port. Under the
+configured prefix, `/health` and `/ready` report liveness and startup readiness.
+`/metadata` returns public identity; `?include=tools` adds the Standard baseline,
+not local dependencies or versions. `/openapi.json` uses relative paths and lists
+the prefix once in `servers`. The API Zod dependency mirrors the Standard pin.
 
 `just secrets` runs pinned Gitleaks over Git history and the work tree with
 redacted output and fails on any finding. `just shell` runs pinned ShellCheck
