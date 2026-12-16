@@ -236,22 +236,25 @@ test("the staged side skips published work and fails on a conflict", () => {
 function stagedDirectory() {
   const root = mkdtempSync(join(tmpdir(), "rill-release-local-"));
   dirs.push(root);
-  const assets = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz", "SHA256SUMS"];
+  const assets = ["rill-0.1.1.tgz", "rill-standard-0.1.1.tgz", "rill-plugin.zip", "SHA256SUMS"];
   const bytes: Record<string, string> = {};
-  for (const name of assets) {
-    writeFileSync(
-      join(root, name),
-      name === "SHA256SUMS"
-        ? assets
-            .slice(0, 2)
-            .map((file) => `${bytes[file]}  ${file}\n`)
-            .join("")
-        : `payload ${name}`,
-    );
+  const payloads = assets.filter((name) => name !== "SHA256SUMS");
+  for (const name of payloads) {
+    writeFileSync(join(root, name), `payload ${name}`);
     bytes[name] = createHash("sha256")
       .update(readFileSync(join(root, name)))
       .digest("hex");
   }
+  writeFileSync(
+    join(root, "SHA256SUMS"),
+    payloads
+      .sort()
+      .map((name) => `${bytes[name]}  ${name}\n`)
+      .join(""),
+  );
+  bytes["SHA256SUMS"] = createHash("sha256")
+    .update(readFileSync(join(root, "SHA256SUMS")))
+    .digest("hex");
   writeFileSync(
     join(root, PROVENANCE_ASSET),
     JSON.stringify({
