@@ -41,10 +41,12 @@ observe come from the surrounding tooling:
 - `just check` obtains pinned tools through uv and Bun and fetches the public
   Semgrep rules. The source scans run locally with Semgrep metrics disabled.
 
-## Brainstorming visual companion
+## Visual Companion
 
-The brainstorming skill can start an optional local HTTP/WebSocket server
-(`scripts/server.cjs`, launched by `scripts/start-server.sh`) that shows
+The optional Visual Companion skill can start a local HTTP/WebSocket
+server
+(`plugins/rill/skills/visual-companion/scripts/server.cjs`, launched by
+`scripts/start-server.sh`) that shows
 design mockups in your browser. Its threat model:
 
 - It binds to `127.0.0.1` by default. A non-loopback bind is refused unless

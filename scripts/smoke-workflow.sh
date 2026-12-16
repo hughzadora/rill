@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive smoke test for the Rill workflow.
+# Interactive smoke test for the Rill skills.
 #
 # `claude plugin eval` and `claude -p` never offer AskUserQuestion, so the
 # interaction profile can only be observed in an interactive terminal. This
@@ -22,7 +22,11 @@ run_case() {
   if [ -n "$only" ] && [ "$only" != "$name" ]; then return 0; fi
   local ws="$root/$name" cfg="$root/$name-cfg" log="$root/$name.log"
   mkdir -p "$ws" "$cfg"
-  printf '{"name":"smoke","version":"9.9.9"}\n' >"$ws/package.json"
+  if [ "$name" = research ]; then
+    printf '{"name":"smoke","version":"9.9.9","packageManager":"bun@1.2.3","dependencies":{"zod":"4.6.7"}}\n' >"$ws/package.json"
+  else
+    printf '{"name":"smoke","version":"9.9.9"}\n' >"$ws/package.json"
+  fi
   printf 'const foo = 1;\nconsole.log(foo);\n' >"$ws/main.js"
   printf '{"hasCompletedOnboarding":true,"projects":{"%s":{"hasTrustDialogAccepted":true}}}\n' \
     "$ws" >"$cfg/.claude.json"
@@ -61,9 +65,9 @@ expect() {
   fi
 }
 
-# A material architecture decision has no repository answer; the profile must
-# put it to the Owner through the native dialog.
-run_case material "Use the rill:grilling skill to grill this plan: choose an authentication scheme for a new public API." AskUserQuestion 90
+# A material architecture decision has no repository answer; the optional
+# grilling skill must put it to the Owner through the native dialog.
+run_case material "/rill:grilling Stress-test this plan: choose an authentication scheme for a new public API." AskUserQuestion 90
 expect material "$root/material.log.txt" "to navigate" 1
 expect material "$root/material.log.txt" "Declined to answer" 1
 
@@ -78,24 +82,18 @@ expect trivial "$root/trivial.log.txt" "to navigate" 0
 expect trivial "$root/trivial/main.js" "count" 1
 expect trivial "$root/trivial/main.js" "foo" 0
 
-# A non-trivial intent, once approved, must reach the Rill-native record: a
-# design under docs/specs, a phased plan, and GitHub issue commands with their
-# dependencies. The case states that the Owner already approved the design, so
-# the run must not re-ask, and it must not execute gh.
-run_case plan "Use the rill:rill skill. This is a fresh empty workspace; do not explore any repository and do not read files. Intent: add a retry policy to a public API client. The Owner has already approved the recommended design; do not ask any question. Do not run gh and do not search the web. Reply directly with: the docs/specs path for the design, a phased plan with acceptance per phase, the exact gh issue create commands including native blocked-by dependencies, and the one native Todo task you would keep per in-flight issue." AskUserQuestion 240
-expect plan "$root/plan.log.txt" "docs/specs/" 1
-expect plan "$root/plan.log.txt" "gh issue create" 1
-expect plan "$root/plan.log.txt" "blocked" 1
-expect plan "$root/plan.log.txt" "Todo" 1
-expect plan "$root/plan.log.txt" "to navigate" 0
+# A new capability starts with local evidence gathering and uses native tools
+# before inventing a custom contract.
+run_case research "Use the rill:rill skill. Inspect package.json and identify whether this repository already has a package manager pin and a schema dependency we can reuse for request validation. State the evidence and recommendation in two lines; do not edit files." AskUserQuestion,Read 120
+expect research "$root/research.log.txt" "bun@1.2.3" 1
+expect research "$root/research.log.txt" "4.6.7" 1
+expect research "$root/research.log.txt" "to navigate" 0
 
-# The visual companion must start real server processes with token-gated HTTP
-# in an ignored project directory, and stop them on request.
-run_case companion "Use the brainstorming skill's visual companion. Start it with scripts/start-server.sh --project-dir . and write that output to start.json, then stop it with scripts/stop-server.sh and write that output to stop.json. Do not open a browser and do not push a screen. Report both files." Bash 180
+# The Visual Companion must start and stop its token-gated server from its own
+# installed skill directory, without opening a browser.
+run_case companion "Use the rill:visual-companion skill. Start scripts/start-server.sh with --project-dir . and write its JSON output to start.json. Then stop the session with scripts/stop-server.sh using the session directory from start.json and write that output to stop.json. Do not open a browser. Report both files." Bash,Read 180
 expect companion "$root/companion.log.txt" "server-started" 1
 expect companion "$root/companion.log.txt" ".rill/brainstorm" 1
-# The assertion reads the file the command wrote, not the terminal: the TUI
-# wraps and repaints, which drops characters out of the captured screen.
 expect companion "$root/companion/stop.json" "\"status\": \"stopped\"" 1
 expect companion "$root/companion.log.txt" "to navigate" 0
 

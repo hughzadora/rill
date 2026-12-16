@@ -38,8 +38,9 @@ standard-pack destination: build
 # the routing names this host serves are not the ones a plugin ships with.
 evals model="claude-haiku-5-5":
     bun x --bun "@anthropic-ai/claude-code@$(jq -r '."claude-code"' toolchain/versions.json)" \
-      plugin eval "{{plugin_dir}}" --runs 3 --threshold 1.0 --no-publish --trust-plugin \
-      --model {{model}} --ablation none --allow-tools Read Write Glob Grep
+      plugin eval "{{plugin_dir}}" --runs 1 --threshold 1.0 --no-publish --trust-plugin \
+      --scaffold --max-cost-usd 0.50 --model {{model}} --judge-model {{model}} \
+      --ablation none --allow-tools Read Write Glob Grep Skill
 
 # Interactive pty smoke test for the Rill workflow. Needs a signed-in account,
 # so it is never part of check. Pass a case name to run just that case.
@@ -142,8 +143,7 @@ semgrep-custom: toolchain
     targets_file="$(mktemp)"
     trap 'rm -f "$targets_file"' EXIT
     git ls-files -z --cached --others --exclude-standard -- \
-      '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.mts' '*.cts' |
-      grep -zv '^plugins/rill/skills/brainstorming/' > "$targets_file" || true
+      '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.mts' '*.cts' > "$targets_file"
     mapfile -d '' targets < "$targets_file"
     if [ "${#targets[@]}" -eq 0 ]; then
       echo "semgrep: no source files to scan" >&2

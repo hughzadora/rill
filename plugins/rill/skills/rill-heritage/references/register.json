@@ -25,12 +25,12 @@
       "follow_up": "Update this entry and the notice when the adopted source, license, or integration changes."
     },
     {
-      "id": "superpowers-brainstorming",
-      "name": "superpowers brainstorming",
-      "category": "skill",
+      "id": "superpowers-visual-companion",
+      "name": "superpowers brainstorming visual companion",
+      "category": "skill component",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Bundled as plugins/rill/skills/brainstorming so design conversations are available inside Rill. Rill redirects the design document to docs/specs/ and replaces the upstream closing handoff to superpowers:writing-plans with a Rill-native plan: approved design, phased plan, GitHub issues with native dependencies, and one native Todo task per in-flight issue. The Visual Companion was rebranded for Rill in #196: upstream branding, version probe, and the external brand image request were removed; session storage moved from .superpowers/brainstorm to .rill/brainstorm; the cookie name is rill_companion-<port>; start-server.sh gained an --allow-remote gate for non-loopback binds and runs the server under Bun.",
+      "purpose": "The visual companion server and rendering assets under plugins/rill/skills/visual-companion are adapted from the upstream brainstorming skill. The conversational brainstorming workflow and builder-check prompt were removed. Rill adds loopback-by-default binding, per-session request keys, cross-origin WebSocket rejection, owner-only state, and guarded remote exposure. The custom swallowed-error Semgrep rule is excluded for these two files because server cleanup catches absorb process races, and helper storage access catches browsers that disable sessionStorage. All other custom Semgrep rules, CodeQL, public Semgrep, and the companion's behavioral tests still cover both.",
       "source": {
         "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
         "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
@@ -40,17 +40,17 @@
         "spdx": "MIT",
         "notice": "plugins/rill/skills/rill-heritage/references/superpowers-LICENSE"
       },
-      "integration": ["plugins/rill/skills/brainstorming"],
+      "integration": ["plugins/rill/skills/visual-companion"],
       "version_source": "The reviewed source.revision in this register; Rill does not install or select a superpowers version.",
-      "follow_up": "Update this entry, the bundled files, the notice, and the vendored-path exclusions in .oxlintrc.json and .rumdl.toml together when the adopted source, license, or integration changes."
+      "follow_up": "Update this entry and notice when the adapted server or rendering assets change source, license, or integration. Review new upstream material against Rill's security controls before adopting it."
     },
     {
-      "id": "mattpocock-grill-me",
-      "name": "grill-me and grilling",
+      "id": "mattpocock-grilling",
+      "name": "mattpocock grilling",
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Bundled as plugins/rill/skills/grill-me and plugins/rill/skills/grilling. Rill replaces the upstream Markdown Q1/Q2 questionnaire with the native AskUserQuestion interaction profile: facts and routine technical choices are agent-owned, only material decisions reach the Owner, and direct grill-me and grilling invocations obey the same profile.",
+      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan critique. Rill routes material unresolved decisions through Claude Code's native AskUserQuestion interface and does not require a questionnaire, design approval gate, or written plan.",
       "source": {
         "url": "https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity",
         "revision": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
@@ -60,9 +60,9 @@
         "spdx": "MIT",
         "notice": "plugins/rill/skills/rill-heritage/references/mattpocock-skills-LICENSE"
       },
-      "integration": ["plugins/rill/skills/grill-me", "plugins/rill/skills/grilling"],
+      "integration": ["plugins/rill/skills/grilling"],
       "version_source": "The reviewed source.revision in this register; Rill does not install or select a mattpocock/skills version.",
-      "follow_up": "Update this entry, the bundled files, and the notice together when the adopted source, license, or integration changes. The skills are no longer verbatim copies; review any upstream revision against the Rill interaction profile before adopting it."
+      "follow_up": "Update this entry and the notice when the adopted source, license, or integration changes. The skill is adapted; review upstream changes against Rill's user-requested invocation and native interaction policy before adopting them."
     }
   ]
 }

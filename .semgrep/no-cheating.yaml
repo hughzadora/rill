@@ -12,6 +12,10 @@ rules:
       rill:
         issue: "https://github.com/hughzadora/rill-framework/issues/44"
         principle: honest-failure-paths
+    paths:
+      exclude:
+        - plugins/rill/skills/visual-companion/scripts/server.cjs
+        - plugins/rill/skills/visual-companion/scripts/helper.js
     patterns:
       - pattern-either:
           - pattern: catch ($E) {}
