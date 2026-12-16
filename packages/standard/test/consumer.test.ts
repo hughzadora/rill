@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { getVersion } from "../../../src/app";
 
 const workspace = resolve(import.meta.dir, "..");
 function bun(cwd: string, ...args: string[]) {
@@ -12,7 +13,9 @@ function bun(cwd: string, ...args: string[]) {
 function pack(root: string, name: string) {
   const stage = join(root, name);
   mkdirSync(stage);
-  copyFileSync(join(workspace, "package.json"), join(stage, "package.json"));
+  const manifest = JSON.parse(readFileSync(join(workspace, "package.json"), "utf8"));
+  manifest.version = getVersion("standard");
+  writeFileSync(join(stage, "package.json"), JSON.stringify(manifest, null, 2));
   copyFileSync(join(workspace, "LICENSE"), join(stage, "LICENSE"));
   bun(workspace, "run", "build", "--out-dir", join(stage, "dist"));
   for (const file of ["index.mjs", "index.d.mts"]) {
@@ -30,8 +33,7 @@ test("clean builds produce identical archives and work outside the workspace", (
   try {
     const archive = pack(root, "first");
     expect(readFileSync(pack(root, "second"))).toEqual(readFileSync(archive));
-    const real = join(root, "workspace.tgz");
-    bun(workspace, "pm", "pack", "--ignore-scripts", "--filename", real);
+    const real = pack(root, "workspace");
     expect(readFileSync(real)).toEqual(readFileSync(archive));
     const manifest = JSON.parse(
       execFileSync("tar", ["-xOzf", real, "package/package.json"], { encoding: "utf8" }),

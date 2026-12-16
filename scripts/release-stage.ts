@@ -6,7 +6,7 @@ import {
   PROVENANCE_ASSET,
   type Release,
 } from "./release-reconcile";
-import { sequence, type Candidate } from "./release-sequence";
+import { sequence, type Candidate } from "../src/release-sequence";
 
 const repository = process.env.GITHUB_REPOSITORY;
 const gh = (args: string[]) =>

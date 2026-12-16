@@ -13,7 +13,7 @@ import { join } from "node:path";
 import type { Request, Response } from "../scripts/release-gateway";
 import { reconcile } from "../scripts/release-publisher";
 import type { Asset, Release } from "../scripts/release-reconcile";
-import type { Candidate } from "../scripts/release-sequence";
+import type { Candidate } from "../src/release-sequence";
 
 const repository = "owner/repo";
 const commit = (fill: string) => fill.padEnd(40, "0");
@@ -21,12 +21,21 @@ const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
-const files = (version: string) => [
-  `rill-${version}.tgz`,
-  `rill-standard-${version}.tgz`,
-  "SHA256SUMS",
-];
-const names = [...files("0.1.1"), "provenance.json"];
+const files = (candidate: Candidate) => {
+  const marketplace = JSON.parse(
+    execFileSync("git", ["show", `${candidate.commit}:.claude-plugin/marketplace.json`], {
+      encoding: "utf8",
+    }),
+  ) as { plugins: Array<{ source: string | { source: string } }> };
+  const source = marketplace.plugins[0]!.source;
+  const archives = typeof source === "object" && source.source === "archive";
+  return [
+    `rill-${candidate.version}.tgz`,
+    `rill-standard-${candidate.version}.tgz`,
+    ...(archives ? ["rill-plugin.zip"] : []),
+    "SHA256SUMS",
+  ];
+};
 const first: Candidate = {
   version: "0.1.1",
   commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
@@ -34,9 +43,10 @@ const first: Candidate = {
 };
 const second: Candidate = {
   version: "0.1.2",
-  commit: execFileSync("git", ["rev-parse", "HEAD~1"], { encoding: "utf8" }).trim(),
+  commit: execFileSync("git", ["rev-parse", "v0.1.0"], { encoding: "utf8" }).trim(),
   tag: "v0.1.2",
 };
+const names = [...files(first), "provenance.json"];
 const uploadUrl = "https://uploads.example.invalid/releases/1/assets{?name,label}";
 
 function uploaded(name: string, bytes = Buffer.from(`bytes ${name}`)): Asset {
@@ -152,7 +162,7 @@ function github(script: Script = {}) {
 function staged(candidate: Candidate, preview = false) {
   const root = mkdtempSync(join(tmpdir(), "rill-reconcile-"));
   dirs.push(root);
-  const names = files(candidate.version);
+  const names = files(candidate);
   for (const name of names) writeFileSync(join(root, name), `bytes ${name}`);
   const actualDigests: Record<string, string> = {};
   for (const name of names) {
@@ -160,7 +170,8 @@ function staged(candidate: Candidate, preview = false) {
       writeFileSync(
         join(root, name),
         names
-          .slice(0, 2)
+          .filter((file) => file !== "SHA256SUMS")
+          .sort()
           .map((file) => `${actualDigests[file]}  ${file}\n`)
           .join(""),
       );
@@ -190,7 +201,17 @@ function staged(candidate: Candidate, preview = false) {
   return root;
 }
 
-test("one accepted merge publishes one immutable release with all four assets", () => {
+test("old candidates keep the legacy asset set and new candidates add the ZIP", () => {
+  expect(files(second)).toEqual(["rill-0.1.2.tgz", "rill-standard-0.1.2.tgz", "SHA256SUMS"]);
+  expect(files(first)).toEqual([
+    "rill-0.1.1.tgz",
+    "rill-standard-0.1.1.tgz",
+    "rill-plugin.zip",
+    "SHA256SUMS",
+  ]);
+});
+
+test("one accepted merge publishes one immutable release with all candidate assets", () => {
   const { gateway, state } = github();
   const outcome = reconcile(first, staged(first), gateway, repository);
   expect(outcome.action).toBe("published");
@@ -205,12 +226,13 @@ test("one accepted merge publishes one immutable release with all four assets", 
 
 test("two closely spaced accepted merges publish in order, each exactly once", () => {
   const { gateway, state } = github();
+  const secondNames = [...files(second), "provenance.json"];
   reconcile(first, staged(first), gateway, repository);
   reconcile(second, staged(second), gateway, repository);
   reconcile(first, staged(first), gateway, repository);
   expect(state.latest).toBe(second.tag);
   expect(state.releases.map((entry) => entry.tag_name)).toEqual([first.tag, second.tag]);
-  expect(state.uploads.length).toBe(names.length * 2);
+  expect(state.uploads.length).toBe(names.length + secondNames.length);
 });
 
 test("a rerun of the same SHA republishes nothing and never marks an older release latest", () => {
@@ -294,6 +316,24 @@ test("a failed release creation leaves no publish and no release", () => {
 test("a preview build is refused before any remote write", () => {
   const { gateway, state } = github();
   expect(() => reconcile(first, staged(first, true), gateway, repository)).toThrow(/preview/);
+  expect(state.releases).toEqual([]);
+  expect(state.uploads).toEqual([]);
+});
+
+test("a new candidate without its plugin ZIP fails before remote writes", () => {
+  const { gateway, state } = github();
+  const directory = staged(first);
+  rmSync(join(directory, "rill-plugin.zip"));
+  expect(() => reconcile(first, directory, gateway, repository)).toThrow();
+  expect(state.releases).toEqual([]);
+  expect(state.uploads).toEqual([]);
+});
+
+test("a plugin ZIP with bytes that differ from provenance fails before remote writes", () => {
+  const { gateway, state } = github();
+  const directory = staged(first);
+  writeFileSync(join(directory, "rill-plugin.zip"), "corrupted plugin archive");
+  expect(() => reconcile(first, directory, gateway, repository)).toThrow(/digest/);
   expect(state.releases).toEqual([]);
   expect(state.uploads).toEqual([]);
 });

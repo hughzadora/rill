@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { manifests } from "./layout";
+import { sequence } from "./release-sequence";
 
 const text = z
   .string()
@@ -45,7 +47,7 @@ const rootPackage = z.strictObject({
   engines: stringMap.optional(),
   license: text.optional(),
 });
-const releaseIdentity = z.object({ name: text, version: text });
+const releaseIdentity = z.object({ name: text, version: text.optional() });
 const packageDependencies = z.object({ dependencies: stringMap });
 
 type ProjectFeatures = z.infer<typeof features>;
@@ -84,7 +86,13 @@ export function readProject(root: string) {
   function release(unit: keyof typeof units) {
     const file = units[unit];
     if (!file) throw new Error(`Disabled release unit: ${unit}`);
-    const { name, version } = releaseIdentity.parse(readJson(root, file));
+    const { name, version: packagedVersion } = releaseIdentity.parse(readJson(root, file));
+    const commit = packagedVersion
+      ? undefined
+      : execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
+          encoding: "utf8",
+        }).trim();
+    const version = packagedVersion ?? sequence(root, commit!).at(-1)?.version ?? "0.1.0";
     return { name: unit === "plugin" ? app.appCode : name, version };
   }
   function toolPins() {

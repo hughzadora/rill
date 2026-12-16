@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { COMMIT, VERSION, type Candidate } from "./release-sequence";
+import { COMMIT, VERSION, type Candidate } from "../src/release-sequence";
 
 export type { Candidate };
 
@@ -150,17 +150,49 @@ function requiredNames(version: string) {
   return [`rill-${version}.tgz`, `rill-standard-${version}.tgz`, "SHA256SUMS"];
 }
 
+const pluginArchive = "rill-plugin.zip";
+
+type Provenance = {
+  commit: string;
+  version: string;
+  tree: string;
+  preview?: boolean;
+  assets: Array<{ name: string; sha256: string; size: number }>;
+};
+
+function matchesAssets(data: Provenance, expected: Pick<Candidate, "commit" | "version">) {
+  const required = requiredNames(expected.version);
+  const names = data.assets.map((asset) => asset.name);
+  const marketplace = JSON.parse(
+    execFileSync("git", ["show", `${expected.commit}:.claude-plugin/marketplace.json`], {
+      encoding: "utf8",
+    }),
+  ) as { plugins?: Array<{ source?: string | { source?: string } }> };
+  const source = marketplace.plugins?.[0]?.source;
+  const usesArchive = typeof source === "object" && source?.source === "archive";
+  const expectedNames = usesArchive
+    ? [...required.slice(0, 2), pluginArchive, required[2]!]
+    : required;
+  return (
+    expectedNames.length === names.length && expectedNames.every((name) => names.includes(name))
+  );
+}
+
+function validAssets(data: Provenance) {
+  return data.assets.every(
+    (asset) =>
+      Object.keys(asset).every((key) => ["name", "sha256", "size"].includes(key)) &&
+      Number.isSafeInteger(asset.size) &&
+      asset.size > 0 &&
+      /^[a-f0-9]{64}$/.test(asset.sha256),
+  );
+}
+
 export function expectationsFromManifest(
   bytes: Buffer,
   expected: Pick<Candidate, "commit" | "version">,
 ) {
-  const data = JSON.parse(bytes.toString()) as {
-    commit: string;
-    version: string;
-    tree: string;
-    preview?: boolean;
-    assets: Array<{ name: string; sha256: string; size: number }>;
-  };
+  const data = JSON.parse(bytes.toString()) as Provenance;
   if (data.preview) throw new Error("Provenance records a preview build");
   if (data.commit !== expected.commit || data.version !== expected.version)
     throw new Error("Provenance does not name the exact candidate");
@@ -168,20 +200,8 @@ export function expectationsFromManifest(
     encoding: "utf8",
   }).trim();
   if (data.tree !== tree) throw new Error("Provenance tree mismatch");
-  const names = requiredNames(expected.version);
-  if (
-    data.assets.length !== names.length ||
-    !names.every((name) =>
-      data.assets.some(
-        (asset) =>
-          asset.name === name &&
-          Object.keys(asset).every((key) => ["name", "sha256", "size"].includes(key)) &&
-          Number.isSafeInteger(asset.size) &&
-          asset.size > 0 &&
-          /^[a-f0-9]{64}$/.test(asset.sha256),
-      ),
-    )
-  )
+  const names = data.assets.map((asset) => asset.name);
+  if (!matchesAssets(data, expected) || !validAssets(data))
     throw new Error("Unexpected release assets or digest");
   const expectedSha256: Record<string, string> = Object.fromEntries(
     data.assets.map((asset) => [asset.name, asset.sha256]),
@@ -192,7 +212,8 @@ export function expectationsFromManifest(
   );
   expectedSizes[PROVENANCE_ASSET] = bytes.length;
   const sums = names
-    .slice(0, 2)
+    .filter((name) => name !== "SHA256SUMS")
+    .sort()
     .map((name) => `${expectedSha256[name]}  ${name}\n`)
     .join("");
   if (createHash("sha256").update(sums).digest("hex") !== expectedSha256.SHA256SUMS)

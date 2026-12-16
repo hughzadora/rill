@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p .github/workflows scripts
+mkdir -p .github/workflows scripts src
 cat > justfile <<'EOF'
 release-sequence main-tip:
-    bun scripts/release-sequence.ts "{{main-tip}}"
+    bun src/release-sequence.ts "{{main-tip}}"
 
 release-package commit destination version:
     bun scripts/package-release.ts "{{commit}}" "{{destination}}" "{{version}}"
 EOF
-cat > scripts/release-sequence.ts <<'EOF'
+cat > src/release-sequence.ts <<'EOF'
 export function sequence(mainTip: string) {
   return mainTip ? [{ commit: mainTip }] : [];
 }

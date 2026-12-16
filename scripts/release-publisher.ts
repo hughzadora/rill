@@ -7,7 +7,7 @@ import {
   type Release,
   type ReleaseState,
 } from "./release-reconcile";
-import { type Candidate } from "./release-sequence";
+import { type Candidate } from "../src/release-sequence";
 
 function releaseOf(gateway: Gateway, repository: string, tag: string): Release | null {
   const matches: Release[] = [];

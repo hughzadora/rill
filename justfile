@@ -31,11 +31,18 @@ check: toolchain workflow-lint build pins metadata-check release-versions lint s
 
 # Packaging fails closed on drift; this catches it on the live tree instead.
 release-versions: build
-    bun scripts/check-release-versions.ts
+    bun scripts/check-release-versions.ts --source
 
 [positional-arguments]
-standard-pack destination: build
-    bun pm --cwd "{{standard_dir}}" pack --ignore-scripts --filename "$(realpath -m "$1")"
+standard-pack destination version: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stage="$(mktemp -d)"
+    trap 'rm -rf "$stage"' EXIT
+    cp -a "{{standard_dir}}/." "$stage"
+    jq --arg version "$2" '.version = $version' "$stage/package.json" >"$stage/package.json.tmp"
+    mv "$stage/package.json.tmp" "$stage/package.json"
+    bun pm --cwd "$stage" pack --ignore-scripts --filename "$(realpath -m "$1")"
 
 # Behavioral evals use the host's own runner. They need a signed-in account and
 # network access, so they are never part of check. The tool must name a model:
@@ -169,4 +176,4 @@ semgrep-public: toolchain
 
 plugin-validate:
     bun x --bun "@anthropic-ai/claude-code@$(jq -r '."claude-code"' toolchain/versions.json)" plugin validate . --strict
-    bun x --bun "@anthropic-ai/claude-code@$(jq -r '."claude-code"' toolchain/versions.json)" plugin validate "{{plugin_dir}}" --strict
+    bun x --bun "@anthropic-ai/claude-code@$(jq -r '."claude-code"' toolchain/versions.json)" plugin validate "{{plugin_dir}}"

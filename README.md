@@ -133,8 +133,19 @@ and uses the repository's own development and delivery rules.
 For a local development checkout, load the plugin directory directly in a
 temporary Claude Code session:
 
-Release packaging injects the staged version; a checkout's manifest does not.
-Use the verified archive above for release installations.
+The source manifests omit `version`; local Claude Code development copies use
+Claude Code's content-derived version. Published plugin archives carry the
+commit-derived release version in `plugin.json`. After the next automatic
+release publishes `rill-plugin.zip`, install and update through Claude Code's
+native GitHub marketplace source:
+
+```sh
+claude plugin marketplace add hughzadora/rill --scope user
+claude plugin install rill@rill --scope user
+```
+
+The verified `.tgz` download above remains available for checksum-verified
+installation and rollback.
 
 ```sh
 export CLAUDE_CONFIG_DIR="$(mktemp -d)"

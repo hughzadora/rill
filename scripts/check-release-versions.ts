@@ -21,15 +21,29 @@ function compareVersions(source: string, version: unknown, mirror: string, mirro
 
 function checkReleaseVersions(root: string) {
   const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+  const sourceOnly = process.argv[2] === "--source";
+  const plugin = JSON.parse(read(manifests.plugin)) as { version?: unknown };
+  const hostManifest = JSON.parse(read(host)) as { version?: unknown };
+  const standardManifest = JSON.parse(read(manifests.standard)) as { version?: unknown };
+  const lock = JSON5.parse(read(lockfile)) as {
+    workspaces?: Record<string, { version?: unknown }>;
+  };
+  const lockVersion = lock.workspaces?.[workspaces.standard]?.version;
+  if (sourceOnly) {
+    if (
+      [plugin.version, hostManifest.version, standardManifest.version, lockVersion].some(
+        (value) => value !== undefined,
+      )
+    )
+      throw new Error("Source manifests must not carry release versions");
+    return;
+  }
   compareVersions(
     manifests.plugin,
     JSON.parse(read(manifests.plugin)).version,
     resolve(root, host),
     JSON.parse(read(host)).version,
   );
-  const lock = JSON5.parse(read(lockfile)) as {
-    workspaces?: Record<string, { version?: unknown }>;
-  };
   for (const unit of ["standard"] as const) {
     const manifest = manifests[unit];
     const workspace = workspaces[unit];
