@@ -51,7 +51,7 @@ write full documents when you need complete control over the page.
 ```bash
 # Start AFTER the user approves the companion. --open auto-opens their browser on
 # the first screen; --project-dir persists mockups and enables same-port restart.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" --project-dir /path/to/project --open
 
 # Returns: {"type":"server-started","port":52341,
 #           "url":"http://localhost:52341/?key=ab12…",
@@ -91,7 +91,7 @@ plugin does not test or document.
 
 ```bash
 # Default mode works — the script backgrounds the server itself.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" --project-dir /path/to/project --open
 ```
 
 If the tool call must not block, use `run_in_background: true` so the server
@@ -107,7 +107,7 @@ response then carries a warning that the URL works for anyone who can reach
 that host.
 
 ```bash
-bash scripts/start-server.sh \
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/start-server.sh" \
   --project-dir /path/to/project \
   --host 0.0.0.0 \
   --url-host localhost \
@@ -348,7 +348,7 @@ browser — use only their terminal text.
 
 ```bash
 # Pass the session directory (the parent of state_dir from server-info):
-bash scripts/stop-server.sh /path/to/project/.rill/brainstorm/12345-1706000000
+bash "${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/stop-server.sh" /path/to/project/.rill/brainstorm/12345-1706000000
 ```
 
 If the session used `--project-dir`, mockup files persist in
@@ -357,5 +357,5 @@ on stop.
 
 ## Reference
 
-- Frame template (CSS reference): `scripts/frame-template.html`
-- Helper script (client-side): `scripts/helper.js`
+- Frame template (CSS reference): `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/frame-template.html`
+- Helper script (client-side): `${CLAUDE_PLUGIN_ROOT}/skills/visual-companion/scripts/helper.js`

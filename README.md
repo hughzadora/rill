@@ -93,18 +93,19 @@ fi
 Register the marketplace and install the plugin:
 
 ```sh
-claude plugin marketplace add "$market"
-claude plugin install rill@rill
+claude plugin marketplace add "$market" --scope user
+claude plugin install rill@rill --scope user
 ```
 
 To update or roll back, set `RILL_TAG` first if selecting a specific tag, then
 rerun the verified download block above. Removing a marketplace also uninstalls
-its plugins, so replace it and reinstall:
+its plugins and deletes their saved options, secrets, and data. This command is
+scoped to your user installation; back up any plugin data you need to keep:
 
 ```sh
-claude plugin marketplace remove rill
-claude plugin marketplace add "$market"
-claude plugin install rill@rill
+claude plugin marketplace remove rill --scope user
+claude plugin marketplace add "$market" --scope user
+claude plugin install rill@rill --scope user
 ```
 
 Restart Claude Code after changing the release. The verified archive contains

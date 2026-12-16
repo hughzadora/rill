@@ -92,17 +92,18 @@ fi
 注册 marketplace 并安装插件：
 
 ```sh
-claude plugin marketplace add "$market"
-claude plugin install rill@rill
+claude plugin marketplace add "$market" --scope user
+claude plugin install rill@rill --scope user
 ```
 
 更新或回滚时，如要选择特定标签，请先设置 `RILL_TAG`，然后重新运行上面的
-验证下载代码块。移除 marketplace 也会卸载它提供的插件，因此需要替换并重新安装：
+验证下载代码块。移除 marketplace 也会卸载插件，并删除其保存的选项、密钥和数据。
+下面的命令仅作用于 user 安装；请先备份需要保留的插件数据：
 
 ```sh
-claude plugin marketplace remove rill
-claude plugin marketplace add "$market"
-claude plugin install rill@rill
+claude plugin marketplace remove rill --scope user
+claude plugin marketplace add "$market" --scope user
+claude plugin install rill@rill --scope user
 ```
 
 已验证的归档将 marketplace manifest 和插件一同打包；marketplace 从 `$market` 加载。
