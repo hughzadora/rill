@@ -131,9 +131,13 @@ review is recorded, hand the merge to GitHub so it waits for the required checks
 instead of polling them by hand:
 
 ```sh
-gh pr merge <number> --squash --auto --delete-branch \
+gh pr merge <number> --squash --auto --match-head-commit <reviewed sha> \
   --subject "<linted title>" --body-file squash-message.txt
 ```
+
+`--match-head-commit` fails the merge if the branch moved after review. The
+repository already deletes the remote branch on merge, so drop the local
+worktree and branch yourself afterwards.
 
 GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
 `--body-file` carries the linted body. Verify the resulting commit message after
