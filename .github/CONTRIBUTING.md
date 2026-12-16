@@ -116,6 +116,28 @@ GitHub records the head SHA, every check result, and the merge commit on the
 pull request, so do not transcribe them into the body. Quote a result only when
 a check could not run and that limitation is the point of the PR.
 
+### Product acceptance evidence
+
+Pull Request Artifacts is a public preview, enabled per account in **Feature
+Preview → Pull Request Artifacts**. Bind the artifact to the reviewed commit so
+it cannot describe a different candidate:
+
+```sh
+gh api -X PUT "repos/$repo/pulls/$pr/artifacts/acceptance" \
+  -H 'X-GitHub-Api-Version: 2026-03-10' \
+  -f body="$(cat evidence.md)" -f commit_oid="$head"
+```
+
+The artifact is Markdown or HTML and appears on the pull request's **Artifacts**
+tab. Keep it to observable results: the commit, the checks that ran, and what
+they prove. Never put credentials, tokens, private paths, customer data, or
+other people's personal details in an artifact. Owner visibility does not create
+an approval gate.
+
+If the preview is not enabled for the account, or the endpoint returns 404 or
+403, record that limitation on the issue and put the same Markdown in a pull
+request comment. Do not build a replacement artifact service.
+
 Write the squash body (`Why:` and `How:` sections) to a file and lint it as a
 complete message before merging, because the merged body cannot be corrected
 afterwards:
