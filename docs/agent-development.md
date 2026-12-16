@@ -85,7 +85,8 @@ versions.
   tsdown build. `just build` emits ESM and declarations in
   `packages/standard/dist`. Tests always run, including independent rebuilds,
   byte comparison with the workspace archive and a clean external Bun install.
-  `just standard-pack <path>` writes that archive.
+  `just standard-pack <path> <0.1.N>` injects the candidate release version and
+  writes that archive.
 - Repository gates include Oxlint, Oxfmt, dependency-cruiser, Knip, rumdl,
   Typos, Tombi (including hidden TOML), and uv-managed Ruff when Python
   files exist. Knip cannot infer the dependencies invoked only by just and

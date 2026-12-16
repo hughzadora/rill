@@ -13,7 +13,7 @@ import { join } from "node:path";
 import type { Request, Response } from "../scripts/release-gateway";
 import { reconcile } from "../scripts/release-publisher";
 import type { Asset, Release } from "../scripts/release-reconcile";
-import type { Candidate } from "../scripts/release-sequence";
+import type { Candidate } from "../src/release-sequence";
 
 const repository = "owner/repo";
 const commit = (fill: string) => fill.padEnd(40, "0");
@@ -160,7 +160,8 @@ function staged(candidate: Candidate, preview = false) {
       writeFileSync(
         join(root, name),
         names
-          .slice(0, 2)
+          .filter((file) => file !== "SHA256SUMS")
+          .sort()
           .map((file) => `${actualDigests[file]}  ${file}\n`)
           .join(""),
       );

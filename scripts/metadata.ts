@@ -3,13 +3,12 @@ import { resolve } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { readProject } from "../src/manifest";
-import { manifests, pluginRoot } from "../src/layout";
+import { manifests } from "../src/layout";
 
 const mode = process.argv[2];
 if (mode !== "check" && mode !== "sync") throw new Error("Expected check or sync");
 const {
   app: { features, appCode, description, displayName },
-  release,
 } = readProject(process.cwd());
 const pending = new Map<string, Record<string, unknown>>();
 const changed = new Set<string>();
@@ -42,32 +41,25 @@ function projectIdentity() {
   return identity;
 }
 
-function syncVersions() {
-  // The root plugin manifest is the one source for the shared version; every
-  // other release unit mirrors it.
-  if (!features.claudePlugin) return;
-  const { version } = release("plugin");
-  for (const unit of ["standard"] as const) {
-    if (!features[unit]) continue;
-    derive(manifests[unit], (current) => ({ ...current, version }));
-  }
+function withoutVersion(current: Record<string, unknown>) {
+  const { version: _version, ...rest } = current;
+  return rest;
 }
 
 function syncPlugin() {
   if (!features.claudePlugin) return;
   const { marketplace, category } = features.claudePlugin;
-  const { name, version } = release("plugin");
+  const name = appCode;
   const { owner } = projectIdentity();
   derive(manifests.plugin, (current) => ({
-    ...current,
+    ...withoutVersion(current),
     name,
     description,
     author: { ...objectField(current, "author"), name: owner },
   }));
   derive(manifests.host, (current) => ({
-    ...current,
+    ...withoutVersion(current),
     name,
-    version,
     description,
     author: { ...objectField(current, "author"), name: owner },
   }));
@@ -75,7 +67,11 @@ function syncPlugin() {
     if (
       !Array.isArray(current.plugins) ||
       current.plugins.length !== 1 ||
-      current.plugins[0].source !== `./${pluginRoot}`
+      JSON.stringify(current.plugins[0].source) !==
+        JSON.stringify({
+          source: "archive",
+          url: "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip",
+        })
     )
       throw new Error("Expected the single local plugin");
     return {
@@ -98,8 +94,6 @@ function syncRepository() {
   }
 }
 
-if (features.standard) release("standard");
-syncVersions();
 syncPlugin();
 syncRepository();
 if (mode === "check") {

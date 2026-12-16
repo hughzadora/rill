@@ -31,8 +31,10 @@ test("Rill exposes only immutable metadata and resolves versions by unit", () =>
     ["plugin", "plugin.json"],
   ] as const) {
     const { name, version } = JSON.parse(readFileSync(file, "utf8"));
-    expect(getVersion(unit)).toBe(version);
-    expect(getUserAgent?.(unit)).toBe(`${name.replace(/^@/, "").replace("/", "-")}/${version}`);
+    const resolved = getVersion(unit);
+    if (version !== undefined) expect(resolved).toBe(version);
+    expect(resolved).toMatch(/^0\.1\.[0-9]+$/);
+    expect(getUserAgent?.(unit)).toBe(`${name.replace(/^@/, "").replace("/", "-")}/${resolved}`);
   }
   expect(formatUserAgent({ name: "@demo/tool", version: "1.2.3-rc.1" })).toBe(
     "demo-tool/1.2.3-rc.1",
@@ -46,7 +48,7 @@ test("Rill exposes only immutable metadata and resolves versions by unit", () =>
   }
 });
 
-test("metadata check never writes; sync converges without changing version authorities", () => {
+test("metadata check never writes; sync removes manifest version fields", () => {
   const root = mkdtempSync(join(tmpdir(), "metadata-"));
   const at = (file: string) => join(root, file);
   const read = (file: string) => readFileSync(at(file), "utf8");
@@ -75,15 +77,14 @@ test("metadata check never writes; sync converges without changing version autho
     for (const file of ["plugin.json", host])
       expect(JSON.parse(read(file)).description).toBe("Updated");
     expect(JSON.parse(read(market)).plugins[0].description).toBe("Updated");
-    for (const file of ["plugin.json", standard])
-      expect(JSON.parse(read(file)).version).toBe(JSON.parse(before[files.indexOf(file)]).version);
-    // One manifest carries several derived fields, so a sync keeps both.
+    for (const file of ["plugin.json", host, standard])
+      expect(JSON.parse(read(file))).not.toHaveProperty("version");
     const plugin = JSON.parse(read("plugin.json"));
     plugin.version = "9.9.9";
     writeFileSync(at("plugin.json"), JSON.stringify(plugin));
     expect(run("check").stderr).toContain("metadata drift");
     expect(run("sync").status).toBe(0);
-    expect(JSON.parse(read(standard)).version).toBe("9.9.9");
+    expect(JSON.parse(read("plugin.json"))).not.toHaveProperty("version");
     // The project manifest is the one source for the project identity.
     const config = JSON.parse(read("package.json"));
     config.repository = "example/other";

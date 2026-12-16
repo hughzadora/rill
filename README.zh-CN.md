@@ -123,6 +123,17 @@ claude plugin list
 
 描述你想要的结果。技能会读取仓库说明，并遵循仓库自身的开发和交付规则。
 
+源码清单不再填写 `version`；Claude Code 会为本地开发副本计算内容版本。
+发布的插件归档会在 `plugin.json` 写入按提交历史计算的 release 版本。下一次自动
+release 发布 `rill-plugin.zip` 后，可通过 Claude Code 原生 GitHub marketplace 安装和更新：
+
+```sh
+claude plugin marketplace add hughzadora/rill --scope user
+claude plugin install rill@rill --scope user
+```
+
+上面的 `.tgz` 校验下载流程仍用于校验和安装及回滚。
+
 本地开发预览时，直接在临时 Claude Code 会话中加载插件目录：
 
 ```sh

@@ -1,6 +1,5 @@
 {
   "name": "@rill/standard",
-  "version": "0.0.37",
   "license": "MIT",
   "files": [
     "dist/index.mjs",

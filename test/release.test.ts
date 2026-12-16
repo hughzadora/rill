@@ -19,7 +19,7 @@ import {
   sequence,
   versionOf,
   type Candidate,
-} from "../scripts/release-sequence";
+} from "../src/release-sequence";
 
 const dirs: string[] = [];
 afterEach(() => {

@@ -7,7 +7,10 @@
   "plugins": [
     {
       "name": "rill",
-      "source": "./plugins/rill",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip"
+      },
       "description": "An agent engineering workflow shaped by Owner preferences, using upstream pstack and local-first verification.",
       "category": "development"
     }

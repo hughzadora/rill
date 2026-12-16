@@ -100,6 +100,12 @@ try {
     data.version = version;
     writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
   }
+  const marketplacePath = join(root, marketplaceRoot, "marketplace.json");
+  const marketplace = JSON.parse(readFileSync(marketplacePath, "utf8")) as {
+    plugins: Array<{ source: string | { source: string; url: string } }>;
+  };
+  marketplace.plugins[0]!.source = `./${plugin}`;
+  writeFileSync(marketplacePath, JSON.stringify(marketplace, null, 2) + "\n");
   const lock = join(root, lockfile);
   const data = Bun.JSON5.parse(readFileSync(lock, "utf8")) as {
     workspaces: Record<string, { version: string }>;
@@ -107,7 +113,20 @@ try {
   for (const path of [standard]) data.workspaces[path].version = version;
   writeFileSync(lock, JSON.stringify(data, null, 2) + "\n");
   bun(root, "install", "--frozen-lockfile", "--ignore-scripts");
-  bun(root, "scripts/check-release-versions.ts");
+  bun(root, "scripts/check-release-versions.ts", "--release");
+  execFileSync(
+    process.execPath,
+    [
+      "x",
+      "--bun",
+      `@anthropic-ai/claude-code@${JSON.parse(readFileSync(join(root, "toolchain/versions.json"), "utf8"))["claude-code"]}`,
+      "plugin",
+      "validate",
+      join(root, plugin),
+      "--strict",
+    ],
+    { cwd: root, stdio: "inherit" },
+  );
   bun(join(root, standard), "run", "build");
   const { repository } = manifest(manifests.plugin);
   const pluginArchiveName = `${appCode}-${version}.tgz`;
@@ -126,14 +145,28 @@ try {
     plugin,
   ]);
   const pluginArchive = asset(pluginArchiveName);
+  const pluginZipName = "rill-plugin.zip";
+  execFileSync(
+    "python3",
+    [
+      join(root, "scripts/package-plugin-zip.py"),
+      join(root, plugin),
+      join(archives, pluginZipName),
+    ],
+    { stdio: "inherit" },
+  );
+  const pluginZip = asset(pluginZipName);
   const standardArchive = pack("standard");
-  const assets = [pluginArchive, standardArchive];
+  const assets = [pluginArchive, pluginZip, standardArchive];
   mkdirSync(resolve(destination, ".."), { recursive: true });
   mkdirSync(destination);
   for (const { name } of assets) copyFileSync(join(archives, name), join(destination, name));
   writeFileSync(
     join(destination, "SHA256SUMS"),
-    assets.map(({ name, sha256 }) => `${sha256}  ${name}\n`).join(""),
+    [...assets]
+      .sort((left, right) => left.name.localeCompare(right.name))
+      .map(({ name, sha256 }) => `${sha256}  ${name}\n`)
+      .join(""),
   );
   const sums = readFileSync(join(destination, "SHA256SUMS"));
   const provenanceAssets = [
