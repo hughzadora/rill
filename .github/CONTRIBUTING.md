@@ -116,6 +116,44 @@ GitHub records the head SHA, every check result, and the merge commit on the
 pull request, so do not transcribe them into the body. Quote a result only when
 a check could not run and that limitation is the point of the PR.
 
+### Product acceptance evidence
+
+An acceptance artifact shows what a user can observe on one exact commit: the
+behavior, its failure path, and its recovery. CI status is already on the pull
+request, so a transcription of check names proves nothing. Show the command, its
+real exit code, and the redacted output. Never put credentials, tokens, private
+paths, customer data, or other people's personal details in an artifact.
+
+The first choice is native Pull Request Artifacts, a public preview enabled per
+account in **Feature Preview → Pull Request Artifacts**. Bind the artifact to the
+reviewed commit so it cannot describe a different candidate:
+
+```sh
+gh api -X PUT "repos/$repo/pulls/$pr/artifacts/acceptance" \
+  -H 'X-GitHub-Api-Version: 2026-03-10' \
+  -f body="$(cat evidence.md)" -f commit_oid="$head"
+```
+
+`body` is Markdown by default. An HTML artifact also needs
+`-f type=embedded_html` on every write, and its type cannot change later. Read an
+artifact back with `GET .../artifacts/{number}`: the API accepts the number only,
+and a name returns 404, so a 404 on the name is not evidence the preview is off.
+Check the path, the number, and the preview setting before concluding anything.
+
+When the preview is unavailable, use a [Magpie artifact][magpie] as the second
+choice and link it from the pull request. A Magpie artifact is private to the
+machine that published it, so link it only when the reader is on that machine;
+otherwise attach the same Markdown to the pull request. This is a bridge, not a
+replacement service: no custom artifact infrastructure is built here. Switch back
+to native Pull Request Artifacts once the GitHub MCP server exposes
+`pull_request_artifacts` and the account preview is confirmed; record the switch
+on the owning issue. If both are unavailable, put the same Markdown in a pull
+request comment.
+
+Owner visibility from any of these does not create an approval gate.
+
+[magpie]: http://127.0.0.1:3425/a/qzzqkezxrklguv4mqhppakke4y/
+
 Write the squash body (`Why:` and `How:` sections) to a file and lint it as a
 complete message before merging, because the merged body cannot be corrected
 afterwards:
