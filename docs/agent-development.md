@@ -239,6 +239,14 @@ verify `immutable: true` after publication. The formal marketplace install
 uses the extracted, versioned release archive because a Git-branch install
 reads the committed host manifest rather than the staging injection.
 
+Install and rollback were exercised on `v0.1.7` in an isolated
+`CLAUDE_CONFIG_DIR`: `gh release download` and `gh release verify-asset` both
+exited 0, the archive extracted, and `claude plugin install rill@rill` reported
+version 0.1.7 enabled. Removing the marketplace and reinstalling the verified
+`v0.1.6` archive reported version 0.1.6, which is the rollback path. Run this
+against a release tag, never a branch, and keep the config directory isolated so
+the test cannot disturb an existing installation.
+
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
 deletion restrictions must be read back before the cutover is accepted.
