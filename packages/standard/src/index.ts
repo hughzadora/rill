@@ -28,6 +28,8 @@ export const ToolchainSchema = z
     pythonSource: z.boolean(),
   })
   .superRefine(({ tools, compiledDistribution, pythonSource }, ctx) => {
+    if (tools.includes("mise"))
+      ctx.addIssue({ code: "custom", path: ["tools"], message: "mise is not supported" });
     const required: string[] = [...mandatoryTools];
     if (compiledDistribution) required.push("tsdown");
     if (pythonSource) required.push("ruff");

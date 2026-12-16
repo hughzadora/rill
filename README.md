@@ -65,7 +65,9 @@ optional and load only when relevant.
 ## Quick Start
 
 Rill distributes immutable, versioned GitHub release archives. Download and
-verify the current release before adding its extracted marketplace:
+verify the current release before adding its extracted marketplace. Verification
+requires GitHub CLI 2.106.1 or newer, which provides `gh release verify-asset`.
+Do not skip verification when the command is unavailable.
 
 ```sh
 set -eu

@@ -36,8 +36,13 @@ When instructions appear to conflict, use this order:
    detail.
 
 Agents own technical investigation and routine implementation decisions inside
-approved scope. Surface unresolved product or architecture choices to the Owner
-through the host's native decision mechanism, in Claude Code
+approved scope. Routine pull requests, merges, and automatic releases are
+Owner-authorized; no per-PR Owner approval gate is required. The `main` ruleset
+enforces the required checks and the merge method. Independent engineering
+review is recorded in the pull request and stays an engineering requirement:
+do not present it as a GitHub-enforced approval or identity separation. Surface
+unresolved product or architecture choices to the
+Owner through the host's native decision mechanism, in Claude Code
 `AskUserQuestion`. Proceed independently on routine, reversible engineering
 work.
 
