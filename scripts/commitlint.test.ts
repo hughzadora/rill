@@ -101,6 +101,15 @@ test("the Git commit-msg hook requires non-empty Why and How sections", () => {
     const validMultiline = git(repo, ["commit", "--allow-empty", "--file", multiline], env);
     expect(validMultiline.error).toBeUndefined();
     expect(validMultiline.status).toBe(0);
+
+    const leadingSection = join(repo, "leading-section.txt");
+    writeFileSync(
+      leadingSection,
+      "feat(toolchain): allow a section before the required ones\n\nContext: the parser must not treat every Word: line as a Git trailer.\nWhy: a Context section is ordinary body prose.\nHow: only recognise real Git trailers when locating the body.\n",
+    );
+    const validLeading = git(repo, ["commit", "--allow-empty", "--file", leadingSection], env);
+    expect(validLeading.error).toBeUndefined();
+    expect(validLeading.status).toBe(0);
   });
 });
 

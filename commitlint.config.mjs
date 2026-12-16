@@ -1,10 +1,11 @@
+const gitTrailer =
+  /^(?:Refs|Closes|Fixes|Resolves|Signed-off-by|Co-authored-by|Reviewed-by):\s*\S/i;
+
 const bodySectionsRule = (commit) => {
   const lines = (commit.raw ?? "").split(/\r?\n/).slice(1);
   const paragraphStart = lines.findIndex((line) => /^\S/.test(line));
   const paragraphs = lines.slice(paragraphStart);
-  const trailerStart = paragraphs.findIndex((line) =>
-    /^(?!Why:|How:)[A-Za-z][A-Za-z-]*:\s*\S/.test(line),
-  );
+  const trailerStart = paragraphs.findIndex((line) => gitTrailer.test(line));
   const body = paragraphs.slice(0, trailerStart < 0 ? undefined : trailerStart);
   const hasContent = (name) => {
     const index = body.findIndex((line) => line.startsWith(`${name}:`));

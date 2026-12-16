@@ -114,8 +114,9 @@ Open a focused pull request into `main`, linked to its issue. Record in the body
 - the recovery step if the change is reverted,
 - a squash commit body with non-empty `Why:` and `How:` sections.
 
-Write that body to a file and lint it before merging, because the `main` ruleset
-forbids rewriting a commit after it lands:
+Write the whole message (Conventional title, blank line, then the `Why:` and
+`How:` sections) to a file and lint it before merging, because the merged body
+cannot be corrected afterwards:
 
 ```sh
 bun --bun run commitlint --edit squash-message.txt
@@ -124,9 +125,10 @@ bun --bun run commitlint --edit squash-message.txt
 The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
 and the `main` ruleset admits squash merges only. After both checks pass and the
 independent `/advisor` review is recorded, merge with squash. GitHub's squash
-merge uses `COMMIT_MESSAGES`, so pass the linted body as the merge body and
-verify the resulting commit message after merge. The Architect reviews the
-integrated `main` state once at the parent gate, not each child issue.
+merge uses `COMMIT_MESSAGES`, so pass the linted title as `--subject` and the
+linted body as the merge body, then verify the resulting commit message after
+merge. The Architect reviews the integrated `main` state once at the parent gate,
+not each child issue.
 
 ## After merge
 
