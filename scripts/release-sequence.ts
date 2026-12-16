@@ -16,11 +16,6 @@ export function versionOf(sequence: number): string {
   return `0.1.${sequence}`;
 }
 
-export function sequenceOf(version: string): number {
-  if (!VERSION.test(version)) throw new Error(`Invalid release version: ${version}`);
-  return Number(version.slice("0.1.".length));
-}
-
 /**
  * Accepted merges are the first-parent commits after the immutable baseline.
  * Squash-only delivery makes one merge exactly one commit, so the first-parent
