@@ -27,7 +27,7 @@ const complexityConfig = readFileSync(join(ROOT, ".oxlintrc.json"), "utf8");
 const complexityLimit = readComplexityLimit(JSON.parse(complexityConfig));
 
 test.each([0, -1, 1.5, Number.POSITIVE_INFINITY, "10", null])(
-  "complexity configuration rejects invalid max %s",
+  "complexity configuration rejects invalid max %p",
   (max) => {
     const config = JSON.parse(complexityConfig);
     config.rules["eslint/complexity"][1].max = max;
