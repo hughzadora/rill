@@ -1,8 +1,9 @@
 # Rill Agent Guide
 
-This file is the authoritative, host-neutral engineering guide for agents working
-in Rill. Host-specific entry instructions belong in the host's own instruction
-file. The repository map and working flow live in the
+Magpie is the canonical source for shared agent execution policy; this file
+contains Rill-specific engineering and delivery requirements. Host-specific entry
+instructions belong in the host's own instruction file. The repository map and
+working flow live in the
 [Agent Development Handbook](docs/agent-development.md), and GitHub-facing
 operation steps live in [CONTRIBUTING](.github/CONTRIBUTING.md).
 
@@ -54,9 +55,34 @@ to solve technical design. Pause affected work for contract or architecture
 deviations, weakened safety or gates, irreversible migration, extra spend or
 protected settings. Continue unaffected authorized work.
 
+Use Claude Code's native `AskUserQuestion` interface for every necessary Owner
+input, decision, or authorization. Ask only when the answer changes intent,
+acceptance, consequential risk, or authorization. Do not end a development turn
+to wait for an answer; resume in the same session after it arrives. If the native
+question interface is unavailable, report that exact limitation and pause only
+the dependent work without assuming an answer or consent.
+
+The assigned parent issue is the delivery boundary for the active development
+session. Continue through all unblocked child issues, required verification,
+review, pull requests, merges, releases, evidence, and cleanup. A completed child,
+green CI, or merged PR is not parent completion. Progress updates do not end the
+session. Pause only affected operations for genuine safety, permission, or
+material design blockers, and respect explicit Owner stop instructions and host
+restrictions.
+
 Routine child PRs, squash merges and automatic releases are standing-authorized
 when required native checks and issue-specific independent review pass. No
 per-child Architect or Owner approval. Do not claim policy is native enforcement.
+
+Before every Owner-facing completion claim, invoke the configured native Advisor
+for genuine independent review of actual results, exact candidate, required
+checks, remaining work, and cleanup. Resolve blocking findings and obtain a new
+review after material corrections. The Advisor review does not replace native
+checks, issue-specific review, Architect parent acceptance, or Owner acceptance.
+The Owner explicitly authorizes the additional model cost needed for this
+Advisor review only; this does not authorize unrelated paid work. If Advisor is
+unavailable or fails, diagnose and retry safely; report the exact blocker and do
+not claim completion without a successful review.
 
 ## Collaboration and delivery
 
@@ -74,11 +100,10 @@ before and after delivery. Never move a checked-out branch using a ref-only
 operation. Preserve and diagnose unexpected changes; safely synchronize a
 clean primary checkout and remove only owned landed resources.
 
-Use independent review when the issue requires it for risk. Never simulate review
-or skip an explicitly required review. The Architect reviews integrated main,
-contracts, product acceptance, recovery and exact release at the parent gate;
-record PASS or CHANGES REQUIRED and issue concrete fixes. Routine child delivery
-does not wait for that review.
+Never simulate independent review or skip an explicitly required review. The
+Architect reviews integrated main, contracts, product acceptance, recovery and
+exact release at the parent gate; record PASS or CHANGES REQUIRED and issue
+concrete fixes. Routine child delivery does not wait for that parent review.
 
 ## Defect discipline
 
