@@ -44,7 +44,8 @@
   permissions. Researchers and reviewers are read-only; restricted builders may
   write only in the assigned task workspace and have no merge or release
   authority. These fixtures are distinct from the assigned, authorized end-to-end
-  Delivery Agent, who uses native protected PR merge and release. Verify the
-  actual session capabilities; prompts, worktrees and role names do not establish
-  isolation. Preserve exact denial evidence and never bypass a real native or
-  hosted restriction.
+  Delivery Agent. The foreground primary coordinator uses native protected PR
+  merge and release; a background Delivery Agent returns evidence and has no merge
+  authority. Verify the actual session capabilities; prompts, worktrees and role
+  names do not establish isolation. Preserve exact denial evidence and never
+  bypass a real native or hosted restriction.

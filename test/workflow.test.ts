@@ -89,6 +89,12 @@ test("background agents return candidate evidence without merge authority", () =
   }
   expect(deliveryContracts.agents).toContain("never merge");
   expect(deliveryContracts.handbook).toContain("never transfer the merge to a background agent");
+  expect(deliveryContracts.adapter).toContain(
+    "a background Delivery Agent returns evidence and has no merge authority",
+  );
+  expect(deliveryContracts.adapter).not.toContain(
+    "Delivery Agent, who uses native protected PR merge and release",
+  );
 });
 
 test("foreground denial retains the PR and stops without delegation", () => {
