@@ -18,9 +18,10 @@ the record.
 ## Set up a working checkout
 
 Full verification targets Linux x86-64 with Git, Bash, jq, curl, tar, unzip
-and sha256sum. Install the exact bootstrap versions, not whatever happens to be
-on PATH.
-For example, with Python and pip available for bootstrap only:
+and sha256sum. Bun must match `.bun-version` exactly. For local `just` and `uv`,
+use stable versions at or above the minimums in `toolchain/versions.json`.
+CI and the example below install those exact versions. The example needs
+Python and pip for bootstrap only:
 
 ```sh
 set -euo pipefail
@@ -44,8 +45,9 @@ just check
 `just install` checks Bun, uv and just, performs a frozen Bun install
 (including the guarded Lefthook installer) and installs managed Python.
 `just check` resolves Python tools through uv on demand and release-binary
-tools through checksum-pinned caches. `just toolchain` requires the exact
-pinned `uv` and `just` on PATH; install the bootstrap versions above. See the
+tools through checksum-pinned caches. `just toolchain` accepts a separate
+platform suffix such as `uv 0.13.13 (x86_64-unknown-linux-gnu)`, but not a
+prerelease or build identifier attached to the version. See the
 [handbook](../docs/agent-development.md) for version sources and task boundaries.
 
 ## Branch and worktree lifecycle

@@ -150,7 +150,7 @@ Handbook](docs/agent-development.md)。
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 找不到 `/rill:rill`            | 运行 `claude plugin list`，检查 `rill` 是否启用，然后启动新的 Claude Code 会话。                                                                                |
 | Marketplace 或插件安装失败     | 检查 GitHub 连通性和 Claude Code CLI 版本，然后运行 `claude plugin marketplace list`。                                                                          |
-| 测试开始前 `just check` 已失败 | 运行 `just toolchain`，对照 `.bun-version` 和 `toolchain/versions.json` 检查已安装版本，然后重跑失败的配方。                                                    |
+| 测试开始前 `just check` 已失败 | 运行 `just toolchain`。Bun 须与 `.bun-version` 一致。本地 `just` 和 `uv` 稳定版不得低于 `toolchain/versions.json` 中的版本，CI 则安装指定版本。                 |
 | Eval 无法启动                  | 确认 Claude Code 已认证且网络可用。`just evals` 按设计独立于 `just check`。                                                                                     |
 | 无法打开 Visual Companion 页面 | 检查启动命令输出的 JSON，使用包含 session key 的完整 URL，并确认本地服务器仍在运行。参见 [使用指南](plugins/rill/skills/visual-companion/references/guide.md)。 |
 
