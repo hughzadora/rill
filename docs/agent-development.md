@@ -190,13 +190,13 @@ tests do not prove reachability from another client.
 
 ## Defect handling
 
-Classify before fixing. Material product or contract deviations, correctness,
-security, privacy, reliability, release and recovery, and required-gate defects
-block the change.
-Non-structural, non-behavioral, low-impact findings are recorded in the owning
-issue, or fixed only when the correction is clear and bounded, and the work
-moves on. There is no unbounded repair loop, no reopening a phase for polish, and
-no escalating every small issue upward.
+Apply the pragmatic defect and review policy in the portable
+[engineering reference](../plugins/rill/skills/rill/references/engineering.md).
+Material defects against required behavior, structural integrity, security,
+privacy, reliability, recovery, applicable accessibility, product contracts or
+mandatory gates block delivery. Record significant limitations in the owning
+issue or PR; nonmaterial polish does not restart delivery or trigger another
+review.
 
 ## Reading real session traces
 
@@ -274,30 +274,33 @@ plugin manifest, that carries the published version.
 
 ### Native distribution verification
 
-1. Resolve the release tag to the intended `main` commit. Check the ZIP against
-   exactly one matching entry in `SHA256SUMS`. Compare the archive manifest's
-   version with the tag minus `v`. Confirm a corrupt copy fails verification and
-   an incorrect expected version fails comparison.
-2. Record the active plugin and marketplace without changing them. Use a fresh
-   working directory and a disposable `CLAUDE_CONFIG_DIR`. Before installing,
-   list plugins and marketplaces there. Stop if the active config or Rill entry
-   is visible. Never copy credentials or accept unexpected prompts.
-3. Add the repository marketplace and install `rill@rill` at user scope there.
-   Require the resolved install path to stay inside the disposable config.
-   Compare its manifest version and Skills with the verified archive. Update in
-   that same config and verify again. Confirm the active installation did not
-   change, then remove only the disposable files.
+Consumers install the versioned plugin archive through the GitHub Release
+marketplace and use their own project sources. Claude Code fetches and caches the
+public marketplace catalog from Rill's GitHub repository; this required path does
+not prove source-access isolation. Consumer Skills must not depend on reading or
+searching Rill implementation sources at runtime. The repository remains publicly
+readable; instructions and local checkout removal do not prevent remote reads.
+Rill maintenance is the scoped exception for source inspection.
 
-A same-version update does not demonstrate an upgrade or rollback. An older
-active installation is a separate observation, not proof of a bad archive.
+For release regression, use the consumer's GitHub Release marketplace procedure
+in a fresh disposable `CLAUDE_CONFIG_DIR`; never substitute an extracted local
+marketplace, archive path, source checkout or `--plugin-dir`. Separately download
+published assets into fresh, empty directories outside consumer sessions. Resolve
+the exact immutable tag and source commit; verify provenance and all asset
+SHA-256 digests against release metadata and `SHA256SUMS`. Compare the ZIP plugin
+content to the versioned TGZ plugin content. Check Standard from its exact release
+archive with positive/negative contract cases, reject a corrupted same-name
+archive and wrong version, then remove only the disposable installation.
 
-Install and rollback were exercised on `v0.1.7` in an isolated
-`CLAUDE_CONFIG_DIR`: `gh release download` and `gh release verify-asset` both
-exited 0, the archive extracted, and `claude plugin install rill@rill` reported
-version 0.1.7 enabled. Removing the marketplace and reinstalling the verified
-`v0.1.6` archive reported version 0.1.6, which is the rollback path. Run this
-against a release tag, never a branch, and keep the config directory isolated so
-the test cannot disturb an existing installation.
+The GitHub catalog currently installs the latest immutable Release archive. The
+native marketplace procedure does not select an arbitrary historical version, so
+rollback to an older release is not yet verified or documented as supported. Do
+not use local artifacts as a workaround; preserve active installations and report
+this recovery gap to the Architect for a GitHub Release marketplace solution.
+These checks are distribution support evidence, not production acceptance; only
+actual independent consuming-project delivery establishes product use. The
+consumer installation procedure is in the packaged
+[release guide](../plugins/rill/README.md#install-a-verified-release).
 
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and

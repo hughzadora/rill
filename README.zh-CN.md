@@ -10,186 +10,142 @@
 
 [English](README.md) | **简体中文**
 
-> 本文是英文版 README.md 的镜像翻译，内容如有出入以英文版为准。
->
-> 一套面向可重复 Agent 软件生产的可移植基线：以一致的质量门禁、精心设计的产品体验和适度验证交付可用的商业级软件。
+> Rill 帮助 Agent 遵循当前项目规则、原生工具和验收标准，将明确范围的请求转化为经过验证的改动。
+
+Rill 是一组 Claude Code Skills 和 `@rill/standard` 软件包；后者用于声明
+项目的基础工具链。Rill 引导工程判断，执行权限、配置和质量门禁仍由宿主
+及各项目负责。
+
+## 目录
+
+- [Rill 的作用](#rill-的作用)
+- [安装](#安装)
+- [快速开始](#快速开始)
+- [能力](#能力)
+- [配置](#配置)
+- [安全与限制](#安全与限制)
+- [仓库导航](#仓库导航)
+- [开发](#开发)
+- [常见问题](#常见问题)
+- [许可证与出处](#许可证与出处)
+
+## Rill 的作用
+
+Rill 面向希望 Agent 能完成有效改动，同时让决策、项目契约和验证过程保持
+清晰可见的开发者与产品 Owner。它鼓励交付最小完整改动；遇到不熟悉的重要
+能力时先研究；基于真实行为进行检查；并明确说明验证了什么、没有验证什么。
+
+Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级生产质量。各项目应提供自己的仓库说明、原生配置、命令和验收测试。
 
 ## 安装
+
+由可信维护者在消费者 Agent 会话之外，通过 GitHub Release marketplace
+安装 Rill。Claude Code 获取 marketplace catalog，并安装 Release 发布的
+版本化插件归档包；这是所有受支持 harness 的唯一插件安装路径。安装、更新和
+版本检查步骤见[自包含发布指南](plugins/rill/README.md#install-a-verified-release)。
+历史版本回滚尚未由当前 marketplace 流程支持，指南中记录了这一限制。
 
 ```sh
 claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
 ```
 
-在 Claude Code 中运行 `/rill:rill` 使用工程技能；运行 `/plugin` 浏览 Rill 的其他技能。
-
-## 目录
-
-- [Rill 是什么](#rill-是什么)
-- [工作方式](#工作方式)
-- [快速开始](#快速开始)
-- [技能](#技能)
-- [仓库开发](#仓库开发)
-- [故障排查](#故障排查)
-- [常见问题](#常见问题)
-- [安全与隐私](#安全与隐私)
-- [许可证与出处](#许可证与出处)
-
-## Rill 是什么
-
-Rill 是 Claude Code 插件和 `@rill/standard` 软件包。它的技能用于引导工程
-判断；工具权限和执行仍由 Claude Code 控制。目标是在非技术 Owner 和有限资源的约束下，
-实现可重复的纯 Agent 与单 Agent 交付，而不是照搬大型企业的组织流程。Standard 声明最低工具链，
-Skills 引导产品与工程判断。实际项目拥有自己的配置、质量门禁和验收。
-
-- 清晰且边界明确的改动直接进行，并运行适当的检查。
-- 新能力先研究仓库、宿主原生能力和维护中的上游方案。只有存在明确缺口时
-  才编写定制代码。
-- Agent 根据证据解决普通事实和可逆的技术选择。只有未解决的重要决定才通过
-  Claude Code 原生选择框交由 Owner，并将推荐选项排在第一位。
-- 验证结果说明实际运行了什么，以及证据能证明什么。
-
-Rill 不是 Agent 运行时。它不能授予权限、替代宿主的审批控制，也不提供
-平行任务追踪器。
-
-## 工作方式
-
-```mermaid
-flowchart LR
-    Request["请求"] --> Bounded{"清晰且边界明确？"}
-    Bounded -->|"是"| Change["完成最小完整改动"]
-    Bounded -->|"否 / 新能力"| Research["检查仓库和现有能力"]
-    Research --> Gap{"存在明确缺口或未决的重要决定？"}
-    Gap -->|"存在缺口"| Change
-    Gap -->|"重要决定"| Owner["通过宿主询问 Owner"]
-    Gap -->|"没有"| Reuse["使用现有能力"]
-    Owner --> Change
-    Change --> Verify["验证可观察行为"]
-    Reuse --> Verify
-    Verify --> Evidence["报告证据和限制"]
-```
-
-仓库的 `AGENTS.md` 和所属 issue 定义范围、必需门禁和恢复方式。根技能
-`rill` 负责引导判断；只有相关时才加载专门技能。
+消费者不得使用本地 marketplace 目录、`--plugin-dir` 或源码 checkout 安装。
 
 ## 快速开始
 
-这会为当前用户安装最新发布版本。如果 Claude Code 提示需要重新加载插件，
-按提示操作，然后调用主技能：
+安装后，如 Claude Code 提示重新加载，请按提示操作，然后运行：
 
 ```text
 /rill:rill Help me make a small, well-tested change in this repository.
 ```
 
-运行 `/plugin` 浏览其他技能，或查看[插件包含的功能](plugins/rill/README.md)。
+Skill 会读取当前使用者项目的说明。这里的“本仓库”指 Skill 正在使用的
+项目。从清晰且范围明确的任务开始；Skill 应说明相关检查，并如实报告实际结果。
 
-如果 `rill` 已从同一个 Git 来源登记，重新运行上方命令即可；Claude Code 会报告
-marketplace 和插件已存在。如果同名 marketplace 指向其他来源，先运行
-`claude plugin marketplace remove rill --scope user` 移除用户级冲突登记，再运行安装命令。
-受管理的 marketplace 冲突需要由管理员处理。Claude Code 会拒绝添加与现有登记来源
-冲突的 marketplace。
+## 能力
 
-开发预览时，在临时会话中直接加载检出的插件目录：
+- **工程交付 — `/rill:rill`：** 研究不熟悉的重要能力，实现已批准任务，验证相关行为并汇报证据。
+- **重要决策 — `/rill:brainstorming`：** 当仍有重要选择未确定时澄清意图并比较方案。
+- **计划审视 — `/rill:grilling`：** 按需对计划进行压力测试。
+- **子系统替换 — `/rill:rebuild`：** 按已批准的重建方案设置恢复点并移除过时路径。
+- **视觉比较 — `/rill:visual-companion`：** 向授权浏览器展示本地 mockup
+  或图表。此 Claude Code 功能会监听所有网络接口；带密钥 URL 是持有者凭证，
+  主机网络必须允许目标路由。详见[运行和安全指南](plugins/rill/skills/visual-companion/references/guide.md)。
 
-```sh
-claude --plugin-dir "$PWD/plugins/rill"
-```
+专门 Skills 是可选的，仅在相关时加载；它们不会改变 Claude Code 权限或项目规则。
 
-## 技能
+## 配置
 
-| 技能               | 用途                                                               |
-| ------------------ | ------------------------------------------------------------------ |
-| `rill`             | 证据驱动工程工作的默认入口。                                       |
-| `brainstorming`    | 头脑风暴或存在未决产品选择时，澄清意图并比较方案。                 |
-| `grilling`         | 按依赖关系构成的决策树，对你要求压力测试的计划进行审视。           |
-| `rebuild`          | 在 issue 批准的重建中替换子系统，并设置恢复和清理门槛。            |
-| `visual-companion` | 通过 LAN 浏览器展示 mockup 和图表，可从 SSH/Tailscale 客户端访问。 |
+Rill 不需要消费者专用配置文件或额外初始化。通过 Claude Code 原生插件
+设置安装并启用。安装范围、权限和 marketplace 登记由 Claude Code 控制。
 
-技能用于指导行为；它们不会授予访问权限或修改 Claude Code 的权限设置。仓库
-专属说明对项目规则具有优先权。
+`@rill/standard` 导出 `mandatoryTools` 和 `ToolchainSchema`。Schema 检查包含
+`tools`（非空字符串数组）、`compiledDistribution`（布尔值）和 `pythonSource`
+（布尔值）的声明。它要求已发布的必需工具名；编译分发需要 `tsdown`，Python
+源码需要 `ruff`；并拒绝 `mise` 和未知字段。但这只验证声明，不会安装可执行文件，
+也不能证明项目命令和 CI 实际执行了这些门禁。详见[发布指南](plugins/rill/README.md#configure-standard)
+和权威的 [Standard 实现](packages/standard/src/index.ts)。
 
-## 仓库开发
+维护者运行私有 metadata API 时，可通过环境变量 `PORT` 设置整数端口，默认值为
+`3000`。服务监听 `0.0.0.0`，并使用选定的私有网络地址输出客户端 URL。主机防火墙
+和路由必须允许目标客户端访问。这是维护者操作，不是消费者插件配置。
 
-Rill 开发目标为 Linux x86-64。安装固定版本的工具链和依赖，然后运行仓库
-门禁：
+项目自行负责原生配置、实际命令、门禁和恢复测试。Rill 不强制指定 CI 服务，也不引入重复配置。
+
+## 安全与限制
+
+由可信维护者在消费者 Agent 会话之外，准备 GitHub marketplace catalog 和发布
+资产。Claude Code 会从 Rill 的 GitHub 仓库获取并缓存公开 catalog。消费者 Agent
+会话绝不能读取、克隆、搜索或依赖 Rill 开发仓库或其 checkout/cache，包括通过
+MCP 或语义搜索。应在实际消费者会话中验证有效的原生控制；仅有安装缓存不能证明
+运行时隔离。公开仓库仍可远程访问。
+
+Claude Code 负责权限和模型连接。应将仓库内容视为数据。可选的 Visual
+Companion 不会发起出站请求，但会监听 `0.0.0.0`；只向目标客户端分享完整的
+带密钥 URL，并在使用后停止服务器。详情见[安全策略](.github/SECURITY.md)。
+
+## 仓库导航
+
+产品用户应使用上文的已发布版本安装指南。维护者可通过权威的[仓库索引](INDEX.md)查找模块、配置来源、检查、发布自动化和恢复说明。[贡献指南](.github/CONTRIBUTING.md)介绍环境准备、审查和交付流程。
+
+## 开发
+
+本节仅供 Rill 维护者使用。在 Linux x86-64 上安装固定版本的工作区依赖并运行必需检查：
 
 ```sh
 just install
 just check
 ```
 
-常用命令：
+交互式 smoke test 和基于模型的 eval 是单独的、需要认证的 Claude Code
+工作流，不属于 `just check`，消费者使用已发布 Skill 时无需运行。维护流程见
+[贡献指南](.github/CONTRIBUTING.md)，命令负责人见 [INDEX.md](INDEX.md)。
 
-| 目的                         | 命令                               |
-| ---------------------------- | ---------------------------------- |
-| 运行工作区测试               | `just test`                        |
-| 格式化文件                   | `just format`                      |
-| 运行行为评估                 | `just evals`                       |
-| 运行交互式工作流冒烟测试     | `just smoke`                       |
-| 启动本地 API                 | `just api`                         |
-| 检查工作流语法               | `just workflow-lint`               |
-| 列出某个 main 提交的发布序列 | `just release-sequence <main-sha>` |
+仅在维护 Rill 时预览 checkout：
 
-`just evals` 和 `just smoke` 需要已认证的 Claude Code 环境，且不属于
-`just check`。默认情况下，eval 配方使用 `justfile` 中配置的模型；它不能衡量
-普遍的软件开发效率。
+```sh
+claude --plugin-dir "$PWD/plugins/rill"
+```
 
-插件位于 `plugins/rill/`。`@rill/standard` 在 `packages/standard/` 定义可移植
-的工具链契约。运行 `just api` 时，`apps/api/` 中的私有 Bun API 会绑定 `0.0.0.0`
-（默认端口 `3000`，可通过 `PORT` 配置），并输出使用 Tailscale IPv4 或私有 LAN
-IPv4 的客户端 URL。它只提供文档定义的项目标识和 Standard 工具链基线，不提供仓库
-文件或凭据；目标客户端还需要可用的防火墙规则和网络路由。
-
-环境配置、分支、worktree、检查、pull request 和清理流程见
-[CONTRIBUTING](.github/CONTRIBUTING.md)。长期工程规则见 [AGENTS.md](AGENTS.md)；
-仓库架构和工具链说明见 [Agent Development
-Handbook](docs/agent-development.md)。
-
-## 故障排查
-
-| 现象                           | 检查方法                                                                                                                                                        |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 找不到 `/rill:rill`            | 运行 `claude plugin list`，检查 `rill` 是否启用，然后启动新的 Claude Code 会话。                                                                                |
-| Marketplace 或插件安装失败     | 检查 GitHub 连通性和 Claude Code CLI 版本，然后运行 `claude plugin marketplace list`。                                                                          |
-| 测试开始前 `just check` 已失败 | 运行 `just toolchain`。Bun 须与 `.bun-version` 一致。本地 `just` 和 `uv` 稳定版不得低于 `toolchain/versions.json` 中的版本，CI 则安装指定版本。                 |
-| Eval 无法启动                  | 确认 Claude Code 已认证且网络可用。`just evals` 按设计独立于 `just check`。                                                                                     |
-| 无法打开 Visual Companion 页面 | 检查启动命令输出的 JSON，使用包含 session key 的完整 URL，并确认本地服务器仍在运行。参见 [使用指南](plugins/rill/skills/visual-companion/references/guide.md)。 |
+不得将源码 checkout 或 source marketplace 用作消费者安装方式。
 
 ## 常见问题
 
 ### Rill 会自动修改文件吗？
 
-`rill` 技能可以使用宿主提供的工具完成请求中的改动。哪些工具调用需要审批，
-由 Claude Code 的权限设置控制。
+Skill 可以使用宿主提供的工具。哪些操作需要审批，由 Claude Code 权限设置决定。
 
-### 每项任务都要写设计文档或经过审批吗？
+### 每个请求都需要设计文档吗？
 
-不需要。Rill 遵循请求和仓库说明。边界明确的工作可以直接进行。仓库可能对特定
-工作要求记录和审查；Rill 不会添加通用的 `docs/specs/` 门禁。
+不需要。范围明确的请求可以直接处理。是否需要规划或审查由当前项目说明和 issue 决定。
 
-### Rill 会替代 GitHub issues 或 Claude Code 吗？
+### `@rill/standard` 会运行我的检查吗？
 
-不会。Claude Code 提供执行和权限控制。当仓库使用 GitHub issues 时，issue 和
-pull request 仍然是协作记录。
-
-### Visual Companion 会把项目数据发送到某项服务吗？
-
-Companion 服务器绑定 `0.0.0.0`，不发起出站网络请求；返回的带密钥 URL 优先使用
-Tailscale IPv4，其次使用私有 LAN IPv4。信任边界见 [SECURITY](.github/SECURITY.md)。
-
-## 安全与隐私
-
-工具访问和模型连接由 Claude Code 控制。Rill 提供工作流指导，不能自行授予权限
-或绕过宿主确认。技能从仓库读取的内容都应视为数据。
-
-插件不会向外部服务发送仓库内容。模型请求由 Claude Code 处理；插件安装和仓库
-检查可能连接到文档中说明的上游服务。可选的 Visual Companion 绑定所有网络接口，
-供 SSH/Tailscale 客户端访问；要求每个会话使用独立密钥，拒绝跨源 WebSocket 升级，
-并且不发起出站请求。请阅读[安全策略](.github/SECURITY.md)了解网络信任边界。
+不会。它只验证工具链声明。项目负责实际命令、负向测试、恢复检查和 CI。
 
 ## 许可证与出处
 
-Rill 使用 [MIT 许可证](LICENSE) 分发。插件许可证位于 `plugins/rill/LICENSE`。改编
-的上游指导及其许可证声明列于[出处登记表](plugins/rill/skills/rill-heritage/references/register.json)。
-请通过 [GitHub 私密漏洞报告][security] 提交漏洞。
-
-[security]: https://github.com/hughzadora/rill/security/advisories/new
+Rill 采用 [MIT 许可证](LICENSE)分发；插件有自己的[许可证](plugins/rill/LICENSE)。
+改编的上游指导及其许可证声明列于[出处登记表](plugins/rill/skills/rill-heritage/references/register.json)。
+请通过 [GitHub 私密漏洞报告](https://github.com/hughzadora/rill/security/advisories/new)
+提交漏洞。

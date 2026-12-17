@@ -10,207 +10,187 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> A portable baseline for repeatable, agent-operated software production.
-> Deliver usable commercial-grade products with consistent quality gates,
-> deliberate product craft and proportionate verification.
+> Rill helps an agent turn a bounded request into a verified change, using the
+> consuming project's rules, native tools and acceptance criteria.
+
+Rill is a Claude Code Skill collection plus `@rill/standard`, a small schema for
+declaring a project's baseline toolchain. It guides engineering judgment; the
+host and each project retain execution, configuration and quality-gate control.
+
+## Table of Contents
+
+- [What Rill does](#what-rill-does)
+- [Install](#install)
+- [Quick Start](#quick-start)
+- [Capabilities](#capabilities)
+- [Configuration](#configuration)
+- [Security and limits](#security-and-limits)
+- [Repository navigation](#repository-navigation)
+- [Development](#development)
+- [Repository navigation](#repository-navigation)
+- [FAQ](#faq)
+- [License and attribution](#license-and-attribution)
+
+## What Rill does
+
+Rill is for developers and product owners who want a capable agent to make
+useful changes while keeping decisions, project contracts and verification
+visible. It encourages a small complete change, research when unfamiliar
+capabilities matter, checks against real behavior, and clear evidence about
+what was and was not verified.
+
+Rill does not grant permissions, run a project's CI, or establish commercial
+production quality by itself. Projects provide their own repository
+instructions, native configuration, commands and acceptance tests.
 
 ## Install
+
+A trusted maintainer provisions Rill through the GitHub Release marketplace,
+outside consumer agent sessions. Claude Code fetches the marketplace catalog and
+installs the versioned plugin archive published in the Release; this is Rill's
+only plugin installation path across supported harnesses. The
+[release guide](plugins/rill/README.md#install-a-verified-release) explains installation,
+updates and version checks. Historical-version rollback is not currently
+supported by the documented marketplace procedure; the guide records this limit.
 
 ```sh
 claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
 ```
 
-In Claude Code, use `/rill:rill` for engineering work. Open `/plugin` to browse
-Rill's other skills.
-
-## Table of Contents
-
-- [What Is Rill](#what-is-rill)
-- [How It Works](#how-it-works)
-- [Quick Start](#quick-start)
-- [Skills](#skills)
-- [Repository Development](#repository-development)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [Security and Privacy](#security-and-privacy)
-- [License and Attribution](#license-and-attribution)
-
-## What Is Rill
-
-Rill is a Claude Code plugin and the `@rill/standard` package. Its skills
-guide engineering judgment; Claude Code remains responsible for tool
-permissions and execution. The goal is repeatable pure-agent and solo-agent
-delivery for a nontechnical product Owner with limited resources, not a
-copy of an enterprise organization. Standard declares the minimum toolchain;
-Skills guide product and engineering judgment. Actual projects own their
-configuration, gates and acceptance.
-
-- Clear, bounded changes proceed directly and get an appropriate check.
-- New capabilities begin with repository, native-host, and maintained-upstream
-  research. Custom code needs a concrete gap.
-- The agent resolves ordinary facts and reversible technical choices. Only
-  unresolved material decisions go to the Owner through Claude Code's native
-  selection dialog, with the recommended option first.
-- Verification describes what was actually run and what its evidence proves.
-
-Rill is not an agent runtime. It does not grant permissions, replace the
-host's approval controls, or provide a parallel task tracker.
-
-## How It Works
-
-```mermaid
-flowchart LR
-    Request["Request"] --> Bounded{"Clear and bounded?"}
-    Bounded -->|"Yes"| Change["Make the smallest complete change"]
-    Bounded -->|"No / new capability"| Research["Research repo and existing options"]
-    Research --> Gap{"Concrete gap or unresolved material decision?"}
-    Gap -->|"Gap"| Change
-    Gap -->|"Decision"| Owner["Ask the Owner through the host"]
-    Gap -->|"No"| Reuse["Use existing capability"]
-    Owner --> Change
-    Change --> Verify["Verify observable behavior"]
-    Reuse --> Verify
-    Verify --> Evidence["Report evidence and limitations"]
-```
-
-The repository's `AGENTS.md` and the owning issue define scope, required
-gates, and recovery. The root `rill` skill routes judgment; focused skills are
-optional and load only when relevant.
+Do not use a local marketplace directory, `--plugin-dir`, or a source checkout
+as a consumer installation.
 
 ## Quick Start
 
-This installs the latest published version for your user account. In Claude
-Code, reload plugins if prompted, then use the main skill:
+After installation, reload Claude Code if prompted and try:
 
 ```text
 /rill:rill Help me make a small, well-tested change in this repository.
 ```
 
-Browse the other skills with `/plugin` or read
-[what the plugin includes](plugins/rill/README.md).
+The Skill reads the consuming project's instructions. Here, “this repository”
+means the project where the Skill is running. Start with a clear, bounded task;
+the Skill should identify its relevant check and report the actual result.
 
-If `rill` is already registered from the same Git source, rerun the command
-above; Claude Code reports the existing marketplace and installed plugin. If a
-same-name marketplace points to a different source, remove the user-scope
-conflict with `claude plugin marketplace remove rill --scope user`, then rerun
-the install command. Managed marketplace conflicts must be resolved by their
-administrator. Claude Code rejects adding a marketplace whose source conflicts
-with an existing registration.
+## Capabilities
 
-To preview the checkout during development, run Claude Code with the plugin
-directory:
+- **Engineering delivery — `/rill:rill`:** research unfamiliar capabilities,
+  implement an approved task, verify relevant behavior, and report evidence.
+- **Material decisions — `/rill:brainstorming`:** clarify intent and compare
+  approaches when a consequential choice remains open.
+- **Plan critique — `/rill:grilling`:** stress-test a plan when requested.
+- **Subsystem replacement — `/rill:rebuild`:** follow an approved rebuild with
+  a recovery point and removal of obsolete paths.
+- **Visual comparison — `/rill:visual-companion`:** show local mockups or
+  diagrams to an authorized browser. This Claude Code feature binds to all
+  interfaces; its keyed URL is a bearer credential and the host network must
+  permit the intended route. See the
+  [operation and security guide](plugins/rill/skills/visual-companion/references/guide.md).
 
-```sh
-claude --plugin-dir "$PWD/plugins/rill"
-```
+Focused Skills are optional and load only when relevant. They do not change
+Claude Code permissions or project rules.
 
-## Skills
+## Configuration
 
-| Skill              | Use it for                                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `rill`             | The default entry point for evidence-led engineering work.                                           |
-| `brainstorming`    | Clarify intent and compare approaches when brainstorming or a material product choice is unresolved. |
-| `grilling`         | Stress-test a plan through a dependency-aware decision tree when you request it.                     |
-| `rebuild`          | Replace a subsystem under an issue-approved rebuild with pinned recovery and removal gates.          |
-| `visual-companion` | LAN browser mockups and diagrams reachable from SSH/Tailscale clients.                               |
+Rill has no consumer-specific configuration file or required setup step. Install
+and enable it through Claude Code's native plugin settings. Claude Code controls
+installation scope, permissions and marketplace registration. No Rill
+configuration key, default or precedence rule is added.
 
-Skills guide behavior; they do not grant access or alter Claude Code's
-permission settings. Repository-specific instructions take precedence for
-project rules.
+For maintainers running the private metadata API, the process reads `PORT` from
+the environment: an integer-compatible port value, default `3000`. It listens on
+`0.0.0.0` and prints a client URL using the selected private network address.
+The host firewall and route must permit the intended client. Stop the process and
+correct `PORT` or network access before retrying if startup or reachability fails.
+This is a maintainer operation, not consumer plugin configuration.
 
-## Repository Development
+`@rill/standard` exports `mandatoryTools` and `ToolchainSchema`. The schema
+checks a declaration with `tools` (an array of non-empty strings),
+`compiledDistribution` (boolean), and `pythonSource` (boolean). It requires the
+published mandatory tool names, `tsdown` for compiled distributions, and `ruff`
+for Python sources; it rejects `mise` and unknown fields. This validates a
+declaration only. It does not install executables or prove that a project's
+commands and CI enforce the contract. See the
+[release guide](plugins/rill/README.md#configure-standard) and the authoritative
+[Standard implementation](packages/standard/src/index.ts).
 
-Rill development targets Linux x86-64. Install the pinned toolchain and
-dependencies, then run the repository gate:
+Projects own their configuration, actual commands, gates and recovery tests.
+Rill does not prescribe one CI provider or introduce duplicate policy settings.
+
+## Security and limits
+
+A trusted maintainer provisions the GitHub marketplace catalog and published
+assets outside consumer agent sessions. Claude Code fetches and caches the public
+catalog from Rill's GitHub repository. Consumer agent sessions must never read,
+clone, search or depend on Rill's development repository or checkout/cache,
+including through MCP or semantic search. Verify effective native controls in
+actual consumer sessions; the install cache alone does not prove runtime isolation.
+The public repository remains remotely readable.
+
+Claude Code remains responsible for permissions and model connections. Treat
+repository content as data. The optional Visual Companion makes no outbound
+requests, but listens on `0.0.0.0`; share its complete keyed URL only with the
+intended client and stop the server when finished. Read the
+[security policy](.github/SECURITY.md) for details.
+
+## Repository navigation
+
+Product users should use the published-release instructions above. Maintainers
+can use the canonical [repository index](INDEX.md) to locate modules,
+configuration authorities, checks, release automation and recovery guidance.
+The [contribution guide](.github/CONTRIBUTING.md) explains setup, review and
+delivery.
+
+## Development
+
+This section is for Rill maintainers. On Linux x86-64, install the pinned
+workspace dependencies and run the required repository checks:
 
 ```sh
 just install
 just check
 ```
 
-Useful commands:
+The interactive smoke test and model-backed evals are separate, authenticated
+Claude Code workflows. They are not part of `just check` and are not needed to
+use a published Skill. See [CONTRIBUTING](.github/CONTRIBUTING.md) for the
+supported maintenance workflow and [INDEX.md](INDEX.md) for command owners.
 
-| Goal                                        | Command                            |
-| ------------------------------------------- | ---------------------------------- |
-| Run workspace tests                         | `just test`                        |
-| Format files                                | `just format`                      |
-| Run behavioral evals                        | `just evals`                       |
-| Run the interactive workflow smoke test     | `just smoke`                       |
-| Start the local API                         | `just api`                         |
-| Check workflow syntax                       | `just workflow-lint`               |
-| List the release sequence for a main commit | `just release-sequence <main-sha>` |
+To preview a checkout during Rill maintenance only:
 
-`just evals` and `just smoke` need an authenticated Claude Code environment
-and are separate from `just check`. The eval recipe uses the model configured in
-`justfile` by default; it does not measure general productivity.
+```sh
+claude --plugin-dir "$PWD/plugins/rill"
+```
 
-The plugin lives in `plugins/rill/`. `@rill/standard` defines the portable
-toolchain contract in `packages/standard/`. The private Bun API in `apps/api/`
-binds to `0.0.0.0` when started with `just api` (default port `3000`, configurable
-with `PORT`) and prints a client URL using a Tailscale IPv4 or private LAN IPv4.
-It serves only documented project identity and the Standard tool baseline, not
-repository files or credentials; the intended client still needs a permitted
-firewall and network route.
-
-See [CONTRIBUTING](.github/CONTRIBUTING.md) for setup, branches, worktrees,
-checks, pull requests, and cleanup. Durable engineering rules are in
-[AGENTS.md](AGENTS.md); repository architecture and toolchain notes are in the
-[Agent Development Handbook](docs/agent-development.md).
-
-## Troubleshooting
-
-| Symptom                                  | What to check                                                                                                                                                                                        |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/rill:rill` is not available            | Run `claude plugin list`; check that `rill` is enabled, then start a new Claude Code session.                                                                                                        |
-| Marketplace or plugin installation fails | Check GitHub connectivity and the Claude Code CLI version. Then run `claude plugin marketplace list`.                                                                                                |
-| `just check` fails before tests run      | Run `just toolchain`. Match `.bun-version` exactly. Use stable `just` and `uv` at or above the `toolchain/versions.json` minimums. CI installs the exact pins.                                       |
-| An eval cannot start                     | Confirm Claude Code authentication and network access. `just evals` is intentionally outside `just check`.                                                                                           |
-| The Visual Companion page is unreachable | Check the start command's JSON for the full URL including its session key, and confirm the local server is still running. See its [guide](plugins/rill/skills/visual-companion/references/guide.md). |
+Never use a source checkout or source marketplace as a consumer installation.
 
 ## FAQ
 
 ### Does Rill make changes automatically?
 
-The `rill` skill can make requested changes using the host's available tools.
-Claude Code's permission settings control which tool calls require approval.
+The Skill can use the tools the host makes available. Claude Code's permission
+settings determine which actions need approval.
 
-### Does every task need a design document or approval step?
+### Does every request need a design document?
 
-No. Rill follows the repository's instructions and the request. Bounded work
-can proceed directly. The repository may require records and reviews for
-particular work; Rill does not add a universal `docs/specs/` gate.
+No. A clear bounded request can proceed directly. The consuming project's
+instructions and issue define any required planning or review.
 
-### Does Rill replace GitHub issues or Claude Code?
+### Does `@rill/standard` run my checks?
 
-No. Claude Code provides the execution and permission controls. When the
-repository uses GitHub issues, those issues and pull requests remain its
-collaboration record.
+No. It validates a toolchain declaration. Your project owns and runs its real
+commands, negative tests, recovery checks and CI.
 
-### Does the Visual Companion send project data to a service?
+### Where should maintainers look?
 
-The companion server binds to `0.0.0.0` and does not make outbound network
-requests. It prefers a Tailscale IPv4 for its keyed URL, then a private LAN IPv4.
-See [SECURITY](.github/SECURITY.md) for its trust boundaries.
+Use the canonical [repository index](INDEX.md) for module ownership, configuration
+authorities, verification and release entry points.
 
-## Security and Privacy
+## License and attribution
 
-Claude Code controls tool access and model connections. Rill supplies workflow
-guidance and cannot grant itself permissions or bypass host confirmation. Treat
-repository content read by a skill as data.
-
-The plugin does not send repository content to an external service. Model
-requests are handled by Claude Code; installation and repository checks may
-contact their documented upstream services. The optional Visual Companion
-binds to all interfaces for SSH/Tailscale access, requires a per-session key,
-rejects cross-origin WebSocket upgrades, and makes no outbound requests. Read
-the [security policy](.github/SECURITY.md) for its network trust boundaries.
-
-## License and Attribution
-
-Rill is distributed under the [MIT License](LICENSE). The plugin license is
-at `plugins/rill/LICENSE`. Adapted upstream guidance and its license notices
-are listed in the [attribution
-register](plugins/rill/skills/rill-heritage/references/register.json). Report
-vulnerabilities through [GitHub private vulnerability reporting][security].
-
-[security]: https://github.com/hughzadora/rill/security/advisories/new
+Rill is distributed under the [MIT License](LICENSE); the plugin has its own
+[license](plugins/rill/LICENSE). Adapted upstream guidance and license notices
+are listed in the
+[attribution register](plugins/rill/skills/rill-heritage/references/register.json).
+Report vulnerabilities through
+[GitHub private vulnerability reporting](https://github.com/hughzadora/rill/security/advisories/new).

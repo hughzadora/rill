@@ -1,5 +1,10 @@
 # Engineering policy
 
+For product READMEs and repository indexes, apply the authoritative
+[documentation quality reference](documentation.md); the linked
+[README template](readme-template.md) and
+[repository index template](repository-index-template.md) are adaptable examples.
+
 The Owner decides product intent, acceptance, consequential choices and
 high-risk authorization. Agents own end-to-end engineering, including diagnosis,
 implementation, verification, coordination and recovery. Rill targets repeatable
@@ -24,6 +29,16 @@ software, not a bespoke enterprise workflow per project.
   architecture and verification depth to risk, not the floor. Distinguish
   implementation, automated verification, independent review, Owner acceptance
   and actual user evidence.
+- Ship the smallest coherent usable result. Leave confirmed nonblocking minor
+  defects or cosmetic imperfections unresolved when they do not violate required
+  behavior, structural integrity, security, privacy, reliability, recovery,
+  applicable accessibility or mandatory gates. Record significant limitations
+  honestly in the existing issue/PR; trivial polish needs no mandatory backlog.
+  Do not restart delivery or repeat review for nonmaterial findings. After two
+  failed attempts on the same premise, test it directly; stop attempts without
+  new evidence. Never suppress a required failing check or misclassify an
+  uncertain material defect. Resolve actual blockers and re-review material
+  changes only.
 
 ## Contracts and architecture
 
@@ -101,7 +116,14 @@ dependencies or gates without examining their need, authority and budget.
    Explain measured numbers and limitations; report skipped checks. Fix root
    causes; after two failures on the same premise, test the premise directly.
    Stop repeated attempts without new evidence; preserve safe state and report
-   the blocker. Do not loop on cosmetic polish.
+   the blocker. Ship the smallest coherent usable result. Leave confirmed
+   nonblocking minor defects or cosmetic imperfections unresolved when they do
+   not violate required behavior, structural integrity, security, privacy,
+   reliability, recovery, applicable accessibility or mandatory gates. Record
+   significant limitations honestly in the existing issue/PR; trivial polish
+   needs no mandatory backlog. Never suppress required failing checks or
+   misclassify uncertain material defects. Re-review material changes only; do
+   not restart delivery for nonmaterial findings.
 
 These principles adapt portable outcomes of pstack; use installed upstream
 guidance where applicable rather than vendoring its host-specific prompts,
@@ -110,13 +132,27 @@ model routes or orchestration. See the
 
 ## Repeated production and verification
 
+Rill consumers use the versioned plugin archive installed through the GitHub
+Release marketplace and their own project sources. Provision the marketplace
+catalog and published artifacts outside consumer agent sessions; Claude Code
+fetches and caches the public catalog from the Rill GitHub repository. Consumer
+sessions must never read, clone, search or depend on Rill's development repository
+or checkout/cache, including through MCP or semantic search. This native install
+cache does not prove runtime access isolation; verify native controls in actual
+consumer sessions and report limits. Rill maintenance and trusted
+installation provisioning are scoped source-access exceptions. Repository
+instructions always mean the consuming project's repository; consumer workflows
+require no Rill-source links.
+
 Projects own native configuration, commands, contracts and lifecycle. Apply
 the Standard toolchain contract and effective project checks; a declared tool
 list is not proof a gate runs or detects failure. Use native caches,
 affected-input local checks and required integrated CI; never weaken coverage
 or treat stale evidence as current. Targeted negative tests should detect fake
 success, skipped checks, unsafe suppression, swallowed errors and invalid
-boundary data. Do not add a custom runner or tracker.
+boundary data. Do not add a custom runner or tracker. Actual independent
+consuming-project agent delivery is production acceptance evidence; Rill
+repository checks and install/schema smoke tests are supporting evidence only.
 
 Use actual delivery records to assess time to first usable product, cost per
 accepted feature, rework, corrective Owner interventions and maintenance burden.
