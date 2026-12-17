@@ -60,12 +60,13 @@ to solve technical design. Pause affected work for contract or architecture
 deviations, weakened safety or gates, irreversible migration, extra spend or
 protected settings. Continue unaffected authorized work.
 
-Use Claude Code's native `AskUserQuestion` interface for every necessary Owner
-input, decision, or authorization. Ask only when the answer changes intent,
+Use the current host's native interactive question interface for every necessary
+Owner input, decision, or authorization. Ask only when the answer changes intent,
 acceptance, consequential risk, or authorization. Do not end a development turn
-to wait for an answer; resume in the same session after it arrives. If the native
-question interface is unavailable, report that exact limitation and pause only
-the dependent work without assuming an answer or consent.
+to wait for an answer; resume in the same session after it arrives. If the host's
+native question interface is unavailable, report that exact limitation and pause
+only the dependent work without assuming an answer or consent. Host-specific
+question tools and their invocation belong in the relevant adapter instructions.
 
 The assigned parent issue is the delivery boundary for the active development
 session. Continue through all unblocked child issues, required verification,
