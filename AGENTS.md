@@ -45,7 +45,12 @@ When instructions appear to conflict, use this order:
 The Architect owns research, architecture, product contracts, acceptance design,
 parent planning and executable child issues. The Owner owns product intent,
 budget, exceptional risk and final product acceptance. Delivery agents implement
-ready issues, diagnose bounded defects, test and deliver autonomously.
+ready issues, diagnose bounded defects, test and deliver autonomously. A restricted
+builder or reviewer fixture is a least-privilege test role, not the end-to-end
+Delivery Agent and has no release or merge authority. The assigned Delivery Agent
+retains standing authority for routine child PR merge and release within approved
+scope, subject to native permissions, required checks, independent review and
+branch protection.
 
 Before starting, read the parent, assigned issue, current main, open PRs and
 native dependencies. Require exact paths, ordered edits, contracts, checks,
@@ -72,7 +77,16 @@ restrictions.
 
 Routine child PRs, squash merges and automatic releases are standing-authorized
 when required native checks and issue-specific independent review pass. No
-per-child Architect or Owner approval. Do not claim policy is native enforcement.
+per-child Architect or Owner approval. Before declaring delivery blocked, inspect
+the actual session's registered tools and effective native permissions, GitHub
+authorization, required checks and ruleset. Distinguish an observed native denial
+or GitHub rejection from an Advisor assertion or other advisory text; advisory
+statements alone do not establish a prohibition. If the delivery session has the
+required tools and authorization and native protections permit the operation,
+perform the approved merge. If a genuine higher-priority restriction, native
+denial or GitHub rejection blocks it, preserve the exact command and result and
+do not bypass, route around, or delegate past that boundary. Do not claim policy
+is native enforcement.
 
 Before every Owner-facing completion claim, invoke the configured native Advisor
 for genuine independent review of actual results, exact candidate, required

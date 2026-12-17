@@ -159,10 +159,26 @@ observations, not empty PRs or new releases.
 
 For consequential work, use fresh Claude Code sessions with role-specific
 native permissions rather than prompt instructions, role names or worktrees as
-boundaries. The researcher and reviewer expose read-only tools; the builder
-writes only in a task-owned fixture or worktree and has no release authority.
-The [Claude Code proof](native-isolation.md) records the structured tool-event
-evidence, the reproducible check, and the limits of each native control.
+boundaries. Restricted builder and reviewer fixtures are least-privilege test
+roles: the researcher and reviewer expose read-only tools, while the builder
+writes only in a task-owned fixture or worktree and has no release or merge
+authority. These restricted fixture settings must not be applied to the assigned
+end-to-end Delivery Agent. That Delivery Agent retains standing authority for
+routine child PR merge and release within approved scope, subject to the actual
+session's native permissions, GitHub authorization, required checks, independent
+review and branch protection.
+
+Before treating delivery as blocked, inspect tool registration and the effective
+native permissions of the actual interactive delivery session, then check GitHub
+authorization, required checks and ruleset state. Record the exact tool call and
+result for an actual permission denial or GitHub rejection. An Advisor assertion
+or other advisory text is not itself a native denial or authorization decision.
+If the session has the required capability and authorization and protections are
+satisfied, continue the approved delivery. If a genuine higher-priority restriction
+or native denial applies, preserve its exact evidence and stop that operation;
+never bypass or route around it. The [Claude Code proof](native-isolation.md)
+records structured tool-event evidence, reproducibility and each native control's
+limits; historical proof does not establish this session's permissions.
 
 The [historical proof](https://github.com/hughzadora/rill/issues/8) applies only
 to the sessions it examined. Do not run model-backed checks without authorized
