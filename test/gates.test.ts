@@ -16,10 +16,18 @@ type ComplexityConfig = { rules: Record<string, [{ max?: unknown }, { max?: unkn
 
 // Oxlint reads the gate configuration as JSONC (its Rust json_strip_comments
 // pass runs before parsing), so the reader must accept the same dialect:
-// comments and trailing commas. A stricter reader would reject a gate
-// configuration that the gate itself runs.
+// `//`, `/* */` and `#` comments plus trailing commas. A stricter reader would
+// reject a gate configuration that the gate itself runs. The JavaScript reader
+// does not strip `#` comments, so they are removed here. String literals are
+// matched as a whole, which keeps a `#` inside a value, as the gate keeps it.
+const HASH_COMMENT = /"(?:[^"\\]|\\.)*"|#[^\n]*/g;
+
+function stripHashComments(text: string) {
+  return text.replace(HASH_COMMENT, (match) => (match.startsWith("#") ? "" : match));
+}
+
 function parseGateConfig(text: string): unknown {
-  return JSON.parse(stripJsonComments(text, { trailingCommas: true }));
+  return JSON.parse(stripJsonComments(stripHashComments(text), { trailingCommas: true }));
 }
 
 // The lookup is shape-safe: a severity-only rule, a rule without options and
@@ -155,7 +163,7 @@ test("complexity rule rejects a function above the configured limit", () => {
 // smaller complexity limit and with JSONC syntax the pinned Oxlint accepts.
 const JSONC_FIXTURE_LIMIT = 2;
 
-function jsoncGateConfig(limit: number) {
+function jsoncGateConfig(limit: number, comment: string | null, trailingComma: boolean) {
   const parsed = parseGateConfig(complexityConfig) as {
     rules: Record<string, unknown>;
   };
@@ -168,29 +176,59 @@ function jsoncGateConfig(limit: number) {
     2,
   );
   const inner = body.slice(1, -1).replace(/^\n/, "").trimEnd();
-  return `{\n  // Fixture: the gate configuration accepts JSONC comments.\n${inner},\n}\n`;
+  const head = comment === null ? "" : `  ${comment}\n`;
+  return `{\n${head}${inner}${trailingComma ? "," : ""}\n}\n`;
 }
 
-test("the gate reader and Oxlint agree on a commented configuration", () => {
-  const text = jsoncGateConfig(JSONC_FIXTURE_LIMIT);
-  expect(readComplexityLimit(parseGateConfig(text))).toBe(JSONC_FIXTURE_LIMIT);
+// The reader and the gate must agree on the configuration they both read: the
+// reader extracts the configured limit, and the pinned Oxlint accepts the same
+// file and applies the rule to the same fixtures.
+function assertGateConfigAgreement(text: string, limit: number) {
+  expect(readComplexityLimit(parseGateConfig(text))).toBe(limit);
 
   const root = mkdtempSync(join(tmpdir(), "rill-complexity-jsonc-"));
   const configPath = join(root, ".oxlintrc.json");
   writeFileSync(configPath, text);
   try {
-    const compliant = runOxlint(complexityFixture(JSONC_FIXTURE_LIMIT - 1), configPath);
+    const compliant = runOxlint(complexityFixture(limit - 1), configPath);
     expect(compliant.error).toBeUndefined();
     expect(compliant.status).toBe(0);
     expect(compliant.stdout + compliant.stderr).not.toContain("eslint(complexity)");
 
-    const overLimit = runOxlint(complexityFixture(JSONC_FIXTURE_LIMIT), configPath);
+    const overLimit = runOxlint(complexityFixture(limit), configPath);
     expect(overLimit.error).toBeUndefined();
     expect(overLimit.status).not.toBe(0);
     expect(overLimit.stdout + overLimit.stderr).toContain("eslint(complexity)");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+// Every comment style and the trailing comma that the pinned Oxlint's
+// configuration pass accepts must be readable here as well.
+const JSONC_DIALECT_CASES: [string, string | null, boolean][] = [
+  ["a line comment", "// Fixture: the gate configuration accepts JSONC comments.", false],
+  ["a block comment", "/* Fixture: the gate configuration accepts JSONC comments. */", false],
+  ["a hash comment", "# Fixture: the gate configuration accepts JSONC comments.", false],
+  ["a trailing comma", null, true],
+];
+
+test.each(JSONC_DIALECT_CASES)(
+  "the gate reader and Oxlint agree on a configuration with %s",
+  (_label, comment, trailingComma) => {
+    assertGateConfigAgreement(
+      jsoncGateConfig(JSONC_FIXTURE_LIMIT, comment, trailingComma),
+      JSONC_FIXTURE_LIMIT,
+    );
+  },
+);
+
+test("the gate reader and Oxlint agree on a configuration with a hash in a string value", () => {
+  const text = jsoncGateConfig(JSONC_FIXTURE_LIMIT, null, false).replace(
+    /"\$schema": "[^"]*"/,
+    '"$schema": "https://example.test/schema#v1"',
+  );
+  assertGateConfigAgreement(text, JSONC_FIXTURE_LIMIT);
 });
 
 test("Knip reports an unused source file with the repository config", () => {
