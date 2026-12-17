@@ -159,16 +159,17 @@ printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
 ```
 
 The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
-and the `main` ruleset admits squash merges only. After the independent `/advisor`
+and the `main` ruleset admits squash merges only. After any issue-required independent
 review is recorded, hand the merge to GitHub so it waits for the required checks
 instead of polling them by hand:
 
 ```sh
-gh pr merge <number> --squash --auto --match-head-commit <reviewed sha> \
+gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
   --subject "<linted title>" --body-file squash-message.txt
 ```
 
-`--match-head-commit` fails the merge if the branch moved after review. The
+`--match-head-commit` fails the merge if the branch moved after the candidate was
+selected. The
 repository already deletes the remote branch on merge, so drop the local
 worktree and branch yourself afterwards.
 

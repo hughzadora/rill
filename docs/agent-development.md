@@ -157,7 +157,7 @@ evidence, the reproducible check, and the limits of each native control.
 | Reviewer           | Responsibility                                                    | When                                                  |
 | ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------- |
 | Implementing agent | Research, implementation, checks, issue and PR evidence           | Every change                                          |
-| Local `/advisor`   | Independent code review, bounded defect classification            | Per change                                            |
+| Local `/advisor`   | Independent code review, bounded defect classification            | When required by issue risk                           |
 | Architect          | Parent-level architecture, contracts, the integrated `main` state | Once at the parent gate; never per child issue        |
 | Owner              | Product direction, scope, acceptance                              | Through the native decision mechanism when unresolved |
 

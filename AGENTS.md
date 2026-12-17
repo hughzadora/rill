@@ -41,23 +41,22 @@ When instructions appear to conflict, use this order:
 4. The relevant package, skill, workflow, or reference documentation for local
    detail.
 
-Agents own technical investigation and routine implementation decisions inside
-approved scope. Routine pull requests, merges, and automatic releases are
-Owner-authorized; no per-PR Owner approval gate is required. The `main` ruleset
-enforces the required checks and the merge method. Independent engineering
-review is recorded in the pull request and stays an engineering requirement:
-do not present it as a GitHub-enforced approval or identity separation. Surface
-unresolved product or architecture choices to the
-Owner through the host's native decision mechanism, in Claude Code
-`AskUserQuestion`. Proceed independently on routine, reversible engineering
-work.
+The Architect owns research, architecture, product contracts, acceptance design,
+parent planning and executable child issues. The Owner owns product intent,
+budget, exceptional risk and final product acceptance. Delivery agents implement
+ready issues, diagnose bounded defects, test and deliver autonomously.
 
-## Independent engineering ownership
+Before starting, read the parent, assigned issue, current main, open PRs and
+native dependencies. Require exact paths, ordered edits, contracts, checks,
+expected results and recovery. Never consult rill-archive. Return material plan
+defects to the Architect with source and observed evidence. Do not ask the Owner
+to solve technical design. Pause affected work for contract or architecture
+deviations, weakened safety or gates, irreversible migration, extra spend or
+protected settings. Continue unaffected authorized work.
 
-Agents own the authorized product and engineering outcome, not only reported
-symptoms. Investigate adjacent failure modes and surviving requirements,
-challenge unsupported assumptions and own routine diagnosis and recovery.
-Escalate only unresolved material intent or high-risk authorization.
+Routine child PRs, squash merges and automatic releases are standing-authorized
+when required native checks and issue-specific independent review pass. No
+per-child Architect or Owner approval. Do not claim policy is native enforcement.
 
 ## Collaboration and delivery
 
@@ -75,11 +74,11 @@ before and after delivery. Never move a checked-out branch using a ref-only
 operation. Preserve and diagnose unexpected changes; safely synchronize a
 clean primary checkout and remove only owned landed resources.
 
-Run `/advisor` once per change before merge. Re-review only for a material
-finding: correctness, security, privacy, reliability, release, recovery, or a
-required gate. Do not loop on cosmetic findings or chase the SHA of every
-follow-up push. The Architect reviews the integrated `main` state once at the
-parent gate, never per child issue.
+Use independent review when the issue requires it for risk. Never simulate review
+or skip an explicitly required review. The Architect reviews integrated main,
+contracts, product acceptance, recovery and exact release at the parent gate;
+record PASS or CHANGES REQUIRED and issue concrete fixes. Routine child delivery
+does not wait for that review.
 
 ## Defect discipline
 

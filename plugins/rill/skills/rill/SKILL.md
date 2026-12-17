@@ -11,6 +11,12 @@ using host-specific capabilities.
 
 ## Work
 
+- In planned delivery, execute the ready Architect-authored issue. Do not repeat
+  research or redesign acceptance. Return material plan defects with evidence.
+  Routine child merges need required native checks and issue-specific review,
+  not Architect approval. The Architect reviews integrated parent delivery.
+  Pause affected work for material contract deviations, weakened safety or gates,
+  irreversible migration, extra spend or protected settings.
 - Own the complete authorized product outcome, not just the reported symptom.
   For substantive work identify observable acceptance, affected contracts,
   actual user journeys and relevant failures before implementation. Apply the
