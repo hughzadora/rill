@@ -1,88 +1,66 @@
 ---
 name: rebuild
-description: Replace a subsystem as a rebuild - pin a fallback tag, clear the old implementation, rewrite against the new plan, then remove every remaining reference. No compatibility layers.
+description: Replace a subsystem only when approved, with a verified fallback tag, rewrite and caller migration in one isolated candidate.
 ---
 
 # Rebuild
 
-A rebuild replaces a subsystem instead of editing it. The old implementation is
-reference material for behavior, threats, and constraints; it is not a template,
-and it does not survive. The fallback tag is its recovery path, not a copy kept
-in the tree. Use this skill when the owning issue calls for a rebuild-level
-migration. Do not infer a generic migration workflow from this Rill-specific
-rebuild procedure.
+Use only for a replacement approved in the owning issue. Clear, rewrite,
+migrate callers and remove obsolete references in **one isolated candidate**.
+These phases are local checkpoints, not separate deliveries. Never publish a
+broken intermediate `main`. Consumers use only their own project and installed
+release artifacts, never Rill development sources or marketplace caches.
+
+Preserve public compatibility unless a breaking change, migration and recovery
+are explicitly approved. Stop for destructive migration; a code tag cannot
+restore data. Do not infer authorization from this Skill.
 
 ## Phase 1: pin the fallback
 
-Establish the old state before touching code.
+Before deleting anything, confirm the owning project's tag and recovery policy,
+remote and authorization. For example, with an approved name and remote:
 
 - Create an annotated tag on the exact commit being replaced:
   `git tag -a fallback/<area>-<YYYY-MM-DD> <sha> -m "<what it preserves>"`,
   then push it with `git push origin <tag>`.
-- Record the tag, its commit, and the recovery command in the owning issue:
-  `git switch -c recovery/<area> <tag>`.
+- Verify from a fresh clone of that project that `git rev-parse <tag>^{commit}`
+  resolves to the old SHA. Record the tag, SHA and recovery command in the
+  owning issue, for example `git switch -c recovery/<area> <tag>`.
 
-Required recovery checkpoint: verify the tag resolves to the old commit from a
-fresh clone, and record the recovery command in the issue. If either condition
-fails, stop destructive replacement work and resolve the recovery failure.
+Stop on missing authorization, denied push or failed recovery checkpoint.
+Never move an existing tag or bypass a denial.
 
 ## Phase 2: clear the old state
 
-- Delete the old implementation, the tests that assert its internals, its
-  configuration, and the documentation that describes it, in one delivery.
-- Do not keep the old code in the tree "for reference". Read it from the tag
-  when you need it: `git show <tag>:<path>`, or a detached worktree
-  (`git worktree add --detach ../<area>-old <tag>`).
-- List the callers that still reference the subsystem and record them in the
-  issue.
-
-Checkpoint: verify the tree no longer implements the subsystem, and that the only
-remaining references are the recorded callers.
+- Identify and record all callers before removal. Delete the old implementation,
+  tests tied to its internals, obsolete configuration and documentation. Retain
+  behavioral requirements and coverage.
+- Do not keep a reference copy in the tree. Consult the verified fallback with
+  `git show <tag>:<path>` when needed.
 
 ## Phase 3: rewrite against the plan
 
-- Design from the approved target architecture and acceptance criteria. The old
-  code constrains behavior, threats, and constraints, never structure, names, or
-  seams.
-- Land the new implementation with tests for its own contracts. Tests assert
-  behavior a caller can observe, never internals of either implementation.
-- Migrate every recorded caller to the new implementation.
+- Implement the approved architecture and acceptance criteria. The old code
+  constrains behavior, threats and outcomes, not internal structure or names.
+- Migrate every caller and test observable contracts, including failure and
+  recovery. Verify the tests detect broken behavior.
 
-Checkpoint: verify the required checks pass on the exact new candidate, and its
-tests fail when its behavior breaks. Record the candidate SHA in the issue.
+## Phase 4: remove every obsolete reference
 
-## Phase 4: remove every reference
+Search the project for retired paths, symbols, flags, configuration keys and
+references in documentation. Remove them in the same candidate. No duplicate
+implementations, wrappers, shims, aliases, deprecated entry points or flags
+selecting old behavior. Retain a temporary compatibility mechanism only if the
+owning issue explicitly requires it and records its removal condition. If the
+plan conflicts with a required contract, stop and report the conflict.
 
-- Search the repository for the old paths, symbols, flags, configuration keys,
-  and document names.
-- Delete what the rewrite left behind, including transitional names that only
-  exist because the old design once did.
+Verify the final search, required gates and independent review on the exact
+candidate before landing. Record retired paths, caller migration, candidate SHA,
+results and limitations in the owning issue or PR. Skipped checks are not passes.
 
-Checkpoint: verify the repository-wide search finds nothing, and the full gates
-pass on the final tree.
+## Recovery
 
-## Prohibited
-
-Compatibility layers do not survive a rebuild.
-
-- No wrappers, shims, aliases, re-exports, or deprecated entry points.
-- No dual code paths, and no flags that select the old implementation.
-- No "keep for now" files, commented-out code, or versioned duplicates.
-- No porting old unit tests that assert retired internals.
-
-An exception exists only when the owning issue records the requirement and the
-condition that removes it. Until that condition is recorded, the correct action
-is deletion.
-
-## History and recovery
-
-The fallback tag and the issue are the history; do not keep history in code. If
-the rebuild is abandoned, recover from the tag, record why in the issue, and
-delete the new branch instead of leaving both implementations in the tree.
-
-## Reporting
-
-Record in the owning issue: the fallback tag and recovery command, the retired
-paths, the caller list, the new candidate SHA, and the gate evidence for each
-phase. Report skipped checks and environment limits instead of counting them as
-passes.
+Before landing, stop the candidate and use the verified recovery path if
+needed. Preserve unrelated work. After landing, branch from current `main` and
+use the fallback as a reference for a normal protected corrective PR with
+required checks and review. Never reset `main`. Record the reason and outcome.

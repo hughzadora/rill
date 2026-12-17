@@ -54,7 +54,11 @@ and open pull request records. Never consult `rill-archive`.
    acceptance criteria. For each item record implementation entry point,
    observable behavior, exact verification command and result, source or release
    SHA, and remaining gap. Inspect source and configuration rather than
-   inferring behavior from documentation.
+   inferring behavior from documentation. Where discovery or validation matters,
+   check the tools actually used against original candidate sources and native
+   results, including applicable negative cases, fallback and limitations. Tool
+   availability is not invocation evidence. Reuse matching records without call
+   quotas or duplicate review.
 3. Enumerate all required child issues and dependencies from the native tracker.
    Verify each expected child exists and is resolved with evidence. A closed
    parent-like record or a completion summary does not prove a missing child was

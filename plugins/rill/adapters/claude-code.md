@@ -1,8 +1,13 @@
 # Claude Code adapter
 
-- Invoke `/rill:rill` from the native command menu. Invoke another installed
-  skill through `Skill` when its guidance is needed. Use upstream pstack skills
-  from their own installation when present; Rill does not bundle them.
+- Start with `/rill:rill` from the native command menu. Follow the
+  [root Skill's triggers](../skills/rill/SKILL.md#skill-routing). Invoke the
+  matching installed Skill through `Skill` by its registered name, for example
+  `rill:rebuild`. Never call the active Skill recursively or load all Skills.
+  Respect `disable-model-invocation`: only the user can run `/rill:grilling`
+  for a requested stress test. If a Skill is missing or denied, report that
+  limit; reading its file is not invocation. Use upstream pstack skills from
+  their own installation when present; Rill does not bundle them.
 - Use the native `AskUserQuestion` interface for every necessary Owner input,
   decision, or authorization. Do not ask in conversational text or end a
   development turn to wait for an answer. Present 2–4 clear options per
