@@ -216,21 +216,23 @@ per feature, Owner interventions — stays unknown instead of being estimated.
 
 ## Rebuild-level migrations
 
-When migrating or replacing a subsystem:
+For an approved subsystem replacement, follow the owning project's recovery
+policy. Consumers use only their own repository and installed release artifacts,
+never Rill development sources or marketplace caches.
 
-1. Establish the fallback tag on the old state, for example
-   `fallback/<area>-<date>`, so recovery is always possible. The tag is the
-   recovery path, not a copy kept in the tree.
-2. Clear the old implementation, its tests, configuration, and documentation in
-   one delivery. Read old code from the tag when it is needed as reference.
-3. Fully rewrite per the approved target architecture and current acceptance. The
-   original code constrains outcomes, not structure. Compatibility layers,
-   wrappers, aliases, deprecated APIs, and transitional shims do not survive; if
-   temporary retention is unavoidable, the owning issue records the requirement
-   and its removal condition.
-4. Remove every remaining reference: old paths, symbols, flags, and documents
-   are deleted in the same delivery, every caller is migrated, and the new
-   design is proven by tests for its own contracts.
+1. Before deletion, push the authorized fallback tag on the exact old commit and
+   verify it from a fresh clone. Record the tag, SHA and recovery command in the
+   owning issue. Stop on denied push, failed recovery verification or a
+   destructive migration. A code tag does not restore data.
+2. In **one isolated candidate**, clear the old implementation, rewrite against
+   the approved design, migrate all callers and remove obsolete references,
+   internal tests, configuration and docs. Preserve public compatibility unless
+   a breaking change and its migration are explicitly approved. Retain a shim
+   only for a requirement and removal condition recorded in the owning issue.
+3. Test observable contracts and run all required gates and review on the final
+   candidate. Never land a deletion-only or otherwise broken intermediate state
+   on `main`. After landing, use the tag as a reference for a normal protected
+   corrective PR; never reset `main`.
 
 ## Evals
 

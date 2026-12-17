@@ -20,6 +20,19 @@ software, not a bespoke enterprise workflow per project.
   slice. Reuse installed, native and maintained upstream capabilities first.
   Compare alternatives with a reversible experiment only when it resolves
   material uncertainty. Stop when evidence is sufficient.
+- Treat search hits as leads. Bound semantic discovery to the authorized owning
+  project before querying. Read the original file at the candidate revision to
+  verify each relevant location and claim. Discard stale or conflicting hits.
+  If scope is uncertain, discovery is unavailable or denied, or a hit fails
+  verification, use only authorized project-local search and original sources.
+  Respect access denials; if required evidence remains unavailable, report the
+  limitation and stop the affected work.
+- Query native APIs or CLIs for factual state. Use the project's validators and
+  negative tests for contracts: confirm valid input succeeds and invalid input
+  is rejected as specified. Unexpected acceptance or any mandatory validator
+  failure blocks `PASS`. Distinguish observed results from judgment about
+  meaning and risk. When relevant, cite the actual tool, source location and
+  revision, result and remaining unknowns in existing PR evidence.
 - Implement, exercise integrated user behavior and relevant failures, remove
   obsolete paths, and reverify the changed candidate. Deliver through native
   checks, review, release and recovery. Observe usage and evolve against the

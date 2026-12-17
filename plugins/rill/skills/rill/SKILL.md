@@ -11,11 +11,6 @@ When creating or materially changing product documentation, follow the
 [repository index example](references/repository-index-template.md) as adaptable
 starting points, not additional authorities.
 
-For integrated phase or milestone acceptance, use the
-[Phase Acceptance Skill](../phase-acceptance/SKILL.md) with the owning issue as
-acceptance authority. It assesses evidence; it does not replace Architect review
-or Owner acceptance.
-
 Read [engineering policy](references/engineering.md) and the consuming
 project's own instructions. Rill consumers use the versioned plugin archive
 installed through the GitHub Release marketplace and work from their own project
@@ -50,11 +45,14 @@ using host-specific capabilities.
   Preserve unexpected changes and diagnose and recover safely.
 - For a clear, bounded request, inspect the relevant files, make the smallest
   complete change, and verify its observable behavior.
-- For new capabilities or material changes, inspect the current
-  implementation, local tools and native host capabilities, then maintained
-  upstream options. Verify relevant claims against original sources. State the
-  concrete gap before adding custom logic. Stop researching when the evidence
-  is sufficient.
+- Read known paths directly. Use native grep for exact symbols or strings and
+  an available language server (LSP) for definitions and references. For an
+  unknown location, use authorized semantic MCP search only after confirming
+  scope is limited to the owning project. Otherwise use scoped native search.
+  Verify hits in original candidate files; follow the engineering policy for
+  fallback, native state queries and contract checks. Stop when sufficient.
+- When research is in scope, inspect local tools and native host capabilities,
+  then maintained upstream options. State the gap before adding custom logic.
 - When a workflow service must be opened by a browser or client on another
   machine, bind it to `0.0.0.0` and advertise a Tailscale IPv4 address when
   available, otherwise a private LAN IPv4. Never advertise loopback, wildcard,
@@ -98,10 +96,22 @@ using host-specific capabilities.
   a clean primary checkout to fetched main normally; compare HEAD, index and
   status after synchronization. Do not delegate routine cleanup to the Owner.
 
-Use `grilling` only when the user asks to stress-test a plan or decision. Use
-`visual-companion` when seeing a mockup or visual comparison would help the user
-decide. It is optional, and its server must follow the repository's
-authorization and security boundaries.
+## Skill routing
+
+Proceed directly on a clear, ready issue. When a trigger applies, invoke only
+that installed Skill by its native name. Do not recurse or preload the set.
+Respect user-only commands. Report unavailable or denied Skills; reading a file
+is not an invocation and cannot satisfy a required call.
+
+- `rill:brainstorming` for unresolved material product intent.
+- `/rill:grilling` only for a user-requested stress test of a plan or decision
+  (user invocation only).
+- `rill:visual-companion` when a visual comparison helps a decision. Respect
+  project authorization and server security boundaries.
+- `rill:rebuild` only for an approved subsystem replacement.
+- `rill:phase-acceptance` after the authorized children are integrated into a
+  phase candidate. Assess evidence against the owning issue; this does not
+  replace Architect review or Owner acceptance.
 
 ## Result
 
