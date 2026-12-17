@@ -91,13 +91,38 @@ How: how it was implemented and verified.
 
 ## Run the repository checks
 
-Run `just check` before every pull request. It includes both strict host
-validations, all workspace tests, full public and custom Semgrep scans and
-release guards. CI runs the same command; it also checks
-PR messages with `just commits <base-sha> <head-sha>`. Use `just test` for
-the test tier alone. `just evals` runs the separate model-backed suite through
-the host's own evaluator, so it needs a signed-in account and network access
-and is never part of `check`. A failing gate blocks the change.
+Local feedback, hosted verification and independent review answer different
+questions, and none of them replaces another.
+
+- Local hooks give fast staged feedback. The pre-commit hook runs Oxlint and
+  Oxfmt on staged files and commitlint on the message; the pre-push hook runs
+  `just workflow-lint`. They bound the edit loop and cover only the staged
+  inputs.
+- Hosted verification is authoritative for the exact candidate. The hosted
+  `verify` job runs the complete `just check` on the candidate and packages it,
+  CodeQL runs as its own required check, and Semgrep runs inside `just check`.
+  No local run substitutes for that result.
+- Independent review judges what deterministic output cannot prove: whether the
+  behavior, contracts and risk are right. A read-only reviewer that did not
+  implement the candidate returns the reviewed SHA, its findings and its
+  evidence. Hosted CI, a self-review, an Advisor review and an Owner comment
+  are not an independent review.
+
+Before pushing a PR branch, fetch `origin/main` and commit the changes, then
+run the affected native checks and the matching contract tests locally:
+changed sources need `just lint` and `just format-check`, changed types need
+`just typecheck`, and a changed module needs its own
+`bun test test/<file>.test.ts`. A full local `just check` stays mandatory for
+gate, toolchain and release changes and for integrated phase acceptance,
+because those changes can move a check the affected-input subset never reaches.
+
+`just check` is the complete gate: it includes both strict host validations,
+all workspace tests, full public and custom Semgrep scans and release guards.
+Hosted CI runs that same command; it also checks PR messages with
+`just commits <base-sha> <head-sha>`. Use `just test` for the test tier alone.
+`just evals` runs the separate model-backed suite through the host's own
+evaluator, so it needs a signed-in account and network access and is never part
+of `check`. A failing gate blocks the change.
 
 When a gate needs to evolve, state the invariant it protects, reproduce both a
 legitimate case it should accept and a violating case it must reject, then update
@@ -110,10 +135,6 @@ resulting gate changes before delivery.
 
 `README.md` is authored directly. Keep its quick-start commands, badges and
 links current with the repository.
-
-Before pushing a PR branch, fetch `origin/main`, commit the changes, and run
-`just workflow-lint` on Linux. Hosted CI runs the full check on the exact
-candidate; no local run substitutes for it.
 
 ## Pull requests and checks
 

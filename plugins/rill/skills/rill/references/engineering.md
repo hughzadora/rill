@@ -167,6 +167,15 @@ boundary data. Do not add a custom runner or tracker. Actual independent
 consuming-project agent delivery is production acceptance evidence; Rill
 repository checks and install/schema smoke tests are supporting evidence only.
 
+Keep three evidence layers distinct. Local hooks give fast staged feedback on
+the inputs they cover. The required integrated CI check is the authoritative
+complete verification on the exact candidate, and no local run replaces it.
+An independent review judges semantics, correctness and risk that
+deterministic output cannot establish; hosted CI is not an independent review.
+Scale local work to the affected inputs, and keep a full local run of the
+complete check for gate, toolchain and release changes and for integrated
+phase acceptance.
+
 Use actual delivery records to assess time to first usable product, cost per
 accepted feature, rework, corrective Owner interventions and maintenance burden.
 Do not infer repeatability, commercial equivalence or economic benefit from one

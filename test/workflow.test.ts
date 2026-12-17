@@ -64,6 +64,19 @@ for (const [name, contract] of Object.entries(deliveryContracts)) {
   deliveryContracts[name as keyof typeof deliveryContracts] = contract.replace(/\s+/g, " ");
 }
 
+// The three-layer split between local feedback, hosted verification and
+// independent review is owned by these six documents.
+const splitContracts = {
+  agents: deliveryContracts.agents,
+  contributing: deliveryContracts.contributing,
+  handbook: deliveryContracts.handbook,
+  engineering: read(`${skillRoot}/rill/references/engineering.md`).replace(/\s+/g, " "),
+  rillSkill: deliveryContracts.rillSkill,
+  phaseAcceptanceSkill: deliveryContracts.phaseAcceptanceSkill,
+};
+const lefthook = read(`${root}/lefthook.yml`);
+const hostedCi = read(`${root}/.github/workflows/ci.yml`);
+
 test("documentation contracts assign protected squash merge to foreground coordinator", () => {
   for (const contract of Object.values(deliveryContracts)) {
     expect(contract).toContain("foreground primary coordinator");
@@ -115,6 +128,39 @@ test("stale-head protection binds the merge to the reviewed candidate", () => {
   expect(deliveryContracts.phaseAcceptanceSkill).toContain(
     "moved branch cannot replace the reviewed candidate",
   );
+});
+
+test("the staged hook checks run with the repository configuration", () => {
+  expect(lefthook).toContain("bun --bun run oxlint -c .oxlintrc.json {staged_files}");
+  expect(lefthook).toContain("bun --bun run oxfmt --check -c oxfmt.json {staged_files}");
+  expect(lefthook).toContain('run: bun --bun run commitlint --edit "{1}"');
+  expect(lefthook).toContain("run: just workflow-lint");
+});
+
+test("local checks are scoped to affected inputs while hosted verification stays complete", () => {
+  for (const contract of Object.values(splitContracts)) {
+    expect(contract).toContain("staged feedback");
+    expect(contract).toContain("authoritative");
+    expect(contract).toContain("independent review");
+    expect(contract).toContain("gate, toolchain and release changes");
+    expect(contract).toContain("integrated phase acceptance");
+  }
+  expect(deliveryContracts.contributing).not.toContain(
+    "Run `just check` before every pull request",
+  );
+  expect(deliveryContracts.contributing).toContain("full local `just check` stays mandatory");
+  expect(deliveryContracts.contributing).not.toContain("run `just workflow-lint` on Linux");
+  expect(deliveryContracts.contributing).toContain("pre-push hook runs `just workflow-lint`");
+  expect(deliveryContracts.agents).toContain("pre-push hook runs `just workflow-lint`");
+});
+
+test("the hosted gate still runs the complete check on the exact candidate", () => {
+  expect(hostedCi).toContain("Run all repository gates on the exact head");
+  expect(hostedCi).toContain("run: just check");
+  expect(hostedCi).toContain('run: just commits "$BASE" "$HEAD_SHA"');
+  expect(hostedCi).toContain("just release-package");
+  expect(hostedCi).not.toContain("staged feedback");
+  expect(hostedCi).not.toContain("integrated phase acceptance");
 });
 
 test("upstream-derived Skills retain the registered license notices", () => {

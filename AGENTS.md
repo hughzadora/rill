@@ -195,4 +195,12 @@ behavior.
 - Publication is a separate reconciler. It refuses a missing or failing
   exact-SHA verification, an existing tag at the wrong commit, unexpected
   assets, or a non-immutable published release. Matching state is a no-op.
-- Before pushing a PR branch, run `just workflow-lint` on the committed head.
+- Local feedback, hosted verification and independent review are separate
+  layers, and none replaces another. Local hooks give fast staged feedback on
+  the inputs they cover. Before pushing a PR branch, run the affected native
+  checks and their contract tests locally; the pre-push hook runs
+  `just workflow-lint` on the committed head. A full local `just check` stays
+  mandatory for gate, toolchain and release changes and for integrated phase
+  acceptance. Hosted CI runs the complete check on the exact candidate and is
+  the authoritative result; no local run replaces it, and hosted CI is not an
+  independent review.

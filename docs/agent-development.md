@@ -108,6 +108,31 @@ as exact installation pins. Bun remains exact everywhere.
 - `just check` also enforces release mirrors and strict host validation for the
   marketplace and plugin. CodeQL remains an independent required check.
 
+## Local feedback, hosted verification and independent review
+
+Three layers answer three different questions, and no layer replaces another.
+
+1. Local hooks give fast staged feedback. Lefthook runs Oxlint and Oxfmt on
+   staged files before a commit, commitlint on the message, and
+   `just workflow-lint` before a push. They cover only the staged inputs, so
+   they bound the edit loop rather than judge the candidate.
+2. Hosted verification is authoritative for the exact candidate. The `verify`
+   job runs the complete `just check` and packages the candidate, CodeQL runs
+   as its own required check, and Semgrep runs the same scans inside
+   `just check`. No local run substitutes for that result.
+3. Independent review judges what deterministic output cannot prove: whether
+   the behavior, contracts and risk are right. A read-only reviewer that did
+   not implement the candidate returns the reviewed SHA, its findings and its
+   evidence. Hosted CI, a self-review, an Advisor review and an Owner comment
+   are not an independent review.
+
+Local work stays scoped to the affected inputs: run changed sources through
+`just lint` and `just format-check`, changed types through `just typecheck`,
+and a changed module through its own `bun test test/<file>.test.ts`. A full
+local `just check` remains mandatory for gate, toolchain and release changes
+and for integrated phase acceptance, because those changes can move a check
+that the affected-input subset never reaches.
+
 ## Work intake and scope
 
 The [requirements baseline](https://github.com/hughzadora/rill/issues/32)

@@ -67,10 +67,17 @@ and open pull request records. Never consult `rill-archive`.
    and acceptance gap. If an unavailable dependency blocks the child or next
    acceptance action, report `BLOCKED` and name that dependency.
 4. Run or inspect applicable required deterministic gates on the exact
-   candidate. A mandatory gate failure is `CHANGES REQUIRED`; preserve the
-   failed command, output summary, and candidate. Never waive, mask, relabel, or
-   work around a required failure. Rerun only after the candidate or required
-   verification boundary changes.
+   candidate. Keep the three evidence layers distinct: local hooks give fast
+   staged feedback on the inputs they cover, the required hosted check is the
+   authoritative complete verification on the exact candidate, and an
+   independent review judges semantics, correctness and risk that deterministic
+   output cannot establish. Hosted CI is not an independent review, and no
+   local run replaces the hosted gate; a full local check of the complete gate
+   stays mandatory for gate, toolchain and release changes and for integrated
+   phase acceptance. A mandatory gate failure is `CHANGES REQUIRED`; preserve
+   the failed command, output summary, and candidate. Never waive, mask,
+   relabel, or work around a required failure. Rerun only after the candidate or
+   required verification boundary changes.
 5. Inspect integrated behavior and regressions across changed modules and their
    real call paths. Include representative success, invalid input, permission,
    interruption, recovery, and user-facing behavior required by the owning
