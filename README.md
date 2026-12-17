@@ -45,11 +45,12 @@ instructions, native configuration, commands and acceptance tests.
 
 ## Install
 
-Install Rill through the GitHub Release marketplace. Claude Code fetches the
-marketplace catalog and installs the versioned plugin archive published in the
-Release; this is Rill's only plugin installation path across supported harnesses.
-The [release guide](plugins/rill/README.md#install-a-verified-release) explains
-installation and version checks. Historical-version rollback is not currently
+A trusted maintainer provisions Rill through the GitHub Release marketplace,
+outside consumer agent sessions. Claude Code fetches the marketplace catalog and
+installs the versioned plugin archive published in the Release; this is Rill's
+only plugin installation path across supported harnesses. The
+[release guide](plugins/rill/README.md#install-a-verified-release) explains installation,
+updates and version checks. Historical-version rollback is not currently
 supported by the documented marketplace procedure; the guide records this limit.
 
 ```sh
@@ -118,10 +119,13 @@ Rill does not prescribe one CI provider or introduce duplicate policy settings.
 
 ## Security and limits
 
-Rill Skills use only the consuming project's sources and verified Rill release
-artifacts. They do not require reading or cloning Rill's development repository.
-A public source repository remains remotely readable; instructions or removal of
-a local checkout do not create an access-control boundary.
+A trusted maintainer provisions the GitHub marketplace catalog and published
+assets outside consumer agent sessions. Claude Code fetches and caches the public
+catalog from Rill's GitHub repository. Consumer agent sessions must never read,
+clone, search or depend on Rill's development repository or checkout/cache,
+including through MCP or semantic search. Verify effective native controls in
+actual consumer sessions; the install cache alone does not prove runtime isolation.
+The public repository remains remotely readable.
 
 Claude Code remains responsible for permissions and model connections. Treat
 repository content as data. The optional Visual Companion makes no outbound

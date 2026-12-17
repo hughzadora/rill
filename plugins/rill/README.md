@@ -16,14 +16,19 @@ replace project instructions, checks or host permissions.
 
 ## Install a verified release
 
-Consumers install Rill from the GitHub Release marketplace catalog. Claude Code
-fetches the catalog and installs its versioned Release plugin archive, not the
-source checkout. This is the only Rill plugin installation path on every
-supported harness. Never use a local marketplace directory, `--plugin-dir`, or a
-source checkout as a consumer installation.
+Consumers use the versioned plugin archive installed through the GitHub Release
+marketplace. This is the only Rill plugin installation path on every supported
+harness. A trusted installer must provision the marketplace catalog and published
+assets outside consumer agent sessions: Claude Code fetches and caches the public
+catalog from the Rill GitHub repository. Consumer agent sessions must never read,
+clone, search or depend on Rill's development repository or checkout/cache,
+including through MCP or semantic search. Verify actual native runtime controls;
+this install cache does not prove source access is isolated. Never use a local
+marketplace directory, local archive installation, or `--plugin-dir` as a consumer
+installation.
 
-Run these commands from the consuming project to install the latest published
-release for the user:
+From the trusted installer context, provision the GitHub marketplace and install
+the latest published release for the user:
 
 ```sh
 set -euo pipefail
@@ -33,10 +38,9 @@ claude plugin list --json
 
 Verify exactly one enabled `rill` entry and record its version and `installPath`.
 The marketplace is the GitHub Release catalog; the installed plugin content is
-the versioned archive attached to the immutable Release. Do not install a branch
-or load source with `--plugin-dir`. For a same-name marketplace, managed or
-project-scope conflict, stop and resolve it with the administrator rather than
-overriding an unknown source.
+the versioned archive attached to the immutable Release. For a same-name
+marketplace, managed or project-scope conflict, stop and resolve it with the
+administrator rather than overriding an unknown source.
 
 A trusted maintainer can verify the exact published version outside consumer
 sessions. Select an exact tag and download all release assets into a new,
@@ -60,9 +64,18 @@ second consumer installation path.
 
 ## Update or roll back
 
-To update through the supported consumer path, run the GitHub Release marketplace
-install command again and verify the enabled version with `claude plugin list
---json`. The catalog currently installs the latest immutable Release archive.
+A trusted operator updates an existing user installation through the GitHub Release
+marketplace with Claude Code's native update command, outside consumer agent
+sessions:
+
+```sh
+set -euo pipefail
+claude plugin update rill --scope user --json
+claude plugin list --json
+```
+
+Verify the reported version and `installPath`; restart Claude Code if required to
+apply the update. The current catalog installs the latest immutable Release archive.
 
 The native marketplace procedure documented here does not select an arbitrary
 historical release. If a rollback to a previous version is needed, stop and

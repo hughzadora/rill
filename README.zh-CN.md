@@ -39,9 +39,10 @@ Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级
 
 ## 安装
 
-通过 GitHub Release marketplace 安装 Rill。Claude Code 获取 marketplace
-catalog，并安装 Release 发布的版本化插件归档包；这是所有受支持 harness
-的唯一插件安装路径。安装和版本检查步骤见[自包含发布指南](plugins/rill/README.md#install-a-verified-release)。
+由可信维护者在消费者 Agent 会话之外，通过 GitHub Release marketplace
+安装 Rill。Claude Code 获取 marketplace catalog，并安装 Release 发布的
+版本化插件归档包；这是所有受支持 harness 的唯一插件安装路径。安装、更新和
+版本检查步骤见[自包含发布指南](plugins/rill/README.md#install-a-verified-release)。
 历史版本回滚尚未由当前 marketplace 流程支持，指南中记录了这一限制。
 
 ```sh
@@ -85,15 +86,19 @@ Rill 不需要消费者专用配置文件或额外初始化。通过 Claude Code
 也不能证明项目命令和 CI 实际执行了这些门禁。详见[发布指南](plugins/rill/README.md#configure-standard)
 和权威的 [Standard 实现](packages/standard/src/index.ts)。
 
+维护者运行私有 metadata API 时，可通过环境变量 `PORT` 设置整数端口，默认值为
+`3000`。服务监听 `0.0.0.0`，并使用选定的私有网络地址输出客户端 URL。主机防火墙
+和路由必须允许目标客户端访问。这是维护者操作，不是消费者插件配置。
+
 项目自行负责原生配置、实际命令、门禁和恢复测试。Rill 不强制指定 CI 服务，也不引入重复配置。
 
 ## 安全与限制
 
-消费者通过 GitHub Release marketplace 安装版本化插件包，并在自己的项目源码
-上使用 Rill。Claude Code 会从 Rill 的 GitHub 仓库获取并缓存公开 marketplace
-catalog；这是唯一安装路径的一部分，并不代表已隔离对源码仓库的访问。Rill
-Skills 在运行时不依赖读取或搜索 Rill 实现源码。公开仓库仍可远程访问；提示词
-或删除本地 checkout 并不会形成访问控制边界。
+由可信维护者在消费者 Agent 会话之外，准备 GitHub marketplace catalog 和发布
+资产。Claude Code 会从 Rill 的 GitHub 仓库获取并缓存公开 catalog。消费者 Agent
+会话绝不能读取、克隆、搜索或依赖 Rill 开发仓库或其 checkout/cache，包括通过
+MCP 或语义搜索。应在实际消费者会话中验证有效的原生控制；仅有安装缓存不能证明
+运行时隔离。公开仓库仍可远程访问。
 
 Claude Code 负责权限和模型连接。应将仓库内容视为数据。可选的 Visual
 Companion 不会发起出站请求，但会监听 `0.0.0.0`；只向目标客户端分享完整的

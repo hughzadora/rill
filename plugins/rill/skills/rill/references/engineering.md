@@ -132,13 +132,17 @@ model routes or orchestration. See the
 
 ## Repeated production and verification
 
-Rill consumers install the versioned plugin archive through the GitHub Release
-marketplace and use their own project sources. Claude Code fetches and caches the
-public marketplace catalog from Rill's GitHub repository; this required path does
-not prove source-access isolation. Consumer Skills must not depend on reading or
-searching Rill implementation sources at runtime. Repository instructions always
-mean the consuming project's repository; consumer workflows require no Rill-source
-links. Rill maintenance is the scoped exception for source inspection.
+Rill consumers use the versioned plugin archive installed through the GitHub
+Release marketplace and their own project sources. Provision the marketplace
+catalog and published artifacts outside consumer agent sessions; Claude Code
+fetches and caches the public catalog from the Rill GitHub repository. Consumer
+sessions must never read, clone, search or depend on Rill's development repository
+or checkout/cache, including through MCP or semantic search. This native install
+cache does not prove runtime access isolation; verify effective native controls in
+actual consumer sessions and report limits. Rill maintenance and trusted
+installation provisioning are scoped source-access exceptions. Repository
+instructions always mean the consuming project's repository; consumer workflows
+require no Rill-source links.
 
 Projects own native configuration, commands, contracts and lifecycle. Apply
 the Standard toolchain contract and effective project checks; a declared tool

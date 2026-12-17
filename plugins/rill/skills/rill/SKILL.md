@@ -12,18 +12,20 @@ When creating or materially changing product documentation, follow the
 starting points, not additional authorities.
 
 Read [engineering policy](references/engineering.md) and the consuming
-project's own instructions. Rill consumers install the versioned plugin archive
-through the GitHub Release marketplace and work from their own project sources.
-Claude Code fetches and caches the public marketplace catalog from Rill's GitHub
-repository; this required distribution behavior does not prove source-access
-isolation. Consumer Skills must not depend on reading or searching Rill
-implementation sources at runtime. Repository instructions always mean the
-consuming project's repository; no Rill-source links are required. Actual
-independent consuming-project agent delivery is production acceptance evidence;
-Rill checks and install/schema smoke tests are supporting evidence only. Rill
-maintenance is the scoped exception for source inspection. Load the
-[Claude Code adapter](../../adapters/claude-code.md) when using host-specific
-capabilities.
+project's own instructions. Rill consumers use the versioned plugin archive
+installed through the GitHub Release marketplace and work from their own project
+sources. Provision the marketplace catalog and published assets outside consumer
+agent sessions; Claude Code fetches and caches the public catalog from Rill's GitHub
+repository. Consumer sessions must never read, clone, search or depend on Rill's
+development repository or checkout/cache, including through MCP or semantic search.
+This install cache does not prove runtime access isolation; verify effective native
+controls in actual consumer sessions and report limits. Repository instructions
+always mean the consuming project's repository; no Rill-source links are required.
+Actual independent consuming-project agent delivery is production acceptance
+evidence; Rill checks and install/schema smoke tests are supporting evidence only.
+Rill maintenance and trusted installation provisioning are scoped source-access
+exceptions. Load the [Claude Code adapter](../../adapters/claude-code.md) when
+using host-specific capabilities.
 
 ## Work
 

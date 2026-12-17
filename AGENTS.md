@@ -22,15 +22,19 @@ Rill ships an agent engineering workflow as a single Claude Code plugin and the
 documentation platform. Do not create a custom module runtime, registry, plugin
 manager, service, task database, or release platform.
 
-Rill consumers install the versioned plugin archive through the GitHub Release
-marketplace and use their own project sources. Claude Code fetches and caches the
-public marketplace catalog from the Rill GitHub repository; this is part of the
-required installation path, not proof of source-access isolation. Consumer Skills
-must not depend on reading or searching Rill implementation sources at runtime;
-their repository instructions always mean the consuming project's repository.
-Rill maintenance is the scoped exception for source inspection. Actual independent
-consuming-project agent delivery is production acceptance evidence. Repository
-checks and install/schema smoke tests are supporting evidence only.
+Rill consumers use only the versioned plugin archive installed through the GitHub
+Release marketplace and their own project sources. Provision the marketplace
+catalog and published artifacts outside consumer agent sessions: Claude Code
+fetches and caches the public catalog from the Rill GitHub repository. Consumer
+sessions must never read, clone, search or depend on Rill's development repository
+or its checkout/cache, including through MCP or semantic search. This native install
+cache is not evidence that the runtime boundary is enforced; verify effective
+native access controls in actual consumer sessions, and report limitations. Rill
+maintenance and trusted installation provisioning are scoped exceptions for
+source access. Consumer Skills' repository instructions always mean the
+consuming project's repository. Actual independent consuming-project agent
+delivery is production acceptance evidence; repository checks and install/schema
+smoke tests are supporting evidence only.
 
 The root README is the shared discovery entry point for people and agents. Edit
 `README.md` directly. Decisions, scope, acceptance, and evidence live in GitHub
