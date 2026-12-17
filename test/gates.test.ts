@@ -14,11 +14,11 @@ const MAX_VERIFIABLE_COMPLEXITY_LIMIT = 1000;
 
 type ComplexityConfig = { rules: Record<string, [{ max?: unknown }, { max?: unknown }]> };
 
-// Oxlint reads the gate configuration as JSONC (its Rust json_strip_comments
-// pass runs before parsing), so the reader must accept the same dialect:
-// `//`, `/* */` and `#` comments plus trailing commas. A stricter reader would
-// reject a gate configuration that the gate itself runs. The JavaScript reader
-// does not strip `#` comments, so they are removed here.
+// Oxlint's measured configuration syntax includes `//`, `/* */` and `#` line
+// comments plus trailing commas, while values remain strict JSON. Strip hash
+// comments explicitly because strip-json-comments does not handle them, then
+// let it handle the other forms. Regression cases verify each form against the
+// pinned binary and confirm that `#` inside strings is preserved.
 //
 // Every comment form is recognized in one pass, and only the `#` ones are
 // removed. Recognizing the others keeps a `#` inside a `//` or `/* */`
@@ -235,6 +235,9 @@ test("the gate reader and Oxlint agree on a configuration with a hash in a strin
   const text = jsoncGateConfig(JSONC_FIXTURE_LIMIT, null, false).replace(
     /"\$schema": "[^"]*"/,
     '"$schema": "https://example.test/schema#v1"',
+  );
+  expect((parseGateConfig(text) as { $schema?: string }).$schema).toBe(
+    "https://example.test/schema#v1",
   );
   assertGateConfigAgreement(text, JSONC_FIXTURE_LIMIT);
 });
