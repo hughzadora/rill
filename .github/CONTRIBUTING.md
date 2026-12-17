@@ -57,16 +57,12 @@ pinned `uv` and `just` on PATH; install the bootstrap versions above. See the
 
    ```sh
    git fetch origin main
-   git switch -c feature/<scope> origin/main
-   ```
-
-3. Use one linked worktree per concurrent task, so no two writers share a
-   checkout:
-
-   ```sh
-   git fetch origin main
    git worktree add ../<scope>-wt -b feature/<scope> origin/main
    ```
+
+3. Use the absolute task checkout for writes and Git operations. Verify its
+   root and branch; record primary checkout HEAD, index and status before work.
+   Never use ref-only updates to advance a checked-out branch.
 
 4. Keep each change independently testable. Do not stack unmerged work on one
    branch, and do not widen scope past the owning issue. New work gets a new
@@ -163,16 +159,17 @@ printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
 ```
 
 The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
-and the `main` ruleset admits squash merges only. After the independent `/advisor`
+and the `main` ruleset admits squash merges only. After any issue-required independent
 review is recorded, hand the merge to GitHub so it waits for the required checks
 instead of polling them by hand:
 
 ```sh
-gh pr merge <number> --squash --auto --match-head-commit <reviewed sha> \
+gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
   --subject "<linted title>" --body-file squash-message.txt
 ```
 
-`--match-head-commit` fails the merge if the branch moved after review. The
+`--match-head-commit` fails the merge if the branch moved after the candidate was
+selected. The
 repository already deletes the remote branch on merge, so drop the local
 worktree and branch yourself afterwards.
 
@@ -183,7 +180,11 @@ gate, not each child issue.
 
 ## After merge
 
-Clean up immediately, before starting the next issue:
+Clean up immediately, before starting the next issue. Compare primary checkout
+HEAD, index and status with preflight. Preserve unexpected changes and diagnose
+before proceeding. If clean, synchronize with a normal fast-forward merge from
+fetched origin/main and verify the resulting tree and status. Do not move its
+ref alone.
 
 ```sh
 git worktree remove <path>   # the merged task's worktree

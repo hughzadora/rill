@@ -12,7 +12,7 @@
 
 > 本文是英文版 README.md 的镜像翻译，内容如有出入以英文版为准。
 >
-> 一套面向 Claude Code 的证据驱动工程工作流：直接处理边界明确的工作，先研究新能力，再实现并验证结果。
+> 一套面向可重复 Agent 软件生产的可移植基线：以一致的质量门禁、精心设计的产品体验和适度验证交付可用的商业级软件。
 
 ## 安装
 
@@ -37,7 +37,9 @@ claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
 ## Rill 是什么
 
 Rill 是 Claude Code 插件和 `@rill/standard` 软件包。它的技能用于引导工程
-判断；工具权限和执行仍由 Claude Code 控制。
+判断；工具权限和执行仍由 Claude Code 控制。目标是在非技术 Owner 和有限资源的约束下，
+实现可重复的纯 Agent 与单 Agent 交付，而不是照搬大型企业的组织流程。Standard 声明最低工具链，
+Skills 引导产品与工程判断。实际项目拥有自己的配置、质量门禁和验收。
 
 - 清晰且边界明确的改动直接进行，并运行适当的检查。
 - 新能力先研究仓库、宿主原生能力和维护中的上游方案。只有存在明确缺口时

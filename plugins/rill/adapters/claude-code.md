@@ -15,7 +15,8 @@
 - When an operation is blocked, identify whether the boundary is host
   permissions, tool registration, or GitHub authorization. Never bypass a native
   denial; report the exact blocker.
-- Use the configured local `/advisor` for independent review. If it is
+- Use the configured local `/advisor` when the issue requires
+  independent review. If it is
   unavailable, report the missing review; do not substitute self-review or claim
   it ran. This is separate from any owner-arranged Architect review.
 - For consequential work, use the fresh-session role recipes and native

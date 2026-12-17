@@ -10,8 +10,9 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> An evidence-led engineering workflow for Claude Code. Handle bounded work
-> directly, research new capabilities before building, and verify the result.
+> A portable baseline for repeatable, agent-operated software production.
+> Deliver usable commercial-grade products with consistent quality gates,
+> deliberate product craft and proportionate verification.
 
 ## Install
 
@@ -38,7 +39,11 @@ Rill's other skills.
 
 Rill is a Claude Code plugin and the `@rill/standard` package. Its skills
 guide engineering judgment; Claude Code remains responsible for tool
-permissions and execution.
+permissions and execution. The goal is repeatable pure-agent and solo-agent
+delivery for a nontechnical product Owner with limited resources, not a
+copy of an enterprise organization. Standard declares the minimum toolchain;
+Skills guide product and engineering judgment. Actual projects own their
+configuration, gates and acceptance.
 
 - Clear, bounded changes proceed directly and get an appropriate check.
 - New capabilities begin with repository, native-host, and maintained-upstream

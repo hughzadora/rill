@@ -1,8 +1,9 @@
 # Rill
 
-Rill gives Claude Code a practical engineering workflow: handle clear changes
-directly, research unfamiliar capabilities before building, and verify the
-result.
+Rill gives Claude Code a portable production baseline: handle bounded work
+directly, research unfamiliar capabilities before building, and verify actual
+product outcomes with consistent, proportionate quality gates. It targets
+repeatable pure-agent and solo-agent delivery, not bespoke process per project.
 
 ## Install
 
