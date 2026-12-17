@@ -138,8 +138,8 @@ catalog and published artifacts outside consumer agent sessions; Claude Code
 fetches and caches the public catalog from the Rill GitHub repository. Consumer
 sessions must never read, clone, search or depend on Rill's development repository
 or checkout/cache, including through MCP or semantic search. This native install
-cache does not prove runtime access isolation; verify effective native controls in
-actual consumer sessions and report limits. Rill maintenance and trusted
+cache does not prove runtime access isolation; verify native controls in actual
+consumer sessions and report limits. Rill maintenance and trusted
 installation provisioning are scoped source-access exceptions. Repository
 instructions always mean the consuming project's repository; consumer workflows
 require no Rill-source links.
