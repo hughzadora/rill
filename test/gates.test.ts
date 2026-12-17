@@ -18,12 +18,16 @@ type ComplexityConfig = { rules: Record<string, [{ max?: unknown }, { max?: unkn
 // pass runs before parsing), so the reader must accept the same dialect:
 // `//`, `/* */` and `#` comments plus trailing commas. A stricter reader would
 // reject a gate configuration that the gate itself runs. The JavaScript reader
-// does not strip `#` comments, so they are removed here. String literals are
-// matched as a whole, which keeps a `#` inside a value, as the gate keeps it.
-const HASH_COMMENT = /"(?:[^"\\]|\\.)*"|#[^\n]*/g;
+// does not strip `#` comments, so they are removed here.
+//
+// Every comment form is recognized in one pass, and only the `#` ones are
+// removed. Recognizing the others keeps a `#` inside a `//` or `/* */`
+// comment, and a quote inside a `//` comment, from changing what is stripped.
+// The remaining `//` and `/* */` comments are removed by the reader below.
+const GATE_COMMENT = /"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*/g;
 
 function stripHashComments(text: string) {
-  return text.replace(HASH_COMMENT, (match) => (match.startsWith("#") ? "" : match));
+  return text.replace(GATE_COMMENT, (match) => (match.startsWith("#") ? "" : match));
 }
 
 function parseGateConfig(text: string): unknown {
@@ -205,12 +209,16 @@ function assertGateConfigAgreement(text: string, limit: number) {
 }
 
 // Every comment style and the trailing comma that the pinned Oxlint's
-// configuration pass accepts must be readable here as well.
+// configuration pass accepts must be readable here as well. The last two cases
+// carry a `#` inside another comment and a quote inside a line comment, because
+// both change what a reader that strips `#` comments has to recognize.
 const JSONC_DIALECT_CASES: [string, string | null, boolean][] = [
   ["a line comment", "// Fixture: the gate configuration accepts JSONC comments.", false],
   ["a block comment", "/* Fixture: the gate configuration accepts JSONC comments. */", false],
   ["a hash comment", "# Fixture: the gate configuration accepts JSONC comments.", false],
   ["a trailing comma", null, true],
+  ["a hash inside a block comment", "/* see issue #42 */", false],
+  ["a hash after a quote in a line comment", '// a " b\n  # real hash', false],
 ];
 
 test.each(JSONC_DIALECT_CASES)(
