@@ -45,7 +45,12 @@ When instructions appear to conflict, use this order:
 The Architect owns research, architecture, product contracts, acceptance design,
 parent planning and executable child issues. The Owner owns product intent,
 budget, exceptional risk and final product acceptance. Delivery agents implement
-ready issues, diagnose bounded defects, test and deliver autonomously.
+ready issues, diagnose bounded defects, test and deliver autonomously. A restricted
+builder or reviewer fixture is a least-privilege test role, not the end-to-end
+Delivery Agent and has no release or merge authority. The assigned Delivery Agent
+retains standing authority for routine child PR merge and release within approved
+scope, subject to native permissions, required checks, independent review and
+branch protection.
 
 Before starting, read the parent, assigned issue, current main, open PRs and
 native dependencies. Require exact paths, ordered edits, contracts, checks,
@@ -55,12 +60,13 @@ to solve technical design. Pause affected work for contract or architecture
 deviations, weakened safety or gates, irreversible migration, extra spend or
 protected settings. Continue unaffected authorized work.
 
-Use Claude Code's native `AskUserQuestion` interface for every necessary Owner
-input, decision, or authorization. Ask only when the answer changes intent,
+Use the current host's native interactive question interface for every necessary
+Owner input, decision, or authorization. Ask only when the answer changes intent,
 acceptance, consequential risk, or authorization. Do not end a development turn
-to wait for an answer; resume in the same session after it arrives. If the native
-question interface is unavailable, report that exact limitation and pause only
-the dependent work without assuming an answer or consent.
+to wait for an answer; resume in the same session after it arrives. If the host's
+native question interface is unavailable, report that exact limitation and pause
+only the dependent work without assuming an answer or consent. Host-specific
+question tools and their invocation belong in the relevant adapter instructions.
 
 The assigned parent issue is the delivery boundary for the active development
 session. Continue through all unblocked child issues, required verification,
@@ -72,7 +78,16 @@ restrictions.
 
 Routine child PRs, squash merges and automatic releases are standing-authorized
 when required native checks and issue-specific independent review pass. No
-per-child Architect or Owner approval. Do not claim policy is native enforcement.
+per-child Architect or Owner approval. Before declaring delivery blocked, inspect
+the actual session's registered tools and effective native permissions, GitHub
+authorization, required checks and ruleset. Distinguish an observed native denial
+or GitHub rejection from an Advisor assertion or other advisory text; advisory
+statements alone do not establish a prohibition. If the delivery session has the
+required tools and authorization and native protections permit the operation,
+perform the approved merge. If a genuine higher-priority restriction, native
+denial or GitHub rejection blocks it, preserve the exact command and result and
+do not bypass, route around, or delegate past that boundary. Do not claim policy
+is native enforcement.
 
 Before every Owner-facing completion claim, invoke the configured native Advisor
 for genuine independent review of actual results, exact candidate, required

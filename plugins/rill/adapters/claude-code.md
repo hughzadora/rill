@@ -13,9 +13,18 @@
 - Keep one host-native task aligned with each active GitHub issue and show
   meaningful progress. Reconcile it at delivery; the issue and PR remain the
   durable record.
-- When an operation is blocked, identify whether the boundary is host
-  permissions, tool registration, or GitHub authorization. Never bypass a native
-  denial; report the exact blocker.
+- Before classifying an operation as blocked, inspect the actual session's
+  registered tools, effective native permissions, GitHub authorization, required
+  checks, and ruleset. Distinguish an observed native denial or authorization
+  failure from an Advisor statement or other advisory text; advisory text alone
+  does not establish a prohibition. Restricted builder and reviewer fixtures
+  deliberately lack delivery authority and do not define permissions for the
+  assigned end-to-end Delivery Agent. If the actual delivery session has the
+  required tools and authorization and native protections permit the operation,
+  continue the normal approved delivery. If a genuine higher-priority restriction,
+  native permission denial, or GitHub rejection blocks it, preserve the exact
+  command, tool result, and relevant permission/check evidence; never bypass,
+  route around, or delegate past that boundary.
 - Before every Owner-facing completion claim, use the configured native Advisor
   for genuine independent review of the actual result, exact candidate, checks,
   outstanding work and cleanup. Resolve blocking findings and obtain a new review
