@@ -24,12 +24,15 @@
   failure from an Advisor statement or other advisory text; advisory text alone
   does not establish a prohibition. Restricted builder and reviewer fixtures
   deliberately lack delivery authority and do not define permissions for the
-  assigned end-to-end Delivery Agent. If the actual delivery session has the
-  required tools and authorization and native protections permit the operation,
-  continue the normal approved delivery. If a genuine higher-priority restriction,
-  native permission denial, or GitHub rejection blocks it, preserve the exact
-  command, tool result, and relevant permission/check evidence; never bypass,
-  route around, or delegate past that boundary.
+  assigned end-to-end Delivery Agent. The foreground primary coordinator owns
+  routine PR squash merges, release verification and cleanup. Background
+  implementers and reviewers return the PR number, exact full head SHA, review
+  evidence, findings and cleanup ownership; they do not merge. Preserve
+  `--match-head-commit` for stale-head protection. If a genuine higher-priority
+  restriction, native permission denial, or GitHub rejection blocks the foreground
+  merge, preserve the exact command, tool result, and relevant permission/check
+  evidence; retain the reviewed PR and report the exact blocker, without
+  delegation around that boundary.
 - Before every Owner-facing completion claim, use the configured native Advisor
   for genuine independent review of the actual result, exact candidate, checks,
   outstanding work and cleanup. Resolve blocking findings and obtain a new review
@@ -41,7 +44,8 @@
   permissions. Researchers and reviewers are read-only; restricted builders may
   write only in the assigned task workspace and have no merge or release
   authority. These fixtures are distinct from the assigned, authorized end-to-end
-  Delivery Agent, who uses native protected PR merge and release. Verify the
-  actual session capabilities; prompts, worktrees and role names do not establish
-  isolation. Preserve exact denial evidence and never bypass a real native or
-  hosted restriction.
+  Delivery Agent. The foreground primary coordinator uses native protected PR
+  merge and release; a background Delivery Agent returns evidence and has no merge
+  authority. Verify the actual session capabilities; prompts, worktrees and role
+  names do not establish isolation. Preserve exact denial evidence and never
+  bypass a real native or hosted restriction.

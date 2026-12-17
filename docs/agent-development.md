@@ -142,7 +142,12 @@ observations, not empty PRs or new releases.
 2. Verify the candidate, including failure and recovery. Require `verify` and
    `analyze (javascript-typescript)` on the exact PR head and any independent
    review specified by the issue. A hosted check is not an independent review.
-   Squash the reviewed head without waiting for per-child Architect approval.
+   The foreground primary coordinator owns the squash merge. A background
+   implementer or reviewer returns the PR number, exact full head SHA, review
+   evidence, findings and cleanup ownership to the foreground; it never merges.
+   Preserve `--match-head-commit` so a stale head cannot be merged. If the actual
+   foreground merge is denied, record the exact denial and stop without delegation
+   around it.
 3. Confirm the merged PR's head and merge SHA, first-parent history, issue
    closure and exact immutable release. If publication fails, use the existing
    reconciler. Never reset `main`, move a published tag or replace assets.
@@ -163,10 +168,12 @@ boundaries. Restricted builder and reviewer fixtures are least-privilege test
 roles: the researcher and reviewer expose read-only tools, while the builder
 writes only in a task-owned fixture or worktree and has no release or merge
 authority. These restricted fixture settings must not be applied to the assigned
-end-to-end Delivery Agent. That Delivery Agent retains standing authority for
-routine child PR merge and release within approved scope, subject to the actual
-session's native permissions, GitHub authorization, required checks, independent
-review and branch protection.
+end-to-end Delivery Agent. The foreground primary coordinator owns routine child
+PR squash merge, release verification and cleanup, subject to its actual session's
+native permissions, GitHub authorization, required checks, independent review and
+branch protection. If no authorized foreground coordinator is available or its
+merge is denied, retain the reviewed PR and report the exact blocker; never
+transfer the merge to a background agent.
 
 Before treating delivery as blocked, inspect tool registration and the effective
 native permissions of the actual interactive delivery session, then check GitHub
