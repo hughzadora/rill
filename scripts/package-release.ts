@@ -100,12 +100,6 @@ try {
     data.version = version;
     writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
   }
-  const marketplacePath = join(root, marketplaceRoot, "marketplace.json");
-  const marketplace = JSON.parse(readFileSync(marketplacePath, "utf8")) as {
-    plugins: Array<{ source: string | { source: string; url: string } }>;
-  };
-  marketplace.plugins[0]!.source = `./${plugin}`;
-  writeFileSync(marketplacePath, JSON.stringify(marketplace, null, 2) + "\n");
   const lock = join(root, lockfile);
   const data = Bun.JSON5.parse(readFileSync(lock, "utf8")) as {
     workspaces: Record<string, { version: string }>;
