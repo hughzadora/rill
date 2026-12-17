@@ -3,51 +3,111 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import stripJsonComments from "strip-json-comments";
 
 const ROOT = process.cwd();
+const COMPLEXITY_RULE = "eslint/complexity";
+// Every fixture branch raises the function's complexity by one above its
+// baseline of 1, so a configured limit of N needs N - 1 branches. A limit
+// beyond this bound cannot be verified by running the fixtures.
 const MAX_VERIFIABLE_COMPLEXITY_LIMIT = 1000;
 
-function readComplexityLimit(parsed: unknown) {
-  const rules = (parsed as { rules?: Record<string, { max?: unknown }[]> }).rules;
-  const limit = rules?.["eslint/complexity"]?.[1]?.max;
-  if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
-    throw new Error("eslint/complexity max must be a positive finite integer");
+type ComplexityConfig = { rules: Record<string, [{ max?: unknown }, { max?: unknown }]> };
+
+// Oxlint reads the gate configuration as JSONC (its Rust json_strip_comments
+// pass runs before parsing), so the reader must accept the same dialect:
+// comments and trailing commas. A stricter reader would reject a gate
+// configuration that the gate itself runs.
+function parseGateConfig(text: string): unknown {
+  return JSON.parse(stripJsonComments(text, { trailingCommas: true }));
+}
+
+// The lookup is shape-safe: a severity-only rule, a rule without options and
+// a missing rule each fail with the helper's own message instead of a
+// TypeError from an unguarded property access.
+function complexityRuleOptions(parsed: unknown) {
+  const rules = (parsed as { rules?: Record<string, unknown> } | null | undefined)?.rules;
+  const rule = rules?.[COMPLEXITY_RULE];
+  if (rule === undefined) {
+    throw new Error(`${COMPLEXITY_RULE} rule is missing from the gate configuration`);
   }
-  // The fixtures below generate one branch per unit of complexity, so a limit
-  // beyond this bound cannot be verified by running them.
+  const options = Array.isArray(rule) ? rule[1] : undefined;
+  if (options === null || typeof options !== "object") {
+    throw new Error(`${COMPLEXITY_RULE} rule must configure a max option`);
+  }
+  return options as { max?: unknown };
+}
+
+function readComplexityLimit(parsed: unknown) {
+  const limit = complexityRuleOptions(parsed).max;
+  if (limit === undefined) {
+    throw new Error(`${COMPLEXITY_RULE} rule must configure a max option`);
+  }
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
+    throw new Error(`${COMPLEXITY_RULE} max must be a positive finite integer`);
+  }
   if (limit > MAX_VERIFIABLE_COMPLEXITY_LIMIT) {
     throw new Error(
-      `eslint/complexity max ${limit} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
+      `${COMPLEXITY_RULE} max ${limit} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
     );
   }
   return limit;
 }
 
 const complexityConfig = readFileSync(join(ROOT, ".oxlintrc.json"), "utf8");
-const complexityLimit = readComplexityLimit(JSON.parse(complexityConfig));
+const complexityLimit = readComplexityLimit(parseGateConfig(complexityConfig));
 
 test.each([0, -1, 1.5, Number.POSITIVE_INFINITY, "10", null])(
   "complexity configuration rejects invalid max %p",
   (max) => {
-    const config = JSON.parse(complexityConfig);
-    config.rules["eslint/complexity"][1].max = max;
+    const config = parseGateConfig(complexityConfig) as ComplexityConfig;
+    config.rules[COMPLEXITY_RULE][1].max = max;
     expect(() => readComplexityLimit(config)).toThrow(
-      "eslint/complexity max must be a positive finite integer",
+      `${COMPLEXITY_RULE} max must be a positive finite integer`,
     );
   },
 );
 
+const INVALID_RULE_SHAPES: [string, unknown, string][] = [
+  ["a missing rule", {}, `${COMPLEXITY_RULE} rule is missing from the gate configuration`],
+  [
+    "a severity-only rule",
+    { rules: { [COMPLEXITY_RULE]: "error" } },
+    `${COMPLEXITY_RULE} rule must configure a max option`,
+  ],
+  [
+    "a rule without options",
+    { rules: { [COMPLEXITY_RULE]: ["error"] } },
+    `${COMPLEXITY_RULE} rule must configure a max option`,
+  ],
+  [
+    "options without max",
+    { rules: { [COMPLEXITY_RULE]: ["error", {}] } },
+    `${COMPLEXITY_RULE} rule must configure a max option`,
+  ],
+];
+
+test.each(INVALID_RULE_SHAPES)("complexity configuration rejects %s", (_label, config, message) => {
+  expect(() => readComplexityLimit(config)).toThrow(message);
+});
+
+test("complexity configuration rejects a missing configuration", () => {
+  expect(() => readComplexityLimit(null)).toThrow(
+    `${COMPLEXITY_RULE} rule is missing from the gate configuration`,
+  );
+});
+
 test("complexity configuration accepts the verifiable fixture limit", () => {
-  const config = JSON.parse(complexityConfig);
-  config.rules["eslint/complexity"][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT;
+  const config = parseGateConfig(complexityConfig) as ComplexityConfig;
+  config.rules[COMPLEXITY_RULE][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT;
   expect(readComplexityLimit(config)).toBe(MAX_VERIFIABLE_COMPLEXITY_LIMIT);
 });
 
 test("complexity configuration rejects a limit beyond the verifiable fixture limit", () => {
-  const config = JSON.parse(complexityConfig);
-  config.rules["eslint/complexity"][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1;
+  const config = parseGateConfig(complexityConfig) as ComplexityConfig;
+  config.rules[COMPLEXITY_RULE][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1;
   expect(() => readComplexityLimit(config)).toThrow(
-    `eslint/complexity max ${MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
+    `${COMPLEXITY_RULE} max ${MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
   );
 });
 
@@ -59,15 +119,18 @@ function complexityFixture(branchCount: number) {
   return `export function choose(value: number) {\n${branches.join("\n")}\n  return value;\n}\n`;
 }
 
-function runOxlint(source: string) {
+function runOxlint(source: string, configPath = join(ROOT, ".oxlintrc.json")) {
   const root = mkdtempSync(join(tmpdir(), "rill-complexity-"));
   const file = join(root, "fixture.ts");
   writeFileSync(file, source);
   try {
     return spawnSync(
       process.execPath,
-      [join(ROOT, "node_modules/.bin/oxlint"), "-c", join(ROOT, ".oxlintrc.json"), file],
-      { cwd: root, encoding: "utf8" },
+      [join(ROOT, "node_modules/.bin/oxlint"), "-c", configPath, file],
+      {
+        cwd: root,
+        encoding: "utf8",
+      },
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -86,6 +149,48 @@ test("complexity rule rejects a function above the configured limit", () => {
   expect(result.error).toBeUndefined();
   expect(result.status).not.toBe(0);
   expect(result.stdout + result.stderr).toContain("eslint(complexity)");
+});
+
+// The gate configuration the repository actually runs, rewritten with a
+// smaller complexity limit and with JSONC syntax the pinned Oxlint accepts.
+const JSONC_FIXTURE_LIMIT = 2;
+
+function jsoncGateConfig(limit: number) {
+  const parsed = parseGateConfig(complexityConfig) as {
+    rules: Record<string, unknown>;
+  };
+  const body = JSON.stringify(
+    {
+      ...parsed,
+      rules: { ...parsed.rules, [COMPLEXITY_RULE]: ["error", { max: limit }] },
+    },
+    null,
+    2,
+  );
+  const inner = body.slice(1, -1).replace(/^\n/, "").trimEnd();
+  return `{\n  // Fixture: the gate configuration accepts JSONC comments.\n${inner},\n}\n`;
+}
+
+test("the gate reader and Oxlint agree on a commented configuration", () => {
+  const text = jsoncGateConfig(JSONC_FIXTURE_LIMIT);
+  expect(readComplexityLimit(parseGateConfig(text))).toBe(JSONC_FIXTURE_LIMIT);
+
+  const root = mkdtempSync(join(tmpdir(), "rill-complexity-jsonc-"));
+  const configPath = join(root, ".oxlintrc.json");
+  writeFileSync(configPath, text);
+  try {
+    const compliant = runOxlint(complexityFixture(JSONC_FIXTURE_LIMIT - 1), configPath);
+    expect(compliant.error).toBeUndefined();
+    expect(compliant.status).toBe(0);
+    expect(compliant.stdout + compliant.stderr).not.toContain("eslint(complexity)");
+
+    const overLimit = runOxlint(complexityFixture(JSONC_FIXTURE_LIMIT), configPath);
+    expect(overLimit.error).toBeUndefined();
+    expect(overLimit.status).not.toBe(0);
+    expect(overLimit.stdout + overLimit.stderr).toContain("eslint(complexity)");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("Knip reports an unused source file with the repository config", () => {
