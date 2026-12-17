@@ -72,6 +72,9 @@ test("documentation contracts assign protected squash merge to foreground coordi
   expect(deliveryContracts.contributing).toContain(
     "gh pr merge <number> --squash --auto --match-head-commit <candidate sha>",
   );
+  expect(deliveryContracts.contributing).toContain(
+    "independent review passes on the exact candidate with no unresolved material findings",
+  );
   expect(deliveryContracts.agents).toContain("release verification");
   expect(deliveryContracts.agents).toContain("owns cleanup");
   expect(deliveryContracts.handbook).toContain("release verification");

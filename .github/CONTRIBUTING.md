@@ -179,10 +179,10 @@ coordinator owns the merge. A background implementer or reviewer returns the PR
 number, exact full head SHA, review evidence, findings, and cleanup ownership to
 that coordinator; it does not merge or delegate around an actual denial. If no
 authorized foreground coordinator is available or its merge is denied, retain the
-reviewed PR and report the exact blocker. After any issue-required independent
-review is recorded, the foreground coordinator hands
-the merge to GitHub so it waits for required checks instead of polling them by
-hand:
+reviewed PR and report the exact blocker. After an issue-required independent
+review passes on the exact candidate with no unresolved material findings, the
+foreground coordinator hands the merge to GitHub so it waits for required checks
+instead of polling them by hand:
 
 ```sh
 gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
