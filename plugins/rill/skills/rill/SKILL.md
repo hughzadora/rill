@@ -51,9 +51,26 @@ host-specific capabilities.
 - Preserve unrelated work and native permission boundaries. Verify writes and
   uncertain outcomes before retrying. Own routine recovery and cleanup within
   authorized scope.
-- Persist material decisions and evidence in the owning issue or PR. Distinguish
+- Treat the Issue as the requirements/authorization record and the PR as the
+  change/delivery evidence record. Before work or resumption, read the full
+  Issue body and comments and the linked PR conversation, reviews and unresolved
+  review threads. Reconcile later Owner decisions before acting. Update the
+  Issue body when requirements change; preserve comments as decision history.
+  Put implementation conclusions, verification, review findings, limitations
+  and recovery in the PR. Do not copy them into the Issue. For evidence-only
+  work with no PR, use the owning Issue comment or linked native artifact.
+- Persist material decisions and evidence in the owning records. Distinguish
   proposed, implemented, verified, independently reviewed, accepted and
   published.
+
+## Verification layers
+
+Local hooks provide fast feedback on staged inputs. Hosted verification is the
+authoritative complete check on the exact candidate. Independent review assesses
+semantics and risk that deterministic checks cannot prove; use it when required
+by the owning contract. Hosted CI is not independent review. Scale local checks
+to affected inputs, but retain a full local gate for gate, toolchain and release
+changes and integrated phase acceptance. Never weaken hosted coverage.
 
 ## Skill routing
 

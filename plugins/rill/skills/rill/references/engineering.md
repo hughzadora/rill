@@ -36,7 +36,15 @@ software, not a bespoke enterprise workflow per project.
 - Implement, exercise integrated user behavior and relevant failures, remove
   obsolete paths, and reverify the changed candidate. Deliver through native
   checks, review, release and recovery. Observe usage and evolve against the
-  owning issue; no universal stage ceremony or parallel tracker.
+  owning requirements contract; no universal stage ceremony or parallel tracker.
+- Keep GitHub records distinct: the Issue owns Goal, Context, Deliverables,
+  Constraints and Acceptance; the PR owns the actual change, implementation
+  rationale, verification, review findings, limitations and recovery. Read the
+  full Issue body/comments and linked PR discussion/reviews before acting or
+  resuming. Reconcile later Owner decisions. Update the Issue body for durable
+  requirement changes; do not use it as a progress log or duplicate PR evidence.
+  Evidence-only work without a PR may record its result in the owning Issue
+  comment or a linked native artifact.
 - Correctness, security, privacy, reliability, recovery, required gates and
   applicable product usability/accessibility are acceptance floors. Scale
   architecture and verification depth to risk, not the floor. Distinguish
@@ -52,6 +60,18 @@ software, not a bespoke enterprise workflow per project.
   new evidence. Never suppress a required failing check or misclassify an
   uncertain material defect. Resolve actual blockers and re-review material
   changes only.
+
+## Verification layers
+
+Local hooks are fast feedback on staged inputs, not complete candidate proof.
+The required hosted verification is authoritative for the exact candidate and
+must retain the complete project gate and security checks. Independent review
+assesses semantics and risk that deterministic checks cannot establish; use it
+when required by the owning contract. Hosted CI is not independent review.
+
+Scale local checks to affected inputs. Keep a full local run of the complete gate
+for gate, toolchain and release changes and integrated phase acceptance. Do not
+remove required hosted coverage to reduce local feedback cost.
 
 ## Contracts and architecture
 

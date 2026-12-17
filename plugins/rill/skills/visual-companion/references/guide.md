@@ -155,10 +155,9 @@ multicast, and non-IPv4 overrides so the URL remains on a private network.
      (clicks, selections) as JSON lines.
    - If the user's material product choice is still unresolved after reviewing
      the visual evidence, ask only that choice through Claude Code's
-     `AskUserQuestion`, with 2–4 concrete options, the recommendation first
-     marked `(Recommended)`, and consequences stated. Do not request a free-form
-     response. If the native interface is unavailable, pause only work that
-     depends on the decision and report the blocker.
+     `AskUserQuestion`, with viable alternatives, a recommendation when supported,
+     and consequences stated. Do not force a fixed option count. If the native
+     interface is unavailable, pause only dependent work and report the blocker.
 
 4. **Iterate or advance** — if the visual evidence supports refining the screen,
    write a new file (e.g., `layout-v2.html`). Advance when no material Owner
@@ -347,7 +346,8 @@ the selected native option; do not ask for a free-form response.
   professional?" not just "Pick one"
 - **Iterate before advancing** — if feedback changes current screen,
   write a new version
-- **2-4 options max** per screen
+- Show only the alternatives needed for a clear decision. Avoid overwhelming
+  the screen.
 - **Use real content when it matters** — realistic sample text and locally
   generated placeholder graphics beat lorem ipsum. Placeholder content
   obscures design issues. Do not load images from external services.

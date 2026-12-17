@@ -29,21 +29,18 @@ the frontier to ask.
 - **Ask only material Owner decisions.** Ask only when an unresolved product,
   scope, architecture, risk, cost, privacy, security, or authorization choice
   changes the outcome and only the Owner can decide it.
-- **Use the native selection interface.** Put each such decision in Claude
-  Code's
-  `AskUserQuestion`, with 2–4 concrete options, the recommendation first marked
-  `(Recommended)`, and the consequences stated. Do not solicit decisions through
-  conversational text. If the tool is unavailable, report the blocker and pause
-  only the work that depends on that decision.
+- **Use the appropriate Owner interface.** Use the host's native decision
+  interface when available. Present viable alternatives and their consequences;
+  recommend one when evidence supports it. Do not force a fixed option count.
+  Otherwise ask one concise direct question. Pause only dependent work.
 
 ## Rounds
 
-Present the whole current frontier in one `AskUserQuestion` call when possible.
-If it exceeds one call, split it into multiple calls for the same round. Do not
-ask a question whose prerequisites are unresolved in that round. After any Owner
-decisions, recompute the frontier and repeat only if another material Owner
-decision is now unblocked. Decisions the agent can resolve do not require a
-question or confirmation.
+Present the currently actionable material decisions together when that reduces
+Owner effort. Do not ask about a decision whose prerequisites are unresolved.
+After an Owner decision, continue authorized work and revisit only a newly
+unblocked material decision. Decisions the agent can resolve do not require
+confirmation.
 
 ## Done
 

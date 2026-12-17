@@ -24,11 +24,11 @@ bounded work. Read the project context first and resolve facts and routine
 technical choices yourself.
 
 Ask the Owner only about a decision that materially changes the product and
-only they can make. Present it through Claude Code's `AskUserQuestion`, with 2–4
-concrete options, the recommendation first and marked `(Recommended)`, and the
-consequence of each option. Never ask for decisions through conversational text.
-If the tool is unavailable, report the blocker and pause only work that depends
-on that decision.
+only they can make. Use the current host's native decision interface when
+available. Present only viable alternatives, explain material consequences and
+recommend an option when evidence supports one; do not force a fixed option
+count. If no native interface exists, ask one concise direct question. Pause
+only dependent work while continuing safe independent work.
 
 Follow the repository's own process. In Rill, project scope and acceptance live
 in the owning issue; workflow guidance is in `docs/agent-development.md` and
@@ -77,7 +77,7 @@ already decided.
 Move the work forward, with one of these:
 
 - **They've already said what they want** (a spec, a plan, a detailed
-  request): aim for about 200 words for the whole message. Echo their request
+  request): Echo their request
   in your own words so they can see its shape: what they want, who it is for,
   and why, as far as they have said. Add the relevant project findings and
   what the change would touch. Explain what each finding means for the request
@@ -87,10 +87,10 @@ Move the work forward, with one of these:
   something limits the request, note it in one line and keep the requested
   scope. Resolve facts and routine technical choices yourself. If an
   unresolved detail would materially change what gets built and only the Owner
-  can decide it, ask through `AskUserQuestion`: give 2–4 concrete options, put
-  the recommended option first and mark it `(Recommended)`, and state the
-  consequences. Otherwise state your understanding and recommendation and
-  proceed without inviting corrections or asking for approval.
+  can decide it, use the native decision interface with viable alternatives,
+  consequences and a recommendation when useful. Otherwise state your
+  understanding and recommendation, then proceed without inviting corrections
+  or asking for approval.
 - **They haven't:** if there is a project or supplied context, inspect it
   first; what you find often turns a loose request into concrete
   possibilities. Investigate unknown facts using the project, files, tools, or
@@ -99,8 +99,8 @@ Move the work forward, with one of these:
   “a website for my bakery,” distinguish a site focused on hours and today's
   offerings from one that supports taking orders; explain that taking orders
   implies a different site. If the context does not resolve this material
-  choice, present 2–4 concrete options through `AskUserQuestion`, put the
-  recommendation first marked `(Recommended)`, and state each consequence.
+  choice, present viable alternatives through the native decision interface.
+  Recommend one when evidence supports it and state the consequences.
 
 If the user explicitly asked to brainstorm, explore intent and viable
 approaches; they asked for the discussion, so continue it. Otherwise, they may
@@ -120,9 +120,9 @@ Ask the Owner only when an unresolved product, scope, risk, or authorization
 decision materially changes the result and cannot be resolved from the request,
 project context, research, or routine engineering judgment. Present that
 decision
-through `AskUserQuestion` with 2–4 concrete options, put the recommended option
-first and mark it `(Recommended)`, and state the consequences. Never ask for a
-decision through conversational text. Resolve facts and routine implementation
+through the native decision interface when available, with viable alternatives,
+consequences and a recommendation when useful. Otherwise ask one concise direct
+question. Resolve facts and routine implementation
 choices yourself; state consequential calls and keep work moving. Process steps
 are always your calls: do them through the repository's workflow without asking
 for confirmation. Use plain language, match the user's vocabulary, and avoid
@@ -135,8 +135,9 @@ the rest.
 **Understand intent.** Establish why they want the work and what success means
 from their request, context, and project. Investigate facts yourself. If a
 material product decision still depends on information only the Owner can
-provide, ask it through `AskUserQuestion`, grounding the concrete options in
-the project and stating the consequences. Do not conduct an open-ended
+provide, ask through the native decision interface when available. Ground the
+alternatives in the project and state their consequences. Do not conduct an
+open-ended
 interview. When they say “just guess” or “what do you think?”, make a concrete
 recommendation and proceed wherever the choice is yours.
 
@@ -184,9 +185,9 @@ those that conflict with the goal and those existing work rules out. Sketch
 the two or three that remain concretely enough to picture, grounded in what
 the project actually does, with the trade-offs. Recommend one and explain why.
 If the remaining approaches represent an unresolved material product choice
-only the Owner can decide, ask through `AskUserQuestion` with 2–4 concrete
-options, put the recommendation first marked `(Recommended)`, and state the
-consequences. If the choice is about implementation and the user has handed
+only the Owner can decide, use the native decision interface when available.
+Present viable alternatives, a recommendation when supported, and consequences.
+If the choice is about implementation and the user has handed
 you the how, state your recommendation and proceed; facts, project
 constraints, and routine engineering judgment determine the choice. When there
 is genuinely one sensible way, explain why the others do not fit and proceed.
@@ -208,8 +209,9 @@ follow the companion guide's network and session-key guidance.
 The companion is a way to present evidence, not a decision interface. Browser
 clicks are supplementary feedback. If a material Owner choice remains
 unresolved after reviewing the visuals, ask it through `AskUserQuestion` under
-the rules above. Follow the companion guide's security and authorization
-requirements.
+the rules above. Present only viable alternatives; the number depends on the
+actual decision, not a fixed template. Follow the companion guide's security
+and authorization requirements.
 
 **Spike to feel things out.** A quick throwaway build can be the cheapest way
 to learn what the Owner wants or whether an approach works. Consider one when
@@ -224,7 +226,7 @@ matches the requested scope and authorization.
 
 Play back as you go. As soon as you understand one part well enough to
 describe it (what it is for and who it serves, say, or how one piece behaves),
-describe that part back in about 200–300 words, then return to the next
+describe that part clearly, then return to the next
 unresolved material Owner decision or continue the investigation. Alternate
 concise design summaries and decision rounds as the work calls for; the last
 summary covers what remains.
@@ -288,17 +290,12 @@ For Rill, use the owning issue for scope and acceptance, and consult
 `docs/agent-development.md` and `.github/CONTRIBUTING.md` for the delivery
 workflow.
 
-**Builder check** (for a project): dispatch a fresh-context subagent with
-`builder-check-prompt.md` in this directory. Resolve questions answered by the
-conversation, project, or tools yourself; settle minor implementation details
-as agent calls. Sort remaining questions into material decisions that only the
-Owner can make and details the builder can decide. Bring only the material
-Owner decisions through `AskUserQuestion`, with 2–4 concrete options, the
-recommendation first marked `(Recommended)`, and consequences stated.
-Incorporate the research and decisions into the design, then proceed through
-the normal workflow; the check does not require Owner approval or create a
-review gate. Without a subagent tool, inspect the design yourself as an
-implementer.
+**Independent perspective (optional):** For a consequential design with
+material uncertainty, use an available fresh-context reviewer or builder to
+challenge assumptions. This is an optional evidence-gathering technique, not a
+mandatory stage or approval gate. Resolve facts and routine implementation
+details yourself. Ask the Owner only for material product decisions that only
+they can make; otherwise state the recommendation and proceed within scope.
 
 ## Plan the Work
 

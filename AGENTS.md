@@ -20,8 +20,18 @@ provisioning are scoped exceptions. Verify actual native access boundaries where
 relevant; prompts and installation caches do not prove isolation. Consuming
 projects own their lifecycle.
 
-The root README is the shared discovery entry point. GitHub issues and PRs own
-scope, decisions, acceptance, and evidence. Issue #32 is Rill's living
+The root README is the shared discovery entry point. GitHub Issues and PRs own
+different parts of the delivery record. An Issue defines the outcome and
+authorization through Goal, Context, Deliverables, Constraints and Acceptance.
+A PR records the actual change, implementation rationale, verification, review,
+limitations and recovery. Do not copy PR implementation logs or delivery
+conclusions into the Issue. Before starting or resuming, read the complete Issue
+body and comments, then the linked PR conversation, reviews and unresolved
+review threads. Comments may contain later Owner decisions; reconcile them with
+the current body before acting. Update the Issue body when a durable requirement
+changes, leaving comments as decision history. Routine progress belongs in
+neither. Evidence-only work with no appropriate PR may record its result in the
+owning Issue comment or a linked native artifact. Issue #32 is Rill's living
 requirements baseline; only the Owner may close it. Never use closing keywords
 for #32. Keep repository-specific architecture, tooling, release and operational
 constraints in their owning records. Chat is not a durable source.
@@ -96,6 +106,11 @@ permanent development branch; changes arrive through squash-merged PRs; immutabl
 release reconciliation and existing native checks. Tool versions and their
 enforcement sources remain defined beside the relevant tooling. Before pushing
 a PR branch, run `just workflow-lint` on the committed head.
+
+Local hooks provide fast feedback on the staged inputs they cover. Hosted
+verification is authoritative for the complete exact candidate. Independent
+review assesses semantics and risk that deterministic checks cannot prove; use
+it when required by the owning contract. Hosted CI is not independent review.
 
 Apply the portable [engineering policy](plugins/rill/skills/rill/references/engineering.md)
 for contract, defect, product craft and proportionate verification guidance.

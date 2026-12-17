@@ -108,59 +108,82 @@ as exact installation pins. Bun remains exact everywhere.
 - `just check` also enforces release mirrors and strict host validation for the
   marketplace and plugin. CodeQL remains an independent required check.
 
-## Work intake and scope
+## Work intake and GitHub records
 
 The [requirements baseline](https://github.com/hughzadora/rill/issues/32)
-defines the product mission. The [Phase 3.1 parent](https://github.com/hughzadora/rill/issues/35)
-defines integrated acceptance. Use the [engineering policy](../plugins/rill/skills/rill/references/engineering.md)
-for portable lifecycle, contract and craft requirements.
+defines Rill's product intent. The [Phase 3.1 parent](https://github.com/hughzadora/rill/issues/35)
+tracks integrated readiness. Use the [engineering policy](../plugins/rill/skills/rill/references/engineering.md)
+for portable lifecycle, contract and product-craft requirements.
 
-The Architect owns material research, technical direction, acceptance design
-and parent planning. Each delivery unit defines its outcome, relevant context,
-constraints, deliverables and observable acceptance. Add exact paths, ordered
-steps, commands or recovery procedures only when needed for contracts,
-compatibility, reproducibility or material risk. Do not require a fixed issue
-template or prescribe routine implementation details. GitHub owns the durable
-record; a native Todo may show progress when useful.
+An Issue is the requirements and authorization record. Write it around five
+core elements: Goal, Context, Deliverables, Constraints and Acceptance. Expand
+only where risk and complexity need more precision. Do not require an eight-part
+implementation plan, exact file list, ordered edits or fixed ceremony. Acceptance
+must describe observable results and proportionate evidence, including relevant
+positive, negative, failure, recovery and integration behavior.
 
-Delivery agents plan and implement autonomously within the accepted contract.
-They investigate actual behavior, adapt implementation based on evidence, verify
-results and recover from routine failures. If evidence requires a material
-contract or architecture change, return the specific finding to the Architect
-and pause only dependent work. The Owner decides product intent, budget,
-exceptional risk and final acceptance.
+A PR is the implementation and delivery record. It explains what changed and
+why, records material implementation choices, actual verification, required
+independent review, remaining limitations and recovery. Do not copy PR results
+or check logs into the Issue. GitHub already exposes candidate SHA, hosted check
+status, reviews and merge metadata. For evidence-only work with no source change
+or appropriate PR, record the result in the owning Issue comment or a linked
+native artifact.
+
+Before starting or resuming work, read the complete Issue body and comments,
+then the linked PR body, conversation comments, review submissions and
+unresolved inline review threads. Comments can carry later Owner decisions that
+supersede older body text. Reconcile the latest authority before acting. When a
+durable requirement changes, update the Issue body and leave the comment as
+historical decision evidence. Do not treat comments as disposable, but do not
+turn them into progress diaries. A native Todo is optional and useful only when
+it materially improves live coordination.
+
+The Architect owns material research, product/technical direction, acceptance
+design and parent planning. Delivery agents plan and implement autonomously
+within the accepted contract. They investigate actual behavior, adapt
+implementation based on evidence, verify results and recover routine failures.
+If evidence requires a material contract or architecture change, return the
+specific finding to the Architect and pause only dependent work. The Owner
+retains product intent, budget, exceptional risk and final acceptance.
 
 ## Delivery and recovery
 
-Follow [CONTRIBUTING](../.github/CONTRIBUTING.md) for commands and PR evidence.
-The [bootstrap change](https://github.com/hughzadora/rill/issues/36) requires a
-PR. The subsequent [distribution](https://github.com/hughzadora/rill/issues/37)
-and [recovery](https://github.com/hughzadora/rill/issues/38) tasks require actual
-observations, not empty PRs or new releases.
+Follow [CONTRIBUTING](../.github/CONTRIBUTING.md) for branch, PR, merge, release
+and cleanup operations. Begin from the current `origin/main`, preserve unrelated
+work and use one writer per task worktree. Scale planning and verification to the
+outcome and risk; exact paths, commands or ordered procedures are useful only
+when needed for reproducibility, compatibility or material risk.
 
-1. Record the primary checkout root, branch, HEAD, index, status and worktrees.
-   Give each implementation issue a branch from current `origin/main` and a
-   task-owned worktree with one writer. Do not stack unmerged changes.
-2. Verify the candidate, including failure and recovery. Require `verify` and
-   `analyze (javascript-typescript)` on the exact PR head and any independent
-   review specified by the issue. A hosted check is not an independent review.
-   The foreground primary coordinator owns the squash merge. A background
-   implementer or reviewer returns the PR number, exact full head SHA, review
-   evidence, findings and cleanup ownership to the foreground; it never merges.
-   Preserve `--match-head-commit` so a stale head cannot be merged. If the actual
-   foreground merge is denied, record the exact denial and stop without delegation
-   around it.
-3. Confirm the merged PR's head and merge SHA, first-parent history, issue
-   closure and exact immutable release. If publication fails, use the existing
-   reconciler. Never reset `main`, move a published tag or replace assets.
-4. Compare the primary checkout with the initial snapshot. Fast-forward only
-   a clean checkout with its index and files. Preserve unexpected changes.
-   Remove only a clean, landed task worktree and its confirmed branch. Verify
-   cleanup and the fresh base before starting the next unblocked child.
-5. For evidence-only work, record exact versions, commands, outcomes and limits
-   in the issue. Close it only after the required evidence passes. The Architect
-   reviews integrated `main` and the exact release at the parent gate. Leave
-   the parent open for review and Owner acceptance.
+The foreground primary coordinator owns routine child PR squash merges, release
+verification and cleanup within actual permissions. Background implementers and
+reviewers return the PR number, exact full head SHA, review evidence, findings
+and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
+stale head cannot replace the reviewed candidate. If a
+genuine foreground denial blocks the merge, retain the reviewed PR and exact
+evidence; never delegate around it. Complete independent review when required
+by the owning Issue or project gate; it must assess the exact candidate and
+resolve material findings. Hosted CI is not independent review. The Architect
+reviews integrated parent outcomes; no per-child Architect approval is added.
+
+After landing, verify merge SHA, immutable release and packaged provenance as
+applicable. Clean only task-owned landed worktrees/branches, then safely
+fast-forward a clean primary checkout. Preserve unexpected or unrelated changes.
+Never reset `main`, force-push shared branches, bypass native protections or
+rewrite published releases.
+
+## Verification layers
+
+Keep three evidence layers distinct. Local hooks provide fast staged feedback
+on the inputs they cover. Hosted `verify` runs the complete `just check` on
+the exact candidate; CodeQL and Semgrep remain separate hosted security checks.
+Independent review assesses behavior, contracts and material risk that
+mechanical checks cannot prove. Hosted CI is not independent review.
+
+Use affected native checks and relevant contract tests for ordinary changes.
+Run full local `just check` for gate, toolchain and release changes and for
+integrated phase acceptance. Never remove or weaken the complete hosted gate or
+security coverage to reduce local feedback cost.
 
 ## Native agent isolation
 
@@ -207,22 +230,6 @@ mandatory gates block delivery. Record significant limitations in the owning
 issue or PR; nonmaterial polish does not restart delivery or trigger another
 review.
 
-## Reading real session traces
-
-Issue 15 asks for bounded evidence from traces that already exist, not new
-telemetry. Local harness transcripts answer this without adding a collector, but
-count invocations, not mentions: matching a command name as a substring also
-counts pull-request bodies, review text, and error messages that quote it. Anchor
-the match to the start of a command line, and keep a one-off tally in the owning
-issue rather than in this handbook.
-
-Separate required rechecks from avoidable feedback. Running the gate again after
-the candidate changed is required. Iterating a rule one regex at a time,
-rewriting a pull-request body to hit a line limit, and running a gate before
-installing a new worktree's dependencies are self-inflicted loops that cost time
-without producing evidence. What a transcript cannot show — tokens, wall-clock
-per feature, Owner interventions — stays unknown instead of being estimated.
-
 ## Rebuild-level migrations
 
 For an approved subsystem replacement, follow the owning project's recovery
@@ -243,22 +250,15 @@ never Rill development sources or marketplace caches.
    on `main`. After landing, use the tag as a reference for a normal protected
    corrective PR; never reset `main`.
 
-## Evals
+## Behavioral evaluation
 
-Behavioral evaluation is a case suite under `plugins/rill/evals/`, run by the
-host's own `claude plugin eval`: each case states its prompt, the tools it may
-use and its graders, and the runner scores the outcome. The suite is not part
-of `just check`, because it needs a signed-in account, network access and a
-budget. `just evals` runs it; the tool must name a model, because the routing
-names this host serves are not the ones a plugin ships with.
-
-The workflow smoke test is `scripts/smoke-workflow.sh`. It drives a real
-interactive Claude Code session in a pty with a throwaway workspace and config
-directory, because `claude plugin eval` and `claude -p` never offer
-`AskUserQuestion`. It proves that a material decision opens the native question
-dialog and that routine facts and trivial bounded changes do not. Like the
-model-backed evals, it needs a signed-in account and network access and is run
-by hand, not in `just check`.
+Behavioral evals are optional supporting evidence, not a mandatory delivery
+stage. Use the host's native evaluator only when the task, available budget and
+expected information value justify it. Do not run model-consuming evaluations,
+synthetic products or paid experiments without explicit authorization. A static
+fixture or unrun eval case is not evidence of runtime behavior. Record actual
+invocation, candidate, result and limitations in the owning PR; for evidence-only
+work, use the owning Issue comment or linked artifact.
 
 ## Releasing
 
@@ -325,7 +325,8 @@ deletion restrictions must be read back before the cutover is accepted.
 The foreground primary coordinator owns routine child PR squash merges, release
 verification and cleanup within actual permissions. Background implementers and
 reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit`. If a
+and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
+stale head cannot replace the reviewed candidate. If a
 genuine foreground denial blocks the merge, retain the reviewed PR and exact
 evidence; never delegate around it or transfer the merge to a background agent.
 Issue-specific independent review, when required, must pass on the exact candidate
