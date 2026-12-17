@@ -91,7 +91,9 @@ and open pull request records. Never consult `rill-archive`.
    reviewers return the PR number, exact full head SHA, review evidence, findings
    and cleanup ownership, and never merge or delegate around an actual denial.
    Preserve `--match-head-commit` when the foreground coordinator merges so a
-   moved branch cannot replace the reviewed candidate. Dispatch a read-only
+   moved branch cannot replace the reviewed candidate. If no authorized
+   foreground coordinator is available or its merge is denied, retain the reviewed
+   PR and report the exact blocker. Dispatch a read-only
    reviewer that did not implement the candidate. Give it the exact full SHA,
    approved contract, changed paths, required checks, and review scope. Collect
    and read its native result; confirm it identifies the same SHA and addresses

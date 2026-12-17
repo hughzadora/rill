@@ -35,8 +35,9 @@ using host-specific capabilities.
   verification and cleanup after required checks and issue-specific review. A
   background implementer or reviewer returns the PR number, exact full head SHA,
   review evidence, findings and cleanup ownership; it does not merge. Preserve
-  `--match-head-commit`, and stop on an actual foreground denial without
-  delegating around it. The Architect reviews integrated parent delivery. Pause
+  `--match-head-commit`. If the foreground coordinator is unavailable or denied,
+  retain the reviewed PR and report the exact blocker; never delegate around it.
+  The Architect reviews integrated parent delivery. Pause
   affected work for material contract deviations, weakened safety or gates,
   irreversible migration, extra spend or protected settings.
 - Own the complete authorized product outcome, not just the reported symptom.

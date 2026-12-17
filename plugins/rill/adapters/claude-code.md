@@ -31,7 +31,8 @@
   `--match-head-commit` for stale-head protection. If a genuine higher-priority
   restriction, native permission denial, or GitHub rejection blocks the foreground
   merge, preserve the exact command, tool result, and relevant permission/check
-  evidence; stop without delegation around that boundary.
+  evidence; retain the reviewed PR and report the exact blocker, without
+  delegation around that boundary.
 - Before every Owner-facing completion claim, use the configured native Advisor
   for genuine independent review of the actual result, exact candidate, checks,
   outstanding work and cleanup. Resolve blocking findings and obtain a new review

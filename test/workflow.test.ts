@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { pluginRoot, root } from "../src/layout";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const skillRoot = `${pluginRoot}/skills`;
+const skillRoot = `${root}/${pluginRoot}/skills`;
 const expectedSkills = [
   "brainstorming",
   "grilling",
@@ -52,41 +52,60 @@ test("README language mirrors keep runnable commands and diagrams aligned", () =
   expect(commands(english)).toEqual(commands(chinese));
 });
 
-const deliveryContracts = [
-  read(`${root}/AGENTS.md`),
-  read(`${root}/.github/CONTRIBUTING.md`),
-  read(`${root}/docs/agent-development.md`),
-  read(`${root}/${pluginRoot}/adapters/claude-code.md`),
-  read(`${skillRoot}/rill/SKILL.md`),
-  read(`${skillRoot}/phase-acceptance/SKILL.md`),
-].join("\n");
+const deliveryContracts = {
+  agents: read(`${root}/AGENTS.md`),
+  contributing: read(`${root}/.github/CONTRIBUTING.md`),
+  handbook: read(`${root}/docs/agent-development.md`),
+  adapter: read(`${root}/${pluginRoot}/adapters/claude-code.md`),
+  rillSkill: read(`${skillRoot}/rill/SKILL.md`),
+  phaseAcceptanceSkill: read(`${skillRoot}/phase-acceptance/SKILL.md`),
+};
+for (const [name, contract] of Object.entries(deliveryContracts)) {
+  deliveryContracts[name as keyof typeof deliveryContracts] = contract.replace(/\s+/g, " ");
+}
 
-test("foreground coordinator owns protected squash merge", () => {
-  expect(deliveryContracts).toContain("foreground primary coordinator");
-  expect(read(`${root}/.github/CONTRIBUTING.md`)).toContain(
+test("documentation contracts assign protected squash merge to foreground coordinator", () => {
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toContain("foreground primary coordinator");
+    expect(contract).toContain("--match-head-commit");
+  }
+  expect(deliveryContracts.contributing).toContain(
     "gh pr merge <number> --squash --auto --match-head-commit <candidate sha>",
   );
-  expect(deliveryContracts).toContain("release verification");
-  expect(deliveryContracts).toContain("owns cleanup");
+  expect(deliveryContracts.agents).toContain("release verification");
+  expect(deliveryContracts.agents).toContain("owns cleanup");
+  expect(deliveryContracts.handbook).toContain("release verification");
+  expect(deliveryContracts.handbook).toContain("cleanup");
 });
 
 test("background agents return candidate evidence without merge authority", () => {
-  expect(deliveryContracts).toContain("exact full head SHA");
-  expect(deliveryContracts).toContain("review evidence");
-  expect(deliveryContracts).toContain("cleanup ownership");
-  expect(deliveryContracts).toContain("never merge");
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toContain("exact full head SHA");
+    expect(contract).toContain("review evidence");
+    expect(contract).toContain("cleanup ownership");
+  }
+  expect(deliveryContracts.agents).toContain("never merge");
+  expect(deliveryContracts.handbook).toContain("never transfer the merge to a background agent");
 });
 
-test("foreground denial stops without delegating around the boundary", () => {
-  expect(deliveryContracts).toContain("actual foreground denial");
-  expect(deliveryContracts).toContain("stop without delegation around that boundary");
-  expect(deliveryContracts).not.toContain("delegate the merge");
+test("foreground denial retains the PR and stops without delegation", () => {
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toContain("retain the reviewed PR");
+    expect(contract).toMatch(/denial|denied/);
+  }
+  expect(deliveryContracts.agents).toContain("never delegate");
+  expect(deliveryContracts.handbook).toContain("never transfer the merge");
 });
 
 test("stale-head protection binds the merge to the reviewed candidate", () => {
-  expect(deliveryContracts).toContain("--match-head-commit");
-  expect(deliveryContracts).toContain("stale head");
-  expect(deliveryContracts).toContain("moved branch cannot replace the reviewed candidate");
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toContain("--match-head-commit");
+  }
+  expect(deliveryContracts.contributing).toContain("branch moved after the candidate was");
+  expect(deliveryContracts.handbook).toContain("stale head");
+  expect(deliveryContracts.phaseAcceptanceSkill).toContain(
+    "moved branch cannot replace the reviewed candidate",
+  );
 });
 
 test("upstream-derived Skills retain the registered license notices", () => {

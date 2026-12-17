@@ -168,10 +168,12 @@ boundaries. Restricted builder and reviewer fixtures are least-privilege test
 roles: the researcher and reviewer expose read-only tools, while the builder
 writes only in a task-owned fixture or worktree and has no release or merge
 authority. These restricted fixture settings must not be applied to the assigned
-end-to-end Delivery Agent. That Delivery Agent retains standing authority for
-routine child PR merge and release within approved scope, subject to the actual
-session's native permissions, GitHub authorization, required checks, independent
-review and branch protection.
+end-to-end Delivery Agent. The foreground primary coordinator owns routine child
+PR squash merge, release verification and cleanup, subject to its actual session's
+native permissions, GitHub authorization, required checks, independent review and
+branch protection. If no authorized foreground coordinator is available or its
+merge is denied, retain the reviewed PR and report the exact blocker; never
+transfer the merge to a background agent.
 
 Before treating delivery as blocked, inspect tool registration and the effective
 native permissions of the actual interactive delivery session, then check GitHub

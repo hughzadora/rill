@@ -103,8 +103,9 @@ native permissions, GitHub authorization, required checks and ruleset. Distingui
 an observed native denial or GitHub rejection from an Advisor assertion or other
 advisory text; advisory statements alone do not establish a prohibition. If a
 genuine higher-priority restriction, native denial or GitHub rejection blocks the
-foreground merge, preserve the exact command and result and stop; never delegate
-around that boundary. Do not claim policy is native enforcement.
+foreground merge, preserve the exact command and result, retain the reviewed PR
+and report the blocker; never delegate around that boundary. Do not claim policy
+is native enforcement.
 
 Before every Owner-facing completion claim, invoke the configured native Advisor
 for genuine independent review of actual results, exact candidate, required
