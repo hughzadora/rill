@@ -94,14 +94,14 @@ How: how it was implemented and verified.
 Local feedback, hosted verification and independent review answer different
 questions, and none of them replaces another.
 
-- Local hooks give fast staged feedback. The pre-commit hook runs Oxlint and
-  Oxfmt on staged files and commitlint on the message; the pre-push hook runs
-  `just workflow-lint`. They bound the edit loop and cover only the staged
-  inputs.
+- Local hooks give fast staged feedback through the pre-commit hook's Oxlint
+  and Oxfmt checks on staged files. The commit-msg hook runs commitlint on the
+  message; the pre-push hook runs repository-wide `just workflow-lint`.
 - Hosted verification is authoritative for the exact candidate. The hosted
-  `verify` job runs the complete `just check` on the candidate and packages it,
-  CodeQL runs as its own required check, and Semgrep runs inside `just check`.
-  No local run substitutes for that result.
+  `verify` job runs the complete `just check` on the candidate and packages it.
+  CodeQL and `semgrep-cloud-platform/scan` run as separate hosted checks, and
+  `just check` also runs the full public and custom Semgrep scans. No local run
+  substitutes for those exact-candidate results.
 - Independent review judges what deterministic output cannot prove: whether the
   behavior, contracts and risk are right. A read-only reviewer that did not
   implement the candidate returns the reviewed SHA, its findings and its

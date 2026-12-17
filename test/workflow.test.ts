@@ -150,8 +150,17 @@ test("local checks are scoped to affected inputs while hosted verification stays
   );
   expect(deliveryContracts.contributing).toContain("full local `just check` stays mandatory");
   expect(deliveryContracts.contributing).not.toContain("run `just workflow-lint` on Linux");
-  expect(deliveryContracts.contributing).toContain("pre-push hook runs `just workflow-lint`");
+  expect(deliveryContracts.contributing).toContain("commit-msg hook runs commitlint");
+  expect(deliveryContracts.contributing).toContain(
+    "pre-push hook runs repository-wide `just workflow-lint`",
+  );
   expect(deliveryContracts.agents).toContain("pre-push hook runs `just workflow-lint`");
+  expect(deliveryContracts.contributing).toContain(
+    "`semgrep-cloud-platform/scan` run as separate hosted checks",
+  );
+  expect(deliveryContracts.handbook).toContain(
+    "`semgrep-cloud-platform/scan` run as separate hosted checks",
+  );
 });
 
 test("the hosted gate still runs the complete check on the exact candidate", () => {

@@ -112,14 +112,16 @@ as exact installation pins. Bun remains exact everywhere.
 
 Three layers answer three different questions, and no layer replaces another.
 
-1. Local hooks give fast staged feedback. Lefthook runs Oxlint and Oxfmt on
-   staged files before a commit, commitlint on the message, and
-   `just workflow-lint` before a push. They cover only the staged inputs, so
-   they bound the edit loop rather than judge the candidate.
+1. Local hooks give fast staged feedback through the pre-commit hook's
+   Oxlint and Oxfmt checks on staged files. The commit-msg hook runs
+   commitlint on the message; the pre-push hook runs repository-wide
+   `just workflow-lint`. These hooks bound the edit loop rather than judge the
+   complete candidate.
 2. Hosted verification is authoritative for the exact candidate. The `verify`
-   job runs the complete `just check` and packages the candidate, CodeQL runs
-   as its own required check, and Semgrep runs the same scans inside
-   `just check`. No local run substitutes for that result.
+   job runs the complete `just check` and packages the candidate. CodeQL and
+   `semgrep-cloud-platform/scan` run as separate hosted checks, and `just check`
+   also runs the full public and custom Semgrep scans. No local run substitutes
+   for those exact-candidate results.
 3. Independent review judges what deterministic output cannot prove: whether
    the behavior, contracts and risk are right. A read-only reviewer that did
    not implement the candidate returns the reviewed SHA, its findings and its
