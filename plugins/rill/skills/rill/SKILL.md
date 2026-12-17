@@ -5,9 +5,25 @@ description: Apply Rill's research-first, local-first engineering judgment and d
 
 # Rill
 
-Read [engineering policy](references/engineering.md) and the repository's own
-instructions. Load the [Claude Code adapter](../../adapters/claude-code.md) when
-using host-specific capabilities.
+When creating or materially changing product documentation, follow the
+[documentation quality reference](references/documentation.md). Use its
+[README example](references/readme-template.md) and
+[repository index example](references/repository-index-template.md) as adaptable
+starting points, not additional authorities.
+
+Read [engineering policy](references/engineering.md) and the consuming
+project's own instructions. Rill consumers install the versioned plugin archive
+through the GitHub Release marketplace and work from their own project sources.
+Claude Code fetches and caches the public marketplace catalog from Rill's GitHub
+repository; this required distribution behavior does not prove source-access
+isolation. Consumer Skills must not depend on reading or searching Rill
+implementation sources at runtime. Repository instructions always mean the
+consuming project's repository; no Rill-source links are required. Actual
+independent consuming-project agent delivery is production acceptance evidence;
+Rill checks and install/schema smoke tests are supporting evidence only. Rill
+maintenance is the scoped exception for source inspection. Load the
+[Claude Code adapter](../../adapters/claude-code.md) when using host-specific
+capabilities.
 
 ## Work
 
@@ -60,10 +76,10 @@ using host-specific capabilities.
   using its protected checks and native automation. Never bypass host permissions
   or branch protection; ask only for an unresolved material decision or
   authorization.
-- Review for material correctness, security, privacy, reliability, release, and
-  recovery defects. Re-review only when a material finding changes the candidate;
-  record or defer polish without restarting delivery. Include material product
-  acceptance and contract deviations, not only technical gate failures.
+- Follow the pragmatic defect discipline in the engineering policy. Review for
+  material correctness, security, privacy, reliability, release, recovery,
+  applicable accessibility and contract defects. Re-review material changes only;
+  record significant limitations without restarting delivery for polish.
 - Verify the exact candidate with applicable deterministic checks and observable
   behavior, including failure and recovery where relevant. Put product acceptance
   evidence on the native PR; use commit-bound PR artifacts when the host, server,

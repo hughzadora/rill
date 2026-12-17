@@ -1,49 +1,131 @@
 # Rill
 
-Rill gives Claude Code a portable production baseline: handle bounded work
-directly, research unfamiliar capabilities before building, and verify actual
-product outcomes with consistent, proportionate quality gates. It targets
-repeatable pure-agent and solo-agent delivery, not bespoke process per project.
+Install the GitHub Release marketplace in Claude Code, which supplies Rill's
+published plugin archive, then invoke the Skills from a consuming project. This
+is Rill's only plugin installation path on every supported harness. Rill provides
+engineering guidance and the `@rill/standard` toolchain declaration; it does not
+replace project instructions, checks or host permissions.
 
-## Install
+## Table of Contents
+
+- [Install a verified release](#install-a-verified-release)
+- [Update or roll back](#update-or-roll-back)
+- [Use a skill](#use-a-skill)
+- [Configure Standard](#configure-standard)
+- [Security and limits](#security-and-limits)
+
+## Install a verified release
+
+Consumers install Rill from the GitHub Release marketplace catalog. Claude Code
+fetches the catalog and installs its versioned Release plugin archive, not the
+source checkout. This is the only Rill plugin installation path on every
+supported harness. Never use a local marketplace directory, `--plugin-dir`, or a
+source checkout as a consumer installation.
+
+Run these commands from the consuming project to install the latest published
+release for the user:
 
 ```sh
+set -euo pipefail
 claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
+claude plugin list --json
 ```
+
+Verify exactly one enabled `rill` entry and record its version and `installPath`.
+The marketplace is the GitHub Release catalog; the installed plugin content is
+the versioned archive attached to the immutable Release. Do not install a branch
+or load source with `--plugin-dir`. For a same-name marketplace, managed or
+project-scope conflict, stop and resolve it with the administrator rather than
+overriding an unknown source.
+
+A trusted maintainer can verify the exact published version outside consumer
+sessions. Select an exact tag and download all release assets into a new,
+versioned directory under `$HOME/.local/share/rill/releases/$tag`:
+
+```sh
+set -euo pipefail
+tag=v0.1.15
+release_dir="$HOME/.local/share/rill/releases/$tag"
+mkdir -p "${release_dir%/*}"
+mkdir "$release_dir"
+gh api "repos/hughzadora/rill/releases/tags/$tag" > "$release_dir/release.json"
+gh release download "$tag" -R hughzadora/rill --dir "$release_dir"
+```
+
+Before using the assets as evidence, confirm `immutable: true`, the tag and
+provenance commit/version, and compare the asset set and SHA-256 digests reported
+by GitHub with `provenance.json` and `SHA256SUMS`. All three archives must pass.
+Keep release directories immutable. This maintainer diagnostic does not create a
+second consumer installation path.
+
+## Update or roll back
+
+To update through the supported consumer path, run the GitHub Release marketplace
+install command again and verify the enabled version with `claude plugin list
+--json`. The catalog currently installs the latest immutable Release archive.
+
+The native marketplace procedure documented here does not select an arbitrary
+historical release. If a rollback to a previous version is needed, stop and
+escalate to the release maintainer; do not install from a local archive, extracted
+marketplace, checkout, or `--plugin-dir`. Preserve the current installation and
+its data while the maintainer establishes a supported GitHub Release marketplace
+recovery path. Do not override managed/project-scope settings or remove unrelated
+marketplaces.
 
 ## Use a skill
 
-- **Engineering work:** `/rill:rill Add pagination to this endpoint and run
-  the relevant checks.`
-- **Brainstorm a material product decision:** `/rill:brainstorming Help
-  explore the direction for this feature.`
-- **Stress-test a decision:** `/rill:grilling Stress-test this plan for a new
-  public API.`
-- **Rebuild a subsystem:** `/rill:rebuild Replace the billing subsystem with
-  the approved target design; preserve a recovery tag and remove old
-  references.`
-- **Compare a visual design:** `/rill:visual-companion Show two layouts for
-  this settings page.` Open the returned keyed URL from the SSH/Tailscale
-  client browser.
+From the consuming project's root, invoke `/rill:rill` for engineering work.
+Optional Skills are `/rill:brainstorming` for a material unresolved choice,
+`/rill:grilling` when a plan needs a requested stress test, `/rill:rebuild` for
+an approved subsystem replacement, and `/rill:visual-companion` for an
+applicable local visual comparison. They load only when relevant.
 
-The `rill` skill is the default entry point. Brainstorming and grilling are
-optional and do not require process approval. Rebuild is for issue-scoped
-subsystem replacements. Visual Companion starts a LAN listener on `0.0.0.0`;
-its keyed URL prefers Tailscale IPv4 so the SSH client browser can reach it.
+Consumer Skills interpret “repository” as the consuming project's own
+repository. They never require Rill source links or a Rill checkout/cache.
 
-Each skill includes its focused guidance and supporting references. The
-repository's own instructions define project scope and required checks.
+## Configure Standard
 
-## Development
+There is no Rill-specific consumer settings file or required configuration.
+Claude Code owns native plugin scope, permissions and marketplace settings.
 
-Load a checkout for one Claude Code session with:
+From a consuming Bun project, install the exact verified Standard package from
+the same immutable release. A portable `bun.lock` can use the versioned asset
+URL:
 
-```sh
-claude --plugin-dir ./plugins/rill
+```text
+https://github.com/hughzadora/rill/releases/download/v0.1.15/rill-standard-0.1.15.tgz
 ```
 
-The repository's root [README](../../README.md) covers setup
-and its [security policy](../../.github/SECURITY.md) documents trust boundaries.
+For a disposable or offline check, use the downloaded archive by absolute path:
 
-Rill is MIT licensed. Adapted upstream guidance and its notices are listed in
-the [attribution register](skills/rill-heritage/references/register.json).
+```sh
+bun add /absolute/path/rill-standard-0.1.15.tgz
+```
+
+Import `mandatoryTools` and `ToolchainSchema` from `@rill/standard`. The schema
+accepts `tools` (string array), `compiledDistribution` (boolean) and
+`pythonSource` (boolean). It requires all mandatory names, plus `tsdown` for
+compiled distributions and `ruff` when Python sources exist; `mise` and unknown
+fields are rejected. `safeParse` checks a declaration only. It does not inspect
+installed executables or prove that commands and CI gates are effective. Each
+project owns native configuration, real commands and positive, negative,
+recovery and CI checks. Standard adds no templates or gate runner.
+
+## Security and limits
+
+Rill Skills read the consuming project's instructions and sources. They do not
+need the Rill development repository. Rill's public source repository remains
+remotely accessible; instructions, scoped credentials and local checkout
+removal do not prevent public remote reads. Verify effective native controls in
+the actual consumer session and report limits if the host cannot enforce its
+boundary.
+
+The optional Visual Companion is supported on Claude Code. It listens on
+`0.0.0.0`, makes no outbound requests, and protects HTTP/WebSocket access with a
+per-session key in the URL. That URL is a bearer credential: share it only with
+the intended browser and stop the server after use. Host firewall/network routes
+must permit the intended client. See the bundled
+[Visual Companion guide](skills/visual-companion/references/guide.md).
+
+Rill is MIT licensed. Adapted upstream guidance and its notices are listed in the
+[attribution register](skills/rill-heritage/references/register.json).

@@ -1,8 +1,10 @@
 # Contributing to Rill
 
 This file holds the GitHub-facing operation steps for Rill. The durable rules
-that govern them, the defect discipline, and the rebuild principles live in
-[AGENTS.md](../AGENTS.md). The repository map and working flow live in the
+that govern them and the rebuild principles live in [AGENTS.md](../AGENTS.md).
+The pragmatic defect and review policy lives in the portable
+[engineering reference](../plugins/rill/skills/rill/references/engineering.md).
+The repository map and working flow live in the
 [Agent Development Handbook](../docs/agent-development.md).
 
 ## Where work comes from
@@ -121,9 +123,16 @@ a check could not run and that limitation is the point of the PR.
 ### Product acceptance evidence
 
 An acceptance artifact shows what a user can observe on one exact commit: the
-behavior, its failure path, and its recovery. CI status is already on the pull
-request, so a transcription of check names proves nothing. Show the command, its
-real exit code, and the redacted output. Never put credentials, tokens, private
+behavior, its failure path, and its recovery. Maintainer regression evidence
+supports package correctness; it is not production acceptance. Production
+evidence comes from an actual independent consuming-project agent delivery using
+the verified release and that project's sources. Record the release tag and
+asset digests, installed version/path, consumed project SHA and PR, observable
+behavior/failure/recovery, effective native access controls and their limits, and
+actual Owner interventions. Do not claim commercial equivalence or economic
+benefit from maintainer tests or a synthetic consumer. CI status is already on the
+pull request, so a transcription of check names proves nothing. Show the command,
+its real exit code, and redacted output. Never put credentials, tokens, private
 paths, customer data, or other people's personal details in an artifact.
 
 The first choice is native Pull Request Artifacts, a public preview enabled per

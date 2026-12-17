@@ -4,8 +4,9 @@ Magpie is the canonical source for shared agent execution policy; this file
 contains Rill-specific engineering and delivery requirements. Host-specific entry
 instructions belong in the host's own instruction file. The repository map and
 working flow live in the
-[Agent Development Handbook](docs/agent-development.md), and GitHub-facing
-operation steps live in [CONTRIBUTING](.github/CONTRIBUTING.md).
+[Agent Development Handbook](docs/agent-development.md), the canonical
+[repository index](INDEX.md), and GitHub-facing operation steps in
+[CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Scope of this guide
 
@@ -20,6 +21,16 @@ Rill ships an agent engineering workflow as a single Claude Code plugin and the
 `@rill/standard` package. Rill is not an agent execution runtime or a general
 documentation platform. Do not create a custom module runtime, registry, plugin
 manager, service, task database, or release platform.
+
+Rill consumers install the versioned plugin archive through the GitHub Release
+marketplace and use their own project sources. Claude Code fetches and caches the
+public marketplace catalog from the Rill GitHub repository; this is part of the
+required installation path, not proof of source-access isolation. Consumer Skills
+must not depend on reading or searching Rill implementation sources at runtime;
+their repository instructions always mean the consuming project's repository.
+Rill maintenance is the scoped exception for source inspection. Actual independent
+consuming-project agent delivery is production acceptance evidence. Repository
+checks and install/schema smoke tests are supporting evidence only.
 
 The root README is the shared discovery entry point for people and agents. Edit
 `README.md` directly. Decisions, scope, acceptance, and evidence live in GitHub
@@ -123,12 +134,10 @@ concrete fixes. Routine child delivery does not wait for that parent review.
 ## Defect discipline
 
 Material product acceptance or contract deviations, correctness, security,
-privacy, reliability, release and recovery, and required-gate defects block
-delivery. Everything else is recorded or deferred in
-the owning issue and does not hold it open. Rill does not do perfectionist
-development, and agents do not loop on non-structural, non-behavioral,
-low-impact bugs. Fix a small issue only when the correction is clear and
-bounded; record it otherwise and move on.
+privacy, reliability, recovery, applicable accessibility, and required-gate
+defects block delivery. Apply the pragmatic defect and review policy in the
+portable [engineering reference](plugins/rill/skills/rill/references/engineering.md);
+record significant limitations in the owning issue or PR.
 
 ## Safety and Git
 

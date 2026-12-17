@@ -32,7 +32,11 @@
   exact blocker, diagnose and retry safely; do not substitute self-review or
   claim completion. This review is separate from issue-specific review,
   Architect parent acceptance and Owner product acceptance.
-- For consequential work, use the fresh-session role recipes and native
-  boundary limits in the repository handbook under "Native agent isolation".
-  Roles are a least-privilege pattern, not a substitute for hosted delivery
-  checks.
+- For consequential work, start a fresh session with role-specific native
+  permissions. Researchers and reviewers are read-only; restricted builders may
+  write only in the assigned task workspace and have no merge or release
+  authority. These fixtures are distinct from the assigned, authorized end-to-end
+  Delivery Agent, who uses native protected PR merge and release. Verify the
+  actual session capabilities; prompts, worktrees and role names do not establish
+  isolation. Preserve exact denial evidence and never bypass a real native or
+  hosted restriction.
