@@ -274,13 +274,18 @@ plugin manifest, that carries the published version.
 
 ### Native distribution verification
 
-Consumers install the versioned plugin archive through the GitHub Release
-marketplace and use their own project sources. Claude Code fetches and caches the
-public marketplace catalog from Rill's GitHub repository; this required path does
-not prove source-access isolation. Consumer Skills must not depend on reading or
-searching Rill implementation sources at runtime. The repository remains publicly
-readable; instructions and local checkout removal do not prevent remote reads.
-Rill maintenance is the scoped exception for source inspection.
+A trusted maintainer provisions the GitHub marketplace catalog and published
+assets outside consumer agent sessions. Claude Code fetches and caches the public
+catalog from Rill's GitHub repository; the observed disposable configuration
+contained 93 cached repository files, including implementation sources. Consumers
+install the versioned plugin archive through that marketplace and use their own
+project sources. Consumer sessions must never read, clone, search or depend on
+Rill's development repository or checkout/cache, including through MCP or semantic
+search. This native install cache does not prove runtime access isolation; verify
+effective native controls in actual consumer sessions and report limits. The
+repository remains publicly readable; instructions and local checkout removal do
+not prevent remote reads. Rill maintenance and trusted installation provisioning
+are scoped exceptions for source access.
 
 For release regression, use the consumer's GitHub Release marketplace procedure
 in a fresh disposable `CLAUDE_CONFIG_DIR`; never substitute an extracted local
