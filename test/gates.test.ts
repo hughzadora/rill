@@ -52,14 +52,14 @@ function runOxlint(source: string) {
   }
 }
 
-test("complexity rule accepts a function below the configured limit", () => {
+test("complexity rule accepts a function at the configured limit", () => {
   const result = runOxlint(complexityFixture(complexityLimit - 1));
   expect(result.error).toBeUndefined();
   expect(result.status).toBe(0);
   expect(result.stdout + result.stderr).not.toContain("eslint(complexity)");
 });
 
-test("complexity rule rejects a function at the configured limit", () => {
+test("complexity rule rejects a function above the configured limit", () => {
   const result = runOxlint(complexityFixture(complexityLimit));
   expect(result.error).toBeUndefined();
   expect(result.status).not.toBe(0);
