@@ -9,7 +9,11 @@ that govern them, the defect discipline, and the rebuild principles live in
 
 GitHub issues own scope, decisions, acceptance, and evidence. The parent issue
 owns program-level decisions and final acceptance; each child issue owns one
-unit of scope and its observable acceptance criteria. There is no other tracker.
+unit of scope and its observable acceptance criteria. The active development
+session continues through all unblocked children, verification, delivery,
+release, evidence and cleanup under that parent. Completing a child, passing CI,
+merging a PR, or sending a progress update does not complete the parent delivery.
+There is no other tracker.
 
 While a child issue is in flight, keep one native Todo task for it in the
 working session. The Todo shows live progress and never replaces the issue as
@@ -178,7 +182,16 @@ worktree and branch yourself afterwards.
 GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
 `--body-file` carries the linted body. Verify the resulting commit message after
 the merge. The Architect reviews the integrated `main` state once at the parent
-gate, not each child issue.
+gate, not each child issue. Before claiming parent delivery complete, reconcile
+all required child issues and PRs, verify applicable releases and exact commit
+identities, safely synchronize a clean primary checkout, remove only task-owned
+landed branches/worktrees and temporary resources, and verify final repository
+and workspace state. Then obtain the mandatory native Advisor completion review.
+Resolve blocking findings and repeat that review after material corrections.
+Advisor review does not replace required checks, issue-specific review, Architect
+parent acceptance, or Owner product acceptance. If Advisor is unavailable or
+fails, report the blocker and do not claim completion. Keep the parent open for
+Architect review and Owner acceptance; delivery agents do not close it.
 
 ## After merge
 
