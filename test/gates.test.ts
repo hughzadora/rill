@@ -6,6 +6,37 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = process.cwd();
 
+function readComplexityLimit(parsed: unknown) {
+  const rules = (parsed as { rules?: Record<string, { max?: unknown }[]> }).rules;
+  const limit = rules?.["eslint/complexity"]?.[1]?.max;
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
+    throw new Error("eslint/complexity max must be a positive finite integer");
+  }
+  return limit;
+}
+
+const complexityConfig = readFileSync(join(ROOT, ".oxlintrc.json"), "utf8");
+const complexityLimit = readComplexityLimit(JSON.parse(complexityConfig));
+
+test.each([0, -1, 1.5, Number.POSITIVE_INFINITY, "10", null])(
+  "complexity configuration rejects invalid max %j",
+  (max) => {
+    const config = JSON.parse(complexityConfig);
+    config.rules["eslint/complexity"][1].max = max;
+    expect(() => readComplexityLimit(config)).toThrow(
+      "eslint/complexity max must be a positive finite integer",
+    );
+  },
+);
+
+function complexityFixture(branchCount: number) {
+  const branches = Array.from(
+    { length: branchCount },
+    (_, index) => `  if (value === ${index}) return ${index};`,
+  );
+  return `export function choose(value: number) {\n${branches.join("\n")}\n  return value;\n}\n`;
+}
+
 function runOxlint(source: string) {
   const root = mkdtempSync(join(tmpdir(), "rill-complexity-"));
   const file = join(root, "fixture.ts");
@@ -21,40 +52,15 @@ function runOxlint(source: string) {
   }
 }
 
-test("complexity rule accepts a function at the configured limit", () => {
-  const result = runOxlint(`export function choose(value: number) {
-  if (value === 0) return 0;
-  if (value === 1) return 1;
-  if (value === 2) return 2;
-  if (value === 3) return 3;
-  if (value === 4) return 4;
-  if (value === 5) return 5;
-  if (value === 6) return 6;
-  if (value === 7) return 7;
-  if (value === 8) return 8;
-  return 9;
-}
-`);
+test("complexity rule accepts a function below the configured limit", () => {
+  const result = runOxlint(complexityFixture(complexityLimit - 1));
   expect(result.error).toBeUndefined();
   expect(result.status).toBe(0);
   expect(result.stdout + result.stderr).not.toContain("eslint(complexity)");
 });
 
-test("complexity rule rejects a function above the configured limit", () => {
-  const result = runOxlint(`export function choose(value: number) {
-  if (value === 0) return 0;
-  if (value === 1) return 1;
-  if (value === 2) return 2;
-  if (value === 3) return 3;
-  if (value === 4) return 4;
-  if (value === 5) return 5;
-  if (value === 6) return 6;
-  if (value === 7) return 7;
-  if (value === 8) return 8;
-  if (value === 9) return 9;
-  return 10;
-}
-`);
+test("complexity rule rejects a function at the configured limit", () => {
+  const result = runOxlint(complexityFixture(complexityLimit));
   expect(result.error).toBeUndefined();
   expect(result.status).not.toBe(0);
   expect(result.stdout + result.stderr).toContain("eslint(complexity)");

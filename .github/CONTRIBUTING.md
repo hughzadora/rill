@@ -99,6 +99,13 @@ the test tier alone. `just evals` runs the separate model-backed suite through
 the host's own evaluator, so it needs a signed-in account and network access
 and is never part of `check`. A failing gate blocks the change.
 
+When a gate needs to evolve, state the invariant it protects, reproduce both a
+legitimate case it should accept and a violating case it must reject, then update
+the native rule/configuration and both regression fixtures together. If a tool
+changes, update its exact pin, lockfile, and checksums atomically. Run the full
+clean verification and obtain independent review of the invariant, fixtures, and
+resulting gate changes before delivery.
+
 ## Edit the README
 
 `README.md` is authored directly. Keep its quick-start commands, badges and
