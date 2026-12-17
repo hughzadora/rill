@@ -115,18 +115,20 @@ defines the product mission. The [Phase 3.1 parent](https://github.com/hughzador
 defines integrated acceptance. Use the [engineering policy](../plugins/rill/skills/rill/references/engineering.md)
 for portable lifecycle, contract and craft requirements.
 
-The Architect owns research, technical direction, acceptance design and the
-executable child issues. Before delivery, read the parent and child, inspect
-current `main` and open PRs, and check native dependencies. Start only when
-Preconditions, Target, Implementation, Contracts, Constraints, Verification,
-Recovery and Delivery specify an executable change or evidence task. Keep one
-native Todo per active child for live progress. GitHub owns the durable record.
+The Architect owns material research, technical direction, acceptance design
+and parent planning. Each delivery unit defines its outcome, relevant context,
+constraints, deliverables and observable acceptance. Add exact paths, ordered
+steps, commands or recovery procedures only when needed for contracts,
+compatibility, reproducibility or material risk. Do not require a fixed issue
+template or prescribe routine implementation details. GitHub owns the durable
+record; a native Todo may show progress when useful.
 
-Implement the selected solution. Diagnose bounded defects from the source and
-fix them without weakening gates. If the plan conflicts with actual behavior,
-return the file and symbol, command, result and conflicting requirement to the
-Architect. Pause only the affected work. The Owner decides product intent,
-budget, exceptional risk and final acceptance.
+Delivery agents plan and implement autonomously within the accepted contract.
+They investigate actual behavior, adapt implementation based on evidence, verify
+results and recover from routine failures. If evidence requires a material
+contract or architecture change, return the specific finding to the Architect
+and pause only dependent work. The Owner decides product intent, budget,
+exceptional risk and final acceptance.
 
 ## Delivery and recovery
 
@@ -319,3 +321,13 @@ consumer installation procedure is in the packaged
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
 deletion restrictions must be read back before the cutover is accepted.
+
+The foreground primary coordinator owns routine child PR squash merges, release
+verification and cleanup within actual permissions. Background implementers and
+reviewers return the PR number, exact full head SHA, review evidence, findings
+and cleanup ownership; they never merge. Preserve `--match-head-commit`. If a
+genuine foreground denial blocks the merge, retain the reviewed PR and exact
+evidence; never delegate around it or transfer the merge to a background agent.
+Issue-specific independent review, when required, must pass on the exact candidate
+with no unresolved material findings. This does not create per-child Architect
+approval; the Architect reviews integrated parent outcomes.

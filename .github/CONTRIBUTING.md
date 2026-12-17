@@ -208,12 +208,12 @@ gate, not each child issue. Before claiming parent delivery complete, reconcile
 all required child issues and PRs, verify applicable releases and exact commit
 identities, safely synchronize a clean primary checkout, remove only task-owned
 landed branches/worktrees and temporary resources, and verify final repository
-and workspace state. Then obtain the mandatory native Advisor completion review.
-Resolve blocking findings and repeat that review after material corrections.
-Advisor review does not replace required checks, issue-specific review, Architect
-parent acceptance, or Owner product acceptance. If Advisor is unavailable or
-fails, report the blocker and do not claim completion. Keep the parent open for
-Architect review and Owner acceptance; delivery agents do not close it.
+and workspace state. Complete any independent review required by the owning
+issue or project gate.
+The Architect reviews integrated parent delivery; the Owner retains product
+acceptance. These are distinct from implementation and automated verification.
+Keep the parent open for Architect review and Owner acceptance; delivery agents
+do not close it.
 
 ## After merge
 
