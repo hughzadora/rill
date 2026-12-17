@@ -96,6 +96,14 @@ using host-specific capabilities.
   and account support them. Verify required release/install behavior and issue
   closure through native links or keywords. Report evidence, skipped checks, and
   limits in the owning issue or PR.
+- Keep local feedback, hosted verification and independent review separate.
+  Local hooks give fast staged feedback on the inputs they cover; the required
+  hosted check is the authoritative complete verification on the exact
+  candidate, and no local run replaces it. An independent review judges
+  semantics, correctness and risk that deterministic output cannot establish,
+  and hosted CI is not one. Run the affected native checks and their contract
+  tests locally, but keep a full local check of the project's complete gate for
+  gate, toolchain and release changes and for integrated phase acceptance.
 - After delivery, confirm local worktree and local/remote branch cleanup. Remove
   only merged task-owned work and preserve unrelated or dirty work. Fast-forward
   a clean primary checkout to fetched main normally; compare HEAD, index and
