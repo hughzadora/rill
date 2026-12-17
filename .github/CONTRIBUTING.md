@@ -180,9 +180,11 @@ format and contract tests for the change. Full local `just check` remains
 mandatory for gate, toolchain and release changes and integrated phase
 acceptance. Hosted `verify` remains the authoritative complete check on the
 exact candidate; CodeQL and Semgrep remain separate hosted security checks.
-Hosted CI is not independent semantic review. `just test` runs the test tier;
-`just evals` is a separate model-backed suite requiring explicit budget and
-authorization. A required failing gate blocks delivery.
+Hosted CI is not independent semantic review. The current staged Oxfmt glob does
+not include `.cts`; hosted full verification covers those files. Do not claim
+staged-format coverage for `.cts`. `just test` runs the test tier; `just evals`
+is a separate model-backed suite requiring explicit budget and authorization.
+A required failing gate blocks delivery.
 
 When a gate needs to evolve, state the invariant it protects, reproduce both a
 legitimate case it should accept and a violating case it must reject, then update
@@ -218,14 +220,15 @@ An acceptance artifact shows what a user can observe on one exact commit: the
 behavior, its failure path, and its recovery. Maintainer regression evidence
 supports package correctness; it is not production acceptance. Production
 evidence comes from an actual independent consuming-project agent delivery using
-the verified release and that project's sources. Record the release tag and
-asset digests, installed version/path, consumed project SHA and PR, observable
-behavior/failure/recovery, effective native access controls and their limits, and
-actual Owner interventions. Do not claim commercial equivalence or economic
-benefit from maintainer tests or a synthetic consumer. CI status is already on the
-pull request, so a transcription of check names proves nothing. Show the command,
-its real exit code, and redacted output. Never put credentials, tokens, private
-paths, customer data, or other people's personal details in an artifact.
+the verified release and that project's sources. Include the release identity,
+consumed project revision, observable behavior and relevant failure/recovery
+results, effective native access boundaries and their limits, and actual Owner
+interventions when available and relevant to acceptance. Do not claim commercial
+equivalence or economic benefit from maintainer tests or a synthetic consumer.
+CI status is already on the pull request, so a transcription of check names
+proves nothing. Show the command, its real exit code and redacted output when it
+adds material evidence. Never put credentials, tokens, private paths, customer
+data or other people's personal details in an artifact.
 
 The first choice is native Pull Request Artifacts, a public preview enabled per
 account in **Feature Preview → Pull Request Artifacts**. Bind the artifact to the
