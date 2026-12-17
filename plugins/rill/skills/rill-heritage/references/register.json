@@ -30,7 +30,7 @@
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Adapted as plugins/rill/skills/brainstorming from the pinned upstream workflow. Rill preserves intent discovery, project reconnaissance, viable approach comparison, design capture when warranted, builder check, and visual support, while replacing conversational Owner decisions with Claude Code's AskUserQuestion and using Rill workflow documents. Product decisions are asked only when unresolved and Owner-owned; routine choices proceed autonomously.",
+      "purpose": "Adapted as plugins/rill/skills/brainstorming from the pinned upstream workflow. Rill preserves intent discovery, project reconnaissance, viable approach comparison, design capture when warranted, builder check, and visual support, while using Claude Code's native Owner decision interface only for unresolved material decisions. Routine choices proceed autonomously; no fixed option count or mandatory builder-check stage is imposed.",
       "source": {
         "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
         "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
@@ -70,7 +70,7 @@
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan stress-testing. It preserves the upstream design tree, rounds, dependency-aware frontier, and fact-finding; only unresolved material Owner decisions are presented through AskUserQuestion with 2-4 options, the recommendation first, and consequences stated. Routine branches are resolved by the agent without confirmation.",
+      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan stress-testing. It preserves the upstream design tree, rounds, dependency-aware frontier, and fact-finding; only unresolved material Owner decisions use Claude Code's native selection interface, with viable alternatives and consequences. Routine branches are resolved by the agent without confirmation.",
       "source": {
         "url": "https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity",
         "revision": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",

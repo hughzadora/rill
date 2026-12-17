@@ -12,13 +12,11 @@ comparison is more useful than text. Keep requirements, scope, conceptual
 trade-offs, and technical questions in the conversation. Start the LAN-bound
 server when seeing a mockup would help; this is routine presentation, not an
 Owner decision.
-Obtain any material Owner decision through Claude Code's native
-`AskUserQuestion` interface: offer 2–4 concrete options, put the recommended
-option first and mark it `(Recommended)`, and state the consequences. Browser
-clicks are supplementary feedback, never the decision interface. Do not ask for
-decisions or feedback through free-form chat. If the native interface is
-unavailable, report the blocker and pause only work that depends on the
-unresolved decision.
+Use the current host's native decision interface for any material Owner
+choice when available. Present viable alternatives and consequences, and
+recommend one when evidence supports it. Browser clicks are supplementary
+feedback, never the decision interface. If no native interface exists, ask one
+concise direct question. Pause only work that depends on the unresolved choice.
 
 Read [the companion guide](references/guide.md) before starting the server.
 Follow its session key, LAN/Tailscale binding, file handling, and shutdown

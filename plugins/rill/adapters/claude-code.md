@@ -11,8 +11,13 @@
   is genuinely required. Ask one decision at a time, give concise options and a
   recommendation when the tradeoff is understood, and resume authorized work
   after the answer. Routine implementation choices do not require questions.
-- Keep one host-native task aligned with each active GitHub issue when useful;
-  it shows progress but never replaces the issue or PR as durable evidence.
+- Read the full owning Issue body and comments, then the linked PR conversation,
+  reviews and unresolved review threads before starting or resuming. Reconcile
+  later Owner decisions. Issue = requirements/authorization; PR = implementation
+  and delivery evidence. Update the Issue body for durable scope changes. Put
+  implementation conclusions, checks, review findings, limitations and recovery
+  in the PR, not routine Issue comments. Evidence-only work without a PR may use
+  the owning Issue comment or a linked native artifact. A native Todo is optional.
 - Verify the actual session's tools, native permissions and GitHub authorization
   before classifying an operation as blocked. Distinguish observed native denial
   or GitHub rejection from advisory text. Never delegate around a genuine

@@ -9,17 +9,97 @@ The repository map and working flow live in the
 
 ## Where work comes from
 
-GitHub issues own scope, decisions, acceptance, and evidence. The parent issue
-owns program-level decisions and final acceptance; each child issue owns one
-unit of scope and its observable acceptance criteria. The active development
-session continues through all unblocked children, verification, delivery,
-release, evidence and cleanup under that parent. Completing a child, passing CI,
-merging a PR, or sending a progress update does not complete the parent delivery.
-There is no other tracker.
+GitHub Issues and Pull Requests have different jobs. An Issue is the
+requirements and authorization record: why the work matters, relevant context,
+required deliverables, constraints and observable acceptance. A Pull Request is
+the change and delivery record: what changed, why the implementation was chosen,
+actual verification, independent review, remaining limitations and recovery.
+Link every delivery PR to its owning Issue. Do not copy implementation logs,
+check transcripts or final code conclusions into the Issue.
 
-While a child issue is in flight, keep one native Todo task for it in the
-working session. The Todo shows live progress and never replaces the issue as
-the record.
+Before starting or resuming work, read the complete Issue body and its comments,
+then read the linked open PR body, conversation comments, review submissions and
+unresolved review threads. Comments can contain later Owner decisions or scope
+changes that supersede the body; reconcile the latest authoritative decision
+before acting. Do not assume the Issue body alone or a PR summary contains the
+whole current contract. If a comment changes durable scope or acceptance, update
+the Issue body to the current five-element contract and leave the comment as the
+historical decision record. Use Issue comments for material Owner decisions,
+clarifications and blockers, not routine progress diaries. Put implementation
+and delivery conclusions in the PR.
+
+A parent Issue owns program-level outcomes and integrated acceptance. Each
+child Issue owns one coherent delivery outcome. Completing a child, passing CI,
+merging a PR or sending a progress update does not complete the parent. Use a
+native Todo only when it materially helps manage live work; it is optional and
+never a second source of truth.
+
+## Issue contract
+
+Use five core elements. Expand only the elements needed for the task's actual
+risk and complexity; a small change can be concise. Do not add a mandatory
+implementation plan, fixed path list, ordered edit sequence or generic checklist.
+
+```markdown
+# Goal
+
+Describe the intended outcome and its value to the product.
+
+## Context
+
+Provide the relevant starting state, authoritative requirements, dependencies,
+and known facts.
+
+## Deliverables
+
+Define the artifacts, capabilities, or observable behavior that must exist
+when the task is complete.
+
+## Constraints
+
+Specify applicable contracts, compatibility requirements, authorization
+boundaries, mandatory safeguards, and resource limits.
+
+## Acceptance
+
+Define observable success conditions and the evidence required to demonstrate
+them. Include relevant positive, negative, failure, recovery and integration
+cases. Specify exact commands or procedures only when needed for reproducibility.
+
+Complete applicable review and authorized delivery. Report unresolved material
+defects, blockers and verification limitations.
+```
+
+Issue comments are part of the requirements history and must be read before
+execution. A material Owner decision in a comment is authoritative until the
+Issue body is reconciled. Agents should update the body when the accepted scope
+or acceptance changes, preserving the decision comment as history. Do not write
+routine implementation progress or final delivery reports as Issue comments.
+
+## Pull Request contract
+
+A PR describes and proves the proposed change; it does not redefine the Issue.
+Keep the PR body concise and useful to a reviewer. Include:
+
+- **Summary:** what changed and why, linked to the owning Issue.
+- **Implementation:** important design choices, affected contracts and migration
+  behavior; omit routine file-by-file narration.
+- **Verification:** actual commands or native checks, observed outcomes and
+  relevant positive/negative/failure/recovery evidence. Identify an exact SHA
+  only when external evidence must be bound to it. GitHub already displays
+  hosted check status; do not duplicate check-name lists.
+- **Review:** required independent review outcome and the candidate it actually
+  reviewed. GitHub binds review submissions to commits; quote the SHA only when
+  needed to clarify external review. Do not describe self-review or hosted CI
+  as independent review.
+- **Risks and recovery:** unresolved material limitations, compatibility impact
+  and the supported recovery/revert path.
+
+Put conclusions, actual verification, review findings and fixes in the PR body,
+PR conversation or inline review threads. Keep substantive discussion attached
+to the relevant code diff when possible. Read existing PR comments and review
+threads before modifying or resolving them. Do not close review threads without
+verifying the requested change on the current candidate.
 
 ## Set up a working checkout
 
@@ -58,8 +138,10 @@ prerelease or build identifier attached to the version. See the
 
 ## Branch and worktree lifecycle
 
-1. Read the owning issue completely and check the latest `main` SHA, branch
-   protections, CI status, and worktree state before editing.
+1. Read the complete owning Issue body and comments, then the linked PR body,
+   conversation, review submissions and unresolved review threads. Reconcile
+   later Owner decisions before editing. Also check the latest `main` SHA,
+   branch protections, CI status and worktree state.
 
 2. Cut one focused branch from the latest `origin/main`:
 
@@ -91,13 +173,16 @@ How: how it was implemented and verified.
 
 ## Run the repository checks
 
-Run `just check` before every pull request. It includes both strict host
-validations, all workspace tests, full public and custom Semgrep scans and
-release guards. CI runs the same command; it also checks
-PR messages with `just commits <base-sha> <head-sha>`. Use `just test` for
-the test tier alone. `just evals` runs the separate model-backed suite through
-the host's own evaluator, so it needs a signed-in account and network access
-and is never part of `check`. A failing gate blocks the change.
+Use the local hooks and affected native checks for fast feedback. The pre-commit
+hook checks staged Oxlint/Oxfmt inputs; commit-msg runs Commitlint; pre-push runs
+repository-wide `just workflow-lint`. Run the relevant changed-source, type,
+format and contract tests for the change. Full local `just check` remains
+mandatory for gate, toolchain and release changes and integrated phase
+acceptance. Hosted `verify` remains the authoritative complete check on the
+exact candidate; CodeQL and Semgrep remain separate hosted security checks.
+Hosted CI is not independent semantic review. `just test` runs the test tier;
+`just evals` is a separate model-backed suite requiring explicit budget and
+authorization. A required failing gate blocks delivery.
 
 When a gate needs to evolve, state the invariant it protects, reproduce both a
 legitimate case it should accept and a violating case it must reject, then update
@@ -111,21 +196,21 @@ resulting gate changes before delivery.
 `README.md` is authored directly. Keep its quick-start commands, badges and
 links current with the repository.
 
-Before pushing a PR branch, fetch `origin/main`, commit the changes, and run
-`just workflow-lint` on Linux. Hosted CI runs the full check on the exact
-candidate; no local run substitutes for it.
+Before pushing, fetch `origin/main`, commit the candidate and allow the native
+pre-push hook to run `just workflow-lint`. Hosted CI runs the complete check on
+the exact candidate; no local run substitutes for it.
 
 ## Pull requests and checks
 
-Open a focused pull request into `main`, linked to its issue. Record in the body:
+Open a focused pull request into `main`, linked to its Issue. Follow the PR
+contract above. The squash commit body must contain non-empty `Why:` and `How:`
+sections and pass Commitlint before merge.
 
-- known exceptions and how to reproduce them,
-- the recovery step if the change is reverted,
-- a squash commit body with non-empty `Why:` and `How:` sections.
-
-GitHub records the head SHA, every check result, and the merge commit on the
-pull request, so do not transcribe them into the body. Quote a result only when
-a check could not run and that limitation is the point of the PR.
+GitHub records the head SHA, hosted check results, review submissions and merge
+commit. Do not transcribe those metadata into the PR body; state only the
+verification conclusions and link any necessary detailed evidence. Quote an
+actual command/result when a check could not run or the observed behavior is
+material to review.
 
 ### Product acceptance evidence
 

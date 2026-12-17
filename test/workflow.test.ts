@@ -64,6 +64,42 @@ for (const [name, contract] of Object.entries(deliveryContracts)) {
   deliveryContracts[name as keyof typeof deliveryContracts] = contract.replace(/\s+/g, " ");
 }
 
+test("GitHub templates keep Issue requirements separate from PR delivery evidence", () => {
+  const issue = read(`${root}/.github/ISSUE_TEMPLATE/delivery.md`);
+  const pullRequest = read(`${root}/.github/PULL_REQUEST_TEMPLATE.md`);
+  for (const heading of [
+    "# Goal",
+    "## Context",
+    "## Deliverables",
+    "## Constraints",
+    "## Acceptance",
+  ]) {
+    expect(issue).toContain(heading);
+  }
+  expect(issue).toContain("positive, negative, failure, recovery, and integration");
+  expect(issue).not.toContain("## Implementation");
+  for (const heading of [
+    "## Summary",
+    "## Implementation",
+    "## Verification",
+    "## Review",
+    "## Limitations and recovery",
+  ]) {
+    expect(pullRequest).toContain(heading);
+  }
+  expect(pullRequest).toContain("external result or review must be bound");
+});
+
+test("GitHub-backed agents must read Issue comments and linked PR reviews", () => {
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toMatch(/Issue body and comments/);
+    expect(contract).toMatch(/review threads/);
+  }
+  expect(deliveryContracts.agents).toContain("Update the Issue body when a durable requirement");
+  expect(deliveryContracts.contributing).toContain("leave the comment as the");
+  expect(deliveryContracts.rillSkill).toContain("Do not copy them into the Issue");
+});
+
 test("documentation contracts assign protected squash merge to foreground coordinator", () => {
   for (const contract of Object.values(deliveryContracts)) {
     expect(contract).toContain("foreground primary coordinator");
@@ -115,6 +151,28 @@ test("stale-head protection binds the merge to the reviewed candidate", () => {
   expect(deliveryContracts.phaseAcceptanceSkill).toContain(
     "moved branch cannot replace the reviewed candidate",
   );
+});
+
+test("staged feedback, hosted verification and independent review stay distinct", () => {
+  const lefthook = read(`${root}/lefthook.yml`);
+  const hostedCi = read(`${root}/.github/workflows/ci.yml`);
+  const engineering = read(`${skillRoot}/rill/references/engineering.md`);
+  const contributing = deliveryContracts.contributing;
+
+  expect(lefthook).toContain("bun --bun run oxlint -c .oxlintrc.json {staged_files}");
+  expect(lefthook).toContain("bun --bun run oxfmt --check -c oxfmt.json {staged_files}");
+  expect(lefthook).toContain('run: bun --bun run commitlint --edit "{1}"');
+  expect(lefthook).toContain("run: just workflow-lint");
+  expect(contributing).toContain("pre-commit hook checks staged Oxlint/Oxfmt inputs");
+  expect(contributing).toContain("pre-push runs repository-wide `just workflow-lint`");
+  expect(contributing).toContain("Hosted `verify` remains the authoritative complete check");
+  expect(contributing).toContain("Hosted CI is not independent semantic review");
+  expect(engineering).toContain("Local hooks are fast feedback on staged inputs");
+  expect(engineering).toContain("Hosted CI is not independent review");
+  expect(hostedCi).toContain("Run all repository gates on the exact head");
+  expect(hostedCi).toContain("run: just check");
+  expect(hostedCi).toContain('run: just commits "$BASE" "$HEAD_SHA"');
+  expect(hostedCi).toContain("just release-package");
 });
 
 test("upstream-derived Skills retain the registered license notices", () => {
