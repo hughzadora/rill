@@ -215,3 +215,11 @@ For direct Owner communication, follow the current host's native question and
 language interface. Report in Simplified Chinese when using Claude Code; keep
 durable project artifacts in English unless the owning project explicitly
 requires otherwise.
+
+The foreground primary coordinator owns routine child PR squash merges, release
+verification and cleanup within actual permissions. Background implementers and
+reviewers return the PR number, exact full head SHA, review evidence, findings
+and cleanup ownership; they never merge. Preserve `--match-head-commit`. If a
+genuine foreground denial blocks the merge, retain the reviewed PR and exact
+evidence; never delegate around it. Issue-specific independent review, when
+required, must pass on the exact candidate with no unresolved material findings.
