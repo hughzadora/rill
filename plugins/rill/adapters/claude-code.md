@@ -24,12 +24,14 @@
   failure from an Advisor statement or other advisory text; advisory text alone
   does not establish a prohibition. Restricted builder and reviewer fixtures
   deliberately lack delivery authority and do not define permissions for the
-  assigned end-to-end Delivery Agent. If the actual delivery session has the
-  required tools and authorization and native protections permit the operation,
-  continue the normal approved delivery. If a genuine higher-priority restriction,
-  native permission denial, or GitHub rejection blocks it, preserve the exact
-  command, tool result, and relevant permission/check evidence; never bypass,
-  route around, or delegate past that boundary.
+  assigned end-to-end Delivery Agent. The foreground primary coordinator owns
+  routine PR squash merges, release verification and cleanup. Background
+  implementers and reviewers return the PR number, exact full head SHA, review
+  evidence, findings and cleanup ownership; they do not merge. Preserve
+  `--match-head-commit` for stale-head protection. If a genuine higher-priority
+  restriction, native permission denial, or GitHub rejection blocks the foreground
+  merge, preserve the exact command, tool result, and relevant permission/check
+  evidence; stop without delegation around that boundary.
 - Before every Owner-facing completion claim, use the configured native Advisor
   for genuine independent review of the actual result, exact candidate, checks,
   outstanding work and cleanup. Resolve blocking findings and obtain a new review

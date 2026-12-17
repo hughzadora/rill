@@ -86,13 +86,18 @@ and open pull request records. Never consult `rill-archive`.
    For Rill maintenance, that is the Architect; for an ordinary consuming project,
    it is that project's designated technical owner.
 7. Arrange a genuinely independent review using the configured native agent
-   delegation capability when the owning contract requires one. Dispatch a
-   read-only reviewer that did not implement the candidate. Give it the exact
-   full SHA, approved contract, changed paths, required checks, and review scope.
-   Collect and read its native result; confirm it identifies the same SHA and
-   addresses the requested scope. A reviewer name or dispatched task without a
-   returned review is not review evidence. A self-review, hosted CI, Advisor
-   review, Owner comment, or restricted fixture does not substitute. If the host
+   delegation capability when the owning contract requires one. The foreground
+   primary coordinator retains merge authority; background implementers and
+   reviewers return the PR number, exact full head SHA, review evidence, findings
+   and cleanup ownership, and never merge or delegate around an actual denial.
+   Preserve `--match-head-commit` when the foreground coordinator merges so a
+   moved branch cannot replace the reviewed candidate. Dispatch a read-only
+   reviewer that did not implement the candidate. Give it the exact full SHA,
+   approved contract, changed paths, required checks, and review scope. Collect
+   and read its native result; confirm it identifies the same SHA and addresses
+   the requested scope. A reviewer name or dispatched task without a returned
+   review is not review evidence. A self-review, hosted CI, Advisor review, Owner
+   comment, or restricted fixture does not substitute. If the host
    cannot delegate or cannot return the review, inspect actual tools and
    permissions, preserve the exact missing capability or denial, and mark the
    dependent acceptance action `BLOCKED`. If an available reviewer identifies a

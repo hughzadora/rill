@@ -142,7 +142,12 @@ observations, not empty PRs or new releases.
 2. Verify the candidate, including failure and recovery. Require `verify` and
    `analyze (javascript-typescript)` on the exact PR head and any independent
    review specified by the issue. A hosted check is not an independent review.
-   Squash the reviewed head without waiting for per-child Architect approval.
+   The foreground primary coordinator owns the squash merge. A background
+   implementer or reviewer returns the PR number, exact full head SHA, review
+   evidence, findings and cleanup ownership to the foreground; it never merges.
+   Preserve `--match-head-commit` so a stale head cannot be merged. If the actual
+   foreground merge is denied, record the exact denial and stop without delegation
+   around it.
 3. Confirm the merged PR's head and merge SHA, first-parent history, issue
    closure and exact immutable release. If publication fails, use the existing
    reconciler. Never reset `main`, move a published tag or replace assets.

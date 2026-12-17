@@ -174,9 +174,13 @@ printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
 ```
 
 The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
-and the `main` ruleset admits squash merges only. After any issue-required independent
-review is recorded, hand the merge to GitHub so it waits for the required checks
-instead of polling them by hand:
+and the `main` ruleset admits squash merges only. The foreground primary
+coordinator owns the merge. A background implementer or reviewer returns the PR
+number, exact full head SHA, review evidence, findings, and cleanup ownership to
+that coordinator; it does not merge or delegate around an actual denial. After any
+issue-required independent review is recorded, the foreground coordinator hands
+the merge to GitHub so it waits for required checks instead of polling them by
+hand:
 
 ```sh
 gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \

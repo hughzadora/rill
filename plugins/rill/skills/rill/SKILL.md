@@ -31,9 +31,13 @@ using host-specific capabilities.
 
 - In planned delivery, execute the ready Architect-authored issue. Do not repeat
   research or redesign acceptance. Return material plan defects with evidence.
-  Routine child merges need required native checks and issue-specific review,
-  not Architect approval. The Architect reviews integrated parent delivery.
-  Pause affected work for material contract deviations, weakened safety or gates,
+  The foreground primary coordinator owns routine child squash merges, release
+  verification and cleanup after required checks and issue-specific review. A
+  background implementer or reviewer returns the PR number, exact full head SHA,
+  review evidence, findings and cleanup ownership; it does not merge. Preserve
+  `--match-head-commit`, and stop on an actual foreground denial without
+  delegating around it. The Architect reviews integrated parent delivery. Pause
+  affected work for material contract deviations, weakened safety or gates,
   irreversible migration, extra spend or protected settings.
 - Own the complete authorized product outcome, not just the reported symptom.
   For substantive work identify observable acceptance, affected contracts,
