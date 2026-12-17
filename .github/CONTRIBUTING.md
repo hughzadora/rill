@@ -57,16 +57,12 @@ pinned `uv` and `just` on PATH; install the bootstrap versions above. See the
 
    ```sh
    git fetch origin main
-   git switch -c feature/<scope> origin/main
-   ```
-
-3. Use one linked worktree per concurrent task, so no two writers share a
-   checkout:
-
-   ```sh
-   git fetch origin main
    git worktree add ../<scope>-wt -b feature/<scope> origin/main
    ```
+
+3. Use the absolute task checkout for writes and Git operations. Verify its
+   root and branch; record primary checkout HEAD, index and status before work.
+   Never use ref-only updates to advance a checked-out branch.
 
 4. Keep each change independently testable. Do not stack unmerged work on one
    branch, and do not widen scope past the owning issue. New work gets a new
@@ -183,7 +179,11 @@ gate, not each child issue.
 
 ## After merge
 
-Clean up immediately, before starting the next issue:
+Clean up immediately, before starting the next issue. Compare primary checkout
+HEAD, index and status with preflight. Preserve unexpected changes and diagnose
+before proceeding. If clean, synchronize with a normal fast-forward merge from
+fetched origin/main and verify the resulting tree and status. Do not move its
+ref alone.
 
 ```sh
 git worktree remove <path>   # the merged task's worktree

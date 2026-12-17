@@ -22,7 +22,13 @@ manager, service, task database, or release platform.
 
 The root README is the shared discovery entry point for people and agents. Edit
 `README.md` directly. Decisions, scope, acceptance, and evidence live in GitHub
-issues and pull requests, not in this guide.
+issues and pull requests, not in this guide. The
+[living requirements baseline (#32)](https://github.com/hughzadora/rill/issues/32)
+owns the product mission and requirement reconciliation. Only the Owner may
+close it; agents never target it with closing keywords. Apply the portable
+[engineering policy](plugins/rill/skills/rill/references/engineering.md)
+for contracts, product craft, proportionate verification and repeatable delivery.
+Chat is not a durable source.
 
 ## Authority and decisions
 
@@ -46,6 +52,13 @@ Owner through the host's native decision mechanism, in Claude Code
 `AskUserQuestion`. Proceed independently on routine, reversible engineering
 work.
 
+## Independent engineering ownership
+
+Agents own the authorized product and engineering outcome, not only reported
+symptoms. Investigate adjacent failure modes and surviving requirements,
+challenge unsupported assumptions and own routine diagnosis and recovery.
+Escalate only unresolved material intent or high-risk authorization.
+
 ## Collaboration and delivery
 
 GitHub issues, branches, commits, and pull requests are the collaboration
@@ -57,6 +70,10 @@ Branch, worktree, commit, pull request, merge, and cleanup steps are operation,
 and they live in [CONTRIBUTING](.github/CONTRIBUTING.md). The rules that govern
 them are: one focused branch per issue from the latest `main` tip, one writer
 per worktree, no stacked unmerged work, and cleanup immediately after merge.
+Verify the absolute task checkout and compare primary HEAD, index and status
+before and after delivery. Never move a checked-out branch using a ref-only
+operation. Preserve and diagnose unexpected changes; safely synchronize a
+clean primary checkout and remove only owned landed resources.
 
 Run `/advisor` once per change before merge. Re-review only for a material
 finding: correctness, security, privacy, reliability, release, recovery, or a
@@ -66,8 +83,9 @@ parent gate, never per child issue.
 
 ## Defect discipline
 
-Correctness, security, privacy, reliability, release and recovery, and
-required-gate defects block delivery. Everything else is recorded or deferred in
+Material product acceptance or contract deviations, correctness, security,
+privacy, reliability, release and recovery, and required-gate defects block
+delivery. Everything else is recorded or deferred in
 the owning issue and does not hold it open. Rill does not do perfectionist
 development, and agents do not loop on non-structural, non-behavioral,
 low-impact bugs. Fix a small issue only when the correction is clear and
@@ -81,9 +99,11 @@ implementations freely within the approved target architecture; a check that
 encodes a superseded design is replaced or removed, while the security, release,
 and acceptance guarantees stay effective. Never force-push a shared branch,
 reset or delete a protected branch, discard unknown changes, bypass a required
-check, or merge development work directly into `main`. Do not publish, release,
-deploy, or contact external parties unless the Owner authorized that specific
-action. Keep credentials and private data out of commits, logs, and external
+check, or merge development work directly into `main`. Standing authorization
+covers routine PR merges and automatic releases within
+approved scope. Other publication, deployment or external contact requires
+applicable Owner authorization. Keep credentials and private data out of
+commits, logs, and external
 requests.
 
 ## Rebuild principles

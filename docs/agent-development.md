@@ -118,6 +118,12 @@ Routine technical choices belong to the agent. Use the session's native Todo
 for visible progress when work is tracked by a GitHub child issue. `grilling` is
 optional and user-requested; it is not a required workflow stage.
 
+For portable product lifecycle, contract and craft requirements, read the
+[engineering policy](../plugins/rill/skills/rill/references/engineering.md).
+The living requirements and current acceptance evidence are in
+[#32](https://github.com/hughzadora/rill/issues/32). Native gates, independent
+review and actual user evidence are distinct.
+
 ## Branch, worktree, and integration lifecycle
 
 The operation steps, commit conventions, pull request contents, and post-merge
@@ -157,8 +163,9 @@ evidence, the reproducible check, and the limits of each native control.
 
 ## Defect handling
 
-Classify before fixing. Correctness, security, privacy, reliability,
-release and recovery, and required-gate defects block the change.
+Classify before fixing. Material product or contract deviations, correctness,
+security, privacy, reliability, release and recovery, and required-gate defects
+block the change.
 Non-structural, non-behavioral, low-impact findings are recorded in the owning
 issue, or fixed only when the correction is clear and bounded, and the work
 moves on. There is no unbounded repair loop, no reopening a phase for polish, and

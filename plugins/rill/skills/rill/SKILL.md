@@ -11,6 +11,14 @@ using host-specific capabilities.
 
 ## Work
 
+- Own the complete authorized product outcome, not just the reported symptom.
+  For substantive work identify observable acceptance, affected contracts,
+  actual user journeys and relevant failures before implementation. Apply the
+  engineering policy; do not create a ceremony for routine work.
+- Inspect absolute task checkout, branch, HEAD, index and status before writes.
+  Use one writer per task worktree; record primary checkout state before and
+  after delivery. Never advance a checked-out branch by ref-only operations.
+  Preserve unexpected changes and diagnose and recover safely.
 - For a clear, bounded request, inspect the relevant files, make the smallest
   complete change, and verify its observable behavior.
 - For new capabilities or material changes, inspect the current
@@ -39,7 +47,8 @@ using host-specific capabilities.
   decisions, progress, checks, acceptance evidence, and delivery; use GitHub when
   the project uses GitHub. Keep one harness-native task aligned with each active
   issue and update both at meaningful transitions. The task shows progress but
-  does not replace the project record.
+  does not replace the project record. If the host has no native task facility,
+  disclose that and keep a minimal in-session plan; do not build one.
 - Follow the project's branch, review, verification, delivery, release, and
   recovery rules. Complete routine delivery autonomously only when authorized,
   using its protected checks and native automation. Never bypass host permissions
@@ -47,7 +56,8 @@ using host-specific capabilities.
   authorization.
 - Review for material correctness, security, privacy, reliability, release, and
   recovery defects. Re-review only when a material finding changes the candidate;
-  record or defer polish without restarting delivery.
+  record or defer polish without restarting delivery. Include material product
+  acceptance and contract deviations, not only technical gate failures.
 - Verify the exact candidate with applicable deterministic checks and observable
   behavior, including failure and recovery where relevant. Put product acceptance
   evidence on the native PR; use commit-bound PR artifacts when the host, server,
@@ -55,7 +65,9 @@ using host-specific capabilities.
   closure through native links or keywords. Report evidence, skipped checks, and
   limits in the owning issue or PR.
 - After delivery, confirm local worktree and local/remote branch cleanup. Remove
-  only merged task-owned work and preserve unrelated or dirty work.
+  only merged task-owned work and preserve unrelated or dirty work. Fast-forward
+  a clean primary checkout to fetched main normally; compare HEAD, index and
+  status after synchronization. Do not delegate routine cleanup to the Owner.
 
 Use `grilling` only when the user asks to stress-test a plan or decision. Use
 `visual-companion` when seeing a mockup or visual comparison would help the user
