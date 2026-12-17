@@ -90,8 +90,9 @@ marketplaces.
 From the consuming project's root, invoke `/rill:rill` for engineering work.
 Optional Skills are `/rill:brainstorming` for a material unresolved choice,
 `/rill:grilling` when a plan needs a requested stress test, `/rill:rebuild` for
-an approved subsystem replacement, and `/rill:visual-companion` for an
-applicable local visual comparison. They load only when relevant.
+an approved subsystem replacement, `/rill:visual-companion` for an applicable
+local visual comparison, and `/rill:phase-acceptance` for requested integrated
+phase or milestone acceptance. They load only when relevant.
 
 Consumer Skills interpret “repository” as the consuming project's own
 repository. They never require Rill source links or a Rill checkout/cache.

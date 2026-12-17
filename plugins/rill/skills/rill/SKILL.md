@@ -11,6 +11,11 @@ When creating or materially changing product documentation, follow the
 [repository index example](references/repository-index-template.md) as adaptable
 starting points, not additional authorities.
 
+For integrated phase or milestone acceptance, use the
+[Phase Acceptance Skill](../phase-acceptance/SKILL.md) with the owning issue as
+acceptance authority. It assesses evidence; it does not replace Architect review
+or Owner acceptance.
+
 Read [engineering policy](references/engineering.md) and the consuming
 project's own instructions. Rill consumers use the versioned plugin archive
 installed through the GitHub Release marketplace and work from their own project
