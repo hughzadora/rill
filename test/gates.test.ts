@@ -5,6 +5,59 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const ROOT = process.cwd();
+const MAX_VERIFIABLE_COMPLEXITY_LIMIT = 1000;
+
+function readComplexityLimit(parsed: unknown) {
+  const rules = (parsed as { rules?: Record<string, { max?: unknown }[]> }).rules;
+  const limit = rules?.["eslint/complexity"]?.[1]?.max;
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
+    throw new Error("eslint/complexity max must be a positive finite integer");
+  }
+  // The fixtures below generate one branch per unit of complexity, so a limit
+  // beyond this bound cannot be verified by running them.
+  if (limit > MAX_VERIFIABLE_COMPLEXITY_LIMIT) {
+    throw new Error(
+      `eslint/complexity max ${limit} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
+    );
+  }
+  return limit;
+}
+
+const complexityConfig = readFileSync(join(ROOT, ".oxlintrc.json"), "utf8");
+const complexityLimit = readComplexityLimit(JSON.parse(complexityConfig));
+
+test.each([0, -1, 1.5, Number.POSITIVE_INFINITY, "10", null])(
+  "complexity configuration rejects invalid max %p",
+  (max) => {
+    const config = JSON.parse(complexityConfig);
+    config.rules["eslint/complexity"][1].max = max;
+    expect(() => readComplexityLimit(config)).toThrow(
+      "eslint/complexity max must be a positive finite integer",
+    );
+  },
+);
+
+test("complexity configuration accepts the verifiable fixture limit", () => {
+  const config = JSON.parse(complexityConfig);
+  config.rules["eslint/complexity"][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT;
+  expect(readComplexityLimit(config)).toBe(MAX_VERIFIABLE_COMPLEXITY_LIMIT);
+});
+
+test("complexity configuration rejects a limit beyond the verifiable fixture limit", () => {
+  const config = JSON.parse(complexityConfig);
+  config.rules["eslint/complexity"][1].max = MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1;
+  expect(() => readComplexityLimit(config)).toThrow(
+    `eslint/complexity max ${MAX_VERIFIABLE_COMPLEXITY_LIMIT + 1} exceeds the verifiable fixture limit ${MAX_VERIFIABLE_COMPLEXITY_LIMIT}`,
+  );
+});
+
+function complexityFixture(branchCount: number) {
+  const branches = Array.from(
+    { length: branchCount },
+    (_, index) => `  if (value === ${index}) return ${index};`,
+  );
+  return `export function choose(value: number) {\n${branches.join("\n")}\n  return value;\n}\n`;
+}
 
 function runOxlint(source: string) {
   const root = mkdtempSync(join(tmpdir(), "rill-complexity-"));
@@ -22,39 +75,14 @@ function runOxlint(source: string) {
 }
 
 test("complexity rule accepts a function at the configured limit", () => {
-  const result = runOxlint(`export function choose(value: number) {
-  if (value === 0) return 0;
-  if (value === 1) return 1;
-  if (value === 2) return 2;
-  if (value === 3) return 3;
-  if (value === 4) return 4;
-  if (value === 5) return 5;
-  if (value === 6) return 6;
-  if (value === 7) return 7;
-  if (value === 8) return 8;
-  return 9;
-}
-`);
+  const result = runOxlint(complexityFixture(complexityLimit - 1));
   expect(result.error).toBeUndefined();
   expect(result.status).toBe(0);
   expect(result.stdout + result.stderr).not.toContain("eslint(complexity)");
 });
 
 test("complexity rule rejects a function above the configured limit", () => {
-  const result = runOxlint(`export function choose(value: number) {
-  if (value === 0) return 0;
-  if (value === 1) return 1;
-  if (value === 2) return 2;
-  if (value === 3) return 3;
-  if (value === 4) return 4;
-  if (value === 5) return 5;
-  if (value === 6) return 6;
-  if (value === 7) return 7;
-  if (value === 8) return 8;
-  if (value === 9) return 9;
-  return 10;
-}
-`);
+  const result = runOxlint(complexityFixture(complexityLimit));
   expect(result.error).toBeUndefined();
   expect(result.status).not.toBe(0);
   expect(result.stdout + result.stderr).toContain("eslint(complexity)");
