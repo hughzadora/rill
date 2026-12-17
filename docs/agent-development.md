@@ -44,8 +44,9 @@ package manifests.
 
 After changing metadata run `just metadata-sync`, then `just metadata-check`.
 The latter compares without writing; no build hook rewrites source. Sync
-mirrors the plugin version into Standard and derives the plugin and
-marketplace manifests.
+derives identity fields and the marketplace archive URL, not release versions.
+`just release-versions` rejects release versions in source manifests and the
+Standard workspace lock entry.
 `just pins` checks the actual pinned inventory against the Standard baseline.
 
 `just api` binds the private Bun API to `0.0.0.0` (default port 3000; set
@@ -67,9 +68,14 @@ editorconfig-checker. The release-binary tools run through
 otherwise fetches the checksum-pinned archive once into
 `~/.cache/rill-toolchain`. Python tools run through `uv tool run` and JavaScript
 tools through Bun, so no recipe repeats a URL, checksum or extraction step.
-`just toolchain` requires the exact pinned `uv` and `just` on PATH; CI installs
-them with maintained upstream actions and the bootstrap installs the same
-versions.
+
+Run `just toolchain` before diagnosing a failed install. Locally, `just` and
+`uv` must be stable releases at or above their respective minimums in
+`toolchain/versions.json`. The checker compares major, minor and patch
+numerically. It accepts platform details after whitespace, as in
+`uv 0.13.13 (x86_64-unknown-linux-gnu)`, but rejects attached prerelease and
+build identifiers. CI and the documented clean install use those same minimums
+as exact installation pins. Bun remains exact everywhere.
 
 - `.bun-version` pins Bun for bootstrap and commit-derived packaging. Root
   `packageManager` is a checked mirror for Turbo, not a second authority.
@@ -104,44 +110,50 @@ versions.
 
 ## Work intake and scope
 
-Use `/rill:rill` for evidence-led engineering judgment. Fully specified, low-risk,
-bounded work proceeds directly. For a new capability, inspect the current
-implementation, repository instructions, local tools, native host features, and
-maintained upstream options. Verify relevant claims against original sources and
-state the concrete gap before custom implementation. Ask the Owner only when an
-unresolved material decision would change the outcome.
+The [requirements baseline](https://github.com/hughzadora/rill/issues/32)
+defines the product mission. The [Phase 3.1 parent](https://github.com/hughzadora/rill/issues/35)
+defines integrated acceptance. Use the [engineering policy](../plugins/rill/skills/rill/references/engineering.md)
+for portable lifecycle, contract and craft requirements.
 
-GitHub issues own approved scope and observable acceptance. Read the owning
-issue and any relevant parent decisions before editing, keep changes within that
-scope, and use the repository's branch, review, release, and recovery rules.
-Routine technical choices belong to the agent. Use the session's native Todo
-for visible progress when work is tracked by a GitHub child issue. `grilling` is
-optional and user-requested; it is not a required workflow stage.
+The Architect owns research, technical direction, acceptance design and the
+executable child issues. Before delivery, read the parent and child, inspect
+current `main` and open PRs, and check native dependencies. Start only when
+Preconditions, Target, Implementation, Contracts, Constraints, Verification,
+Recovery and Delivery specify an executable change or evidence task. Keep one
+native Todo per active child for live progress. GitHub owns the durable record.
 
-For portable product lifecycle, contract and craft requirements, read the
-[engineering policy](../plugins/rill/skills/rill/references/engineering.md).
-The living requirements and current acceptance evidence are in
-[#32](https://github.com/hughzadora/rill/issues/32). Native gates, independent
-review and actual user evidence are distinct.
+Implement the selected solution. Diagnose bounded defects from the source and
+fix them without weakening gates. If the plan conflicts with actual behavior,
+return the file and symbol, command, result and conflicting requirement to the
+Architect. Pause only the affected work. The Owner decides product intent,
+budget, exceptional risk and final acceptance.
 
-## Branch, worktree, and integration lifecycle
+## Delivery and recovery
 
-The operation steps, commit conventions, pull request contents, and post-merge
-cleanup are in [CONTRIBUTING](../.github/CONTRIBUTING.md). The rules that
-govern them:
+Follow [CONTRIBUTING](../.github/CONTRIBUTING.md) for commands and PR evidence.
+The [bootstrap change](https://github.com/hughzadora/rill/issues/36) requires a
+PR. The subsequent [distribution](https://github.com/hughzadora/rill/issues/37)
+and [recovery](https://github.com/hughzadora/rill/issues/38) tasks require actual
+observations, not empty PRs or new releases.
 
-- One focused branch per issue, cut from the latest `origin/main`. One writer
-  per worktree; concurrent tasks get their own worktrees.
-- Merge after the issue's required checks pass, then clean up the worktree and
-  the branch immediately.
-- Deleting a branch is a local cleanup decision, so confirm the exact branch
-  landed and no worktree still uses it first: `git merge-base --is-ancestor`
-  proves a merge commit, and `git cherry` proves a squash merge that ancestry
-  alone cannot see. Then remove the worktree and delete the branch. Dirty,
-  detached, unlanded and protected worktrees are kept.
-- A clean `git worktree list` and `git branch` are part of completing a phase,
-  not housekeeping to defer.
-- Start the next issue from the fresh `main` tip.
+1. Record the primary checkout root, branch, HEAD, index, status and worktrees.
+   Give each implementation issue a branch from current `origin/main` and a
+   task-owned worktree with one writer. Do not stack unmerged changes.
+2. Verify the candidate, including failure and recovery. Require `verify` and
+   `analyze (javascript-typescript)` on the exact PR head and any independent
+   review specified by the issue. A hosted check is not an independent review.
+   Squash the reviewed head without waiting for per-child Architect approval.
+3. Confirm the merged PR's head and merge SHA, first-parent history, issue
+   closure and exact immutable release. If publication fails, use the existing
+   reconciler. Never reset `main`, move a published tag or replace assets.
+4. Compare the primary checkout with the initial snapshot. Fast-forward only
+   a clean checkout with its index and files. Preserve unexpected changes.
+   Remove only a clean, landed task worktree and its confirmed branch. Verify
+   cleanup and the fresh base before starting the next unblocked child.
+5. For evidence-only work, record exact versions, commands, outcomes and limits
+   in the issue. Close it only after the required evidence passes. The Architect
+   reviews integrated `main` and the exact release at the parent gate. Leave
+   the parent open for review and Owner acceptance.
 
 ## Native agent isolation
 
@@ -152,14 +164,13 @@ writes only in a task-owned fixture or worktree and has no release authority.
 The [Claude Code proof](native-isolation.md) records the structured tool-event
 evidence, the reproducible check, and the limits of each native control.
 
-## Review responsibilities
-
-| Reviewer           | Responsibility                                                    | When                                                  |
-| ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------- |
-| Implementing agent | Research, implementation, checks, issue and PR evidence           | Every change                                          |
-| Local `/advisor`   | Independent code review, bounded defect classification            | When required by issue risk                           |
-| Architect          | Parent-level architecture, contracts, the integrated `main` state | Once at the parent gate; never per child issue        |
-| Owner              | Product direction, scope, acceptance                              | Through the native decision mechanism when unresolved |
+The [historical proof](https://github.com/hughzadora/rill/issues/8) applies only
+to the sessions it examined. Do not run model-backed checks without authorized
+credentials, isolation and budget. For Phase 3.1, verify dirty-worktree recovery
+in a disposable repository: modify tracked files in both worktrees, confirm Git
+refuses to remove the dirty secondary without force, then verify both edits
+survive. This tests Git, not session permissions. Likewise, local Visual Companion
+tests do not prove reachability from another client.
 
 ## Defect handling
 
@@ -241,9 +252,28 @@ Publication never resets `main` and never marks an older rerun as latest.
 
 Each release uploads the versioned plugin archive, the Standard package
 archive, `SHA256SUMS` and `provenance.json`. Immutable releases are enabled;
-verify `immutable: true` after publication. The formal marketplace install
-uses the extracted, versioned release archive because a Git-branch install
-reads the committed host manifest rather than the staging injection.
+verify `immutable: true` after publication. The source marketplace points to
+`releases/latest/download/rill-plugin.zip`. It is the archive, not the source
+plugin manifest, that carries the published version.
+
+### Native distribution verification
+
+1. Resolve the release tag to the intended `main` commit. Check the ZIP against
+   exactly one matching entry in `SHA256SUMS`. Compare the archive manifest's
+   version with the tag minus `v`. Confirm a corrupt copy fails verification and
+   an incorrect expected version fails comparison.
+2. Record the active plugin and marketplace without changing them. Use a fresh
+   working directory and a disposable `CLAUDE_CONFIG_DIR`. Before installing,
+   list plugins and marketplaces there. Stop if the active config or Rill entry
+   is visible. Never copy credentials or accept unexpected prompts.
+3. Add the repository marketplace and install `rill@rill` at user scope there.
+   Require the resolved install path to stay inside the disposable config.
+   Compare its manifest version and Skills with the verified archive. Update in
+   that same config and verify again. Confirm the active installation did not
+   change, then remove only the disposable files.
+
+A same-version update does not demonstrate an upgrade or rollback. An older
+active installation is a separate observation, not proof of a bad archive.
 
 Install and rollback were exercised on `v0.1.7` in an isolated
 `CLAUDE_CONFIG_DIR`: `gh release download` and `gh release verify-asset` both

@@ -17,8 +17,7 @@ toolchain:
     test "$(uname -sm)" = 'Linux x86_64'
     test "$(bun --version)" = "$(<.bun-version)"
     jq -e --arg pin "bun@$(<.bun-version)" '.packageManager == $pin' package.json
-    just --version | grep -Fx "just $(jq -r .just toolchain/versions.json)"
-    uv --version | cut -d ' ' -f1,2 | grep -Fx "uv $(jq -r .uv toolchain/versions.json)"
+    bun toolchain/check-bootstrap.ts
 
 pins: build
     bun toolchain/check-pins.ts
