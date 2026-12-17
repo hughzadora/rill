@@ -4,7 +4,14 @@ import { pluginRoot } from "../src/layout";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const skillRoot = `${pluginRoot}/skills`;
-const expectedSkills = ["brainstorming", "grilling", "rebuild", "rill", "visual-companion"];
+const expectedSkills = [
+  "brainstorming",
+  "grilling",
+  "phase-acceptance",
+  "rebuild",
+  "rill",
+  "visual-companion",
+];
 
 test("Claude Code can discover the intended Skills from their directories", () => {
   const discovered = readdirSync(skillRoot)
@@ -16,8 +23,13 @@ test("Claude Code can discover the intended Skills from their directories", () =
     const skill = read(`${skillRoot}/${name}/SKILL.md`);
     const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/);
     expect(frontmatter).not.toBeNull();
-    expect(frontmatter![1]).toMatch(new RegExp(`^name: ${name}$`, "m"));
-    expect(frontmatter![1]).toMatch(/^description: .+/m);
+    const metadata = Bun.YAML.parse(frontmatter![1]!) as {
+      name?: unknown;
+      description?: unknown;
+    };
+    expect(metadata.name).toBe(name);
+    expect(typeof metadata.description).toBe("string");
+    expect(metadata.description).not.toBe("");
   }
 
   expect(read(`${skillRoot}/grilling/SKILL.md`)).toContain("disable-model-invocation: true");
