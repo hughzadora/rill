@@ -97,9 +97,7 @@ jobs:
           bun-version-file: .bun-version
 
       - name: Package the exact candidate with its own toolchain
-        env:
-          VERSION: ${{ matrix.version }}
-        run: bun scripts/package-release.ts "$(git rev-parse HEAD)" "$RUNNER_TEMP/package" "$VERSION"
+        run: bun scripts/package-release.ts "$(git rev-parse HEAD)" "$RUNNER_TEMP/package"
 
       - name: Upload staged assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -40,17 +40,21 @@ Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级
 
 ## 安装
 
-Rill 仅通过各宿主的原生 marketplace 分发：
+Rill 为 Claude Code 和 Codex 共用一个 GitHub 仓库 Marketplace Catalog。
+Catalog 指向仓库内的 `./plugins/rill` 目录；两个宿主从同一目录读取各自的
+原生 Manifest，并共用六个 Skills。
 
-- **Claude Code：** 通过 GitHub Release marketplace 安装不可变版本化插件归档。详见[安装与更新指南](plugins/rill/README.md#install-in-claude-code)。
+- **Claude Code：** 添加 `https://github.com/hughzadora/rill` GitHub Marketplace，
+  安装 `rill@rill`。
 - **Codex：** Workspace 管理员在 [OpenAI Admin Console](https://admin.openai.com/workspace)
-  导入同一 GitHub marketplace。Source 为 `https://github.com/hughzadora/rill`，
-  Path 为 `.claude-plugin`，Branch 为 `main`。Codex 兼容配置随同一个版本化
-  插件 ZIP 发布。
-  发布后由管理员执行 **Sync now**，
-  并配置角色安装策略。详见[Codex Workspace 指南](plugins/rill/README.md#install-in-codex)。
+  导入同一个仓库 Marketplace。Source 为 `https://github.com/hughzadora/rill`，
+  Path 为 `.claude-plugin`，Branch 为 `main`。管理员审核导入结果、配置 Workspace
+  访问策略，并在仓库更新后执行 **Sync now**。
 
-本地 marketplace、源码 checkout、直接安装归档及手动复制缓存均不是消费者安装渠道。
+不可变 GitHub Release 仍作为版本化快照、来源证明和 Standard 包分发渠道；
+它不再是 Marketplace 插件来源。仅合并仓库不能证明 Workspace 已导入或成员已可用。
+本地 Marketplace 目录、源码 checkout、直接安装归档和手动复制缓存均不是消费者安装渠道。
+详见[插件安装指南](plugins/rill/README.md)。
 
 ## 快速开始
 

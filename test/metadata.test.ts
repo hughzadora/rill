@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { symlinkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -12,7 +12,7 @@ const host = manifests.host;
 const codexPlugin = manifests.codexPlugin;
 const market = manifests.marketplace;
 const standard = manifests.standard;
-const files = ["package.json", "plugin.json", host, codexPlugin, market, standard];
+const files = ["package.json", "plugin.json", host, codexPlugin, market, standard, "oxfmt.json"];
 
 test("Rill exposes only immutable metadata and resolves versions by unit", () => {
   expect(Object.isFrozen(APP_SCHEMA.features)).toBe(true);
@@ -21,6 +21,7 @@ test("Rill exposes only immutable metadata and resolves versions by unit", () =>
     "description",
     "displayName",
     "features",
+    "license",
   ]);
   expect(getApiPath?.("health")).toBe("/api/health");
   expect(getApiPath?.("foo..bar/baz")).toBe("/api/foo..bar/baz");
@@ -49,7 +50,7 @@ test("Rill exposes only immutable metadata and resolves versions by unit", () =>
   }
 });
 
-test("metadata check never writes; sync removes manifest version fields", () => {
+test("metadata sync derives every host manifest from the project schema and Git release line", () => {
   const root = mkdtempSync(join(tmpdir(), "metadata-"));
   const at = (file: string) => join(root, file);
   const read = (file: string) => readFileSync(at(file), "utf8");
@@ -64,13 +65,27 @@ test("metadata check never writes; sync removes manifest version fields", () => 
       mkdirSync(dirname(at(file)), { recursive: true });
       writeFileSync(at(file), readFileSync(file));
     }
+    execFileSync("cp", ["-a", resolve("plugins/rill/skills"), join(root, "plugins/rill/skills")]);
+    symlinkSync(resolve("node_modules"), join(root, "node_modules"), "dir");
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+    git("init", "-q", "-b", "main");
+    git("config", "user.name", "Metadata test");
+    git("config", "user.email", "metadata@example.invalid");
+    git("add", ".");
+    git("commit", "-qm", "baseline");
+    git("tag", "v0.1.0");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    git("checkout", "-qb", "topic");
     const manifest = JSON.parse(read("package.json"));
     manifest.description = "Updated";
     writeFileSync(at("package.json"), JSON.stringify(manifest));
     const before = snapshot();
     expect(run("check").stderr).toContain("metadata drift");
     expect(snapshot()).toEqual(before);
-    expect(run("sync").status).toBe(0);
+    const synced = run("sync");
+    expect(synced.stderr).toBe("");
+    expect(synced.status).toBe(0);
     const after = snapshot();
     expect(run("check").status).toBe(0);
     expect(run("sync").status).toBe(0);
@@ -78,14 +93,16 @@ test("metadata check never writes; sync removes manifest version fields", () => 
     for (const file of ["plugin.json", host])
       expect(JSON.parse(read(file)).description).toBe("Updated");
     expect(JSON.parse(read(market)).plugins[0].description).toBe("Updated");
-    for (const file of ["plugin.json", host, codexPlugin, standard])
-      expect(JSON.parse(read(file))).not.toHaveProperty("version");
-    const plugin = JSON.parse(read("plugin.json"));
-    plugin.version = "9.9.9";
-    writeFileSync(at("plugin.json"), JSON.stringify(plugin));
+    expect(JSON.parse(read(host)).version).toBe("0.1.1");
+    expect(JSON.parse(read("plugin.json")).version).toBeUndefined();
+    expect(JSON.parse(read(codexPlugin)).version).toBeUndefined();
+    expect(JSON.parse(read(standard))).not.toHaveProperty("version");
+    const claude = JSON.parse(read(host));
+    claude.version = "9.9.9";
+    writeFileSync(at(host), JSON.stringify(claude));
     expect(run("check").stderr).toContain("metadata drift");
     expect(run("sync").status).toBe(0);
-    expect(JSON.parse(read("plugin.json"))).not.toHaveProperty("version");
+    expect(JSON.parse(read(host)).version).toBe("0.1.1");
     // The project manifest is the one source for the project identity.
     const config = JSON.parse(read("package.json"));
     config.repository = "example/other";
@@ -98,12 +115,36 @@ test("metadata check never writes; sync removes manifest version fields", () => 
     expect(JSON.parse(read(host)).author.name).toBe("example");
     expect(JSON.parse(read(codexPlugin)).author.name).toBe("example");
     expect(JSON.parse(read(market)).owner.name).toBe("example");
-    writeFileSync(at("package.json"), readFileSync("package.json", "utf8"));
+
+    const marketplace = JSON.parse(read(market));
+    marketplace.plugins[0].source = {
+      source: "archive",
+      url: "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip",
+    };
+    writeFileSync(at(market), JSON.stringify(marketplace));
+    expect(run("check").stderr).toContain("metadata drift");
     expect(run("sync").status).toBe(0);
-    expect(run("check").status).toBe(0);
-    manifest.appMeta.features.claudePlugin = false;
-    rmSync(at(host));
-    writeFileSync(at("package.json"), JSON.stringify(manifest));
+    expect(JSON.parse(read(market)).plugins[0].source).toBe("./plugins/rill");
+
+    const codex = JSON.parse(read(codexPlugin));
+    codex.skills = "./skills/";
+    writeFileSync(at(codexPlugin), JSON.stringify(codex));
+    expect(run("check").stderr).toContain("metadata drift");
+    expect(run("sync").status).toBe(0);
+    expect(Array.isArray(JSON.parse(read(codexPlugin)).skills)).toBe(true);
+
+    const unsupported = JSON.parse(read(market));
+    unsupported.plugins[0].source = {
+      source: "archive",
+      url: "https://example.invalid/unknown.zip",
+    };
+    writeFileSync(at(market), JSON.stringify(unsupported));
+    expect(run("sync").status).not.toBe(0);
+    expect(JSON.parse(read(market)).plugins[0].source).toEqual(unsupported.plugins[0].source);
+
+    writeFileSync(at("package.json"), readFileSync("package.json", "utf8"));
+    writeFileSync(at(market), readFileSync(market));
+    expect(run("sync").status).toBe(0);
     expect(run("check").status).toBe(0);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -174,7 +215,13 @@ test("project metadata validates features, immutability and root fields", () => 
       storage: { prefix: "demo" },
       pagination: { pageSize: 30 },
       cli: { binaries: ["tool", "quality"] },
-      claudePlugin: { marketplace: "demo", category: "tools" },
+      plugin: {
+        marketplace: "demo",
+        category: "tools",
+        codexCategory: "Productivity",
+        shortDescription: "Short",
+        longDescription: "Long",
+      },
       standard: true,
     });
   });
@@ -184,7 +231,13 @@ test("project metadata validates features, immutability and root fields", () => 
     storage: { prefix: "demo" },
     pagination: { pageSize: 30 },
     cli: { binaries: ["tool", "quality"] },
-    claudePlugin: { marketplace: "demo", category: "tools" },
+    plugin: {
+      marketplace: "demo",
+      category: "tools",
+      codexCategory: "Productivity",
+      shortDescription: "Short",
+      longDescription: "Long",
+    },
     standard: true,
   });
   expect(Object.isFrozen(enabled.features)).toBe(true);
@@ -223,13 +276,17 @@ test("project metadata validates features, immutability and root fields", () => 
     (manifest: any) => (manifest.appMeta.features.pagination = { pageSize: 1.5 }),
     (manifest: any) => (manifest.appMeta.features.cli = { binaries: ["a", "a"] }),
     (manifest: any) => (manifest.appMeta.features.cli = { binaries: ["Bad"] }),
-    (manifest: any) => (manifest.appMeta.features.claudePlugin = { marketplace: "demo" }),
+    (manifest: any) => (manifest.appMeta.features.plugin = { marketplace: "demo" }),
     (manifest: any) =>
-      (manifest.appMeta.features.claudePlugin = {
+      (manifest.appMeta.features.plugin = {
         marketplace: "demo",
         category: "tools",
+        codexCategory: "Productivity",
+        shortDescription: "Short",
+        longDescription: "Long",
         unknown: true,
       }),
+    (manifest: any) => delete manifest.appMeta.features.plugin.longDescription,
     (manifest: any) => (manifest.appMeta.features.standard = "true"),
   ]) {
     expect(() => readWith(mutate)).toThrow();

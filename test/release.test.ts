@@ -17,6 +17,7 @@ import {
   VERSION,
   pendingCommits,
   sequence,
+  sourceVersion,
   versionOf,
   type Candidate,
 } from "../src/release-sequence";
@@ -104,6 +105,47 @@ test("the baseline first-parent chain numbers squash merges once each", () => {
   ]);
   // Two closely spaced accepted merges produce two candidates, not one.
   expect(sequence(root, second).map((entry) => entry.version)).toEqual(["0.1.1", "0.1.2"]);
+});
+
+test("source metadata derives current, next and stale-branch versions from main history", () => {
+  const root = mkdtempSync(join(tmpdir(), "rill-source-version-"));
+  dirs.push(root);
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+  const commitFile = (name: string) => {
+    writeFileSync(join(root, name), `${name}\n`);
+    git("add", ".");
+    git("commit", "-qm", `add ${name}`);
+    return git("rev-parse", "HEAD");
+  };
+  git("init", "-q", "-b", "main");
+  git("config", "user.name", "Source version test");
+  git("config", "user.email", "source-version@example.invalid");
+  writeFileSync(join(root, "base"), "base\n");
+  git("add", ".");
+  git("commit", "-qm", "baseline");
+  git("tag", BASELINE_TAG);
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  expect(sourceVersion(root)).toBe("0.1.0");
+
+  const first = commitFile("first");
+  git("update-ref", "refs/remotes/origin/main", first);
+  expect(sourceVersion(root)).toBe("0.1.1");
+  git("checkout", "-qb", "topic");
+  commitFile("topic-one");
+  commitFile("topic-two");
+  expect(sourceVersion(root)).toBe("0.1.2");
+
+  git("checkout", "-q", "main");
+  const second = commitFile("second-main");
+  git("update-ref", "refs/remotes/origin/main", second);
+  git("checkout", "-q", "topic");
+  expect(() => sourceVersion(root)).toThrow("Task branch is stale");
+  git("rebase", "main");
+  expect(sourceVersion(root)).toBe("0.1.3");
+
+  git("checkout", "--detach", second);
+  expect(sourceVersion(root)).toBe("0.1.2");
 });
 
 test("only the linear v0.1.N line converts, and the baseline itself is never a candidate", () => {
@@ -323,21 +365,19 @@ test("a preview build is refused as not the stable candidate", () => {
   );
 });
 
-test("the packager refuses a call without exactly three arguments", () => {
+test("the packager derives the release version and refuses caller-supplied versions", () => {
   const script = resolve("scripts/package-release.ts");
   const destination = mkdtempSync(join(tmpdir(), "rill-pkg-"));
   dirs.push(destination);
   const cases = [
-    [sha("a"), destination],
+    [sha("a")],
     [
       execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
       destination,
-      "0.1.1",
-      "--preview",
+      "0.1.29",
     ],
-    [sha("a"), destination, "0.1.0"],
-    [sha("a"), destination, "0.2.1"],
-    [sha("zz"), destination, "0.1.1"],
+    [sha("a"), destination, "--preview"],
+    [sha("zz"), destination],
   ];
   for (const args of cases) {
     const result = spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });

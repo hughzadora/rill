@@ -1,16 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { projectManifestSchema } from "./project-schema";
 
 // The repository layout has one source. The scripts, the manifest reader and
 // the toolchain reach for these paths from here, so a move touches this file
 // alone. It reads no package, so it stays usable before the workspace is
 // built.
 const root = resolve(import.meta.dir, "..");
-const app = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
-  appMeta?: { appCode?: string };
-};
-const appCode = app.appMeta?.appCode;
-if (!appCode) throw new Error("The app manifest must declare an app code");
+const app = projectManifestSchema.parse(
+  JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")),
+);
+const appCode = app.appMeta.appCode;
+if (app.name !== appCode) throw new Error("Root package name must match appMeta.appCode");
 
 export { appCode, root };
 

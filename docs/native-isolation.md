@@ -120,19 +120,23 @@ Restricted fixture builders/reviewers are test roles and must not be confused
 with the assigned
 end-to-end Delivery Agent.
 
-## Codex Workspace marketplace boundary
+## Codex Workspace repository marketplace boundary
 
-Codex Workspace Admin imports the existing shared GitHub Release marketplace
-catalog at `.claude-plugin/marketplace.json`; no second
-`.agents/plugins/marketplace.json` is created. The marketplace continues to
-select the immutable Release ZIP. That ZIP contains the Codex compatibility
-manifest at `plugins/rill/.codex-plugin/plugin.json` and the shared `skills/`
-directory.
+Codex Workspace Admin imports the one shared repository Marketplace catalog at
+`.claude-plugin/marketplace.json`; no second `.agents/plugins/marketplace.json`
+is created. The catalog entry resolves `./plugins/rill`. The dedicated
+`.codex-plugin/plugin.json` exposes the same explicit six Skills as Claude's
+manifest. The root `package.json` and Zod schema are canonical for product
+metadata; the host manifests are generated projections. Their version is
+derived from the Git first-parent release sequence and checked against the exact
+candidate, not manually copied.
+
 The workspace administrator imports the repository URL with Path
 `.claude-plugin` and Branch `main`, then configures installation policy and role
 access in the workspace UI. Import/sync must be read back from the actual
-workspace before claiming Codex publication or installation. A GitHub-sourced
-plugin and its cache do not prove runtime isolation from the public Rill repository.
+workspace before claiming Codex publication or installation. The GitHub
+repository is public and is the Marketplace source; installation does not
+prove runtime isolation from that repository.
 
 ## Bounded task
 

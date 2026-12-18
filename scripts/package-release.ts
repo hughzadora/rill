@@ -11,6 +11,14 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { sequence } from "../src/release-sequence";
+import {
+  claudePluginManifestSchema,
+  codexPluginManifestSchema,
+  releaseVersionSchema,
+  sourcePluginManifestSchema,
+  standardPackageManifestSchema,
+} from "../src/project-schema";
 import {
   appCode,
   bunVersion,
@@ -23,14 +31,9 @@ import {
 
 const standard = workspaces.standard;
 const plugin = pluginRoot;
-const [source, output, version] = process.argv.slice(2);
-if (
-  process.argv.length !== 5 ||
-  !/^[0-9a-f]{40}$/.test(source ?? "") ||
-  !output ||
-  !/^0\.1\.[1-9]\d*$/.test(version ?? "")
-) {
-  throw new Error("Usage: just release-package <full-source-commit> <new-directory> <0.1.N>");
+const [source, output] = process.argv.slice(2);
+if (process.argv.length !== 4 || !/^[0-9a-f]{40}$/.test(source ?? "") || !output) {
+  throw new Error("Usage: just release-package <full-source-commit> <new-directory>");
 }
 
 function git(...args: string[]) {
@@ -41,6 +44,9 @@ const commit = git("rev-parse", "--verify", `${source}^{commit}`);
 if (commit !== source) throw new Error(`Expected the source commit itself, got ${commit}`);
 const expectedBun = git("show", `${commit}:${bunVersion}`);
 if (Bun.version !== expectedBun) throw new Error(`Expected Bun ${expectedBun}, got ${Bun.version}`);
+const candidate = sequence(process.cwd(), commit).find((item) => item.commit === commit);
+if (!candidate) throw new Error(`Commit is not a release candidate: ${commit}`);
+const version = releaseVersionSchema.parse(candidate.version);
 const tree = git("rev-parse", `${commit}^{tree}`);
 const destination = resolve(output);
 const stage = mkdtempSync(join(tmpdir(), "rill-release-"));
@@ -51,11 +57,10 @@ function bun(cwd: string, ...args: string[]) {
   execFileSync(process.execPath, args, { cwd, stdio: "inherit" });
 }
 
-function manifest(path: string) {
-  const data = JSON.parse(readFileSync(join(root, path), "utf8"));
-  if (typeof data.version !== "string" || data.version !== version) {
+function manifest<T>(path: string, schema: { parse(value: unknown): T }) {
+  const data = schema.parse(JSON.parse(readFileSync(join(root, path), "utf8")));
+  if (typeof data !== "object" || data === null || !("version" in data) || data.version !== version)
     throw new Error(`Invalid release version in ${path}`);
-  }
   return data;
 }
 
@@ -66,7 +71,7 @@ function asset(name: string) {
 }
 
 function pack(unit: "standard") {
-  manifest(manifests[unit]);
+  manifest(manifests[unit], standardPackageManifestSchema);
   const before = new Set(readdirSync(archives));
   bun(
     join(root, workspaces[unit]),
@@ -94,14 +99,18 @@ try {
   execFileSync("tar", ["-xpf", "-", "-C", root], {
     input: execFileSync("git", [...archiveArgs, tree], { maxBuffer: 64 * 1024 * 1024 }),
   });
-  for (const path of [
-    manifests.plugin,
-    manifests.host,
-    manifests.codexPlugin,
-    manifests.standard,
-  ]) {
+  sourcePluginManifestSchema.parse(JSON.parse(readFileSync(join(root, manifests.plugin), "utf8")));
+  const claudeManifest = manifest(manifests.host, claudePluginManifestSchema);
+  const codexManifest = codexPluginManifestSchema.parse(
+    JSON.parse(readFileSync(join(root, manifests.codexPlugin), "utf8")),
+  );
+  if (JSON.stringify(claudeManifest.skills) !== JSON.stringify(codexManifest.skills))
+    throw new Error("Claude and Codex manifests must expose identical Skill paths");
+  if (codexManifest.version !== undefined && codexManifest.version !== version)
+    throw new Error("Optional Codex manifest version does not match the candidate");
+  for (const path of [manifests.host, manifests.standard]) {
     const file = join(root, path);
-    const data = JSON.parse(readFileSync(file, "utf8"));
+    const data = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
     data.version = version;
     writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
   }
@@ -127,7 +136,9 @@ try {
     { cwd: root, stdio: "inherit" },
   );
   bun(join(root, standard), "run", "build");
-  const { repository } = manifest(manifests.plugin);
+  const { repository } = sourcePluginManifestSchema.parse(
+    JSON.parse(readFileSync(join(root, manifests.plugin), "utf8")),
+  );
   const pluginArchiveName = `${appCode}-${version}.tgz`;
   execFileSync("tar", [
     "--sort=name",

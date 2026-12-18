@@ -78,26 +78,31 @@ in [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Build and release
 
-| Path                                                                             | Responsibility                                                      | When to use                                               |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
-| [scripts/package-release.ts](scripts/package-release.ts)                         | Build versioned Standard and Skills archives from a commit          | Diagnose artifact construction                            |
-| [scripts/release-sequence.ts](scripts/release-sequence.ts)                       | Derive sequential version from verified main history                | Inspect candidate release numbering                       |
-| [scripts/release-reconcile.ts](scripts/release-reconcile.ts)                     | Verify checks, tag, asset set and immutable release state           | Diagnose publication reconciliation                       |
-| [.github/workflows/ci.yml](.github/workflows/ci.yml)                             | Exact-SHA hosted CI                                                 | Inspect required verification                             |
-| [.github/workflows/release.yml](.github/workflows/release.yml)                   | Sequential immutable release publication                            | Inspect authorized release automation                     |
-| [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)               | Shared Claude Release and Codex Workspace marketplace catalog       | Maintain the shared marketplace entry and archive source  |
-| [plugins/rill/.codex-plugin/plugin.json](plugins/rill/.codex-plugin/plugin.json) | Codex compatibility manifest embedded in the shared Release archive | Maintain Codex-specific presentation and Skills discovery |
+| Path                                                                             | Responsibility                                                        | When to use                                               |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------- |
+| [scripts/package-release.ts](scripts/package-release.ts)                         | Build versioned Standard and Skills archives from a commit            | Diagnose artifact construction                            |
+| [scripts/release-sequence.ts](scripts/release-sequence.ts)                       | Derive sequential version from verified main history                  | Inspect candidate release numbering                       |
+| [scripts/release-reconcile.ts](scripts/release-reconcile.ts)                     | Verify checks, tag, asset set and immutable release state             | Diagnose publication reconciliation                       |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml)                             | Exact-SHA hosted CI                                                   | Inspect required verification                             |
+| [.github/workflows/release.yml](.github/workflows/release.yml)                   | Sequential immutable release publication                              | Inspect authorized release automation                     |
+| [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)               | Shared Claude Code and Codex Workspace repository marketplace catalog | Maintain the repository-local plugin entry                |
+| [plugins/rill/.codex-plugin/plugin.json](plugins/rill/.codex-plugin/plugin.json) | Codex manifest generated from canonical metadata and Skills           | Maintain Codex-specific presentation and Skills discovery |
 
-Claude Code fetches the public Claude catalog and installs the versioned Release
-archive. Codex Workspace Admin imports the same repository marketplace with Path
-`.claude-plugin` and Branch `main`; the Codex compatibility manifest is included
-in that same versioned archive. Workspace installation policy is configured in
-the Admin UI. Import is an administrator operation; a merged repository change
-alone does not prove that the workspace has imported or synced it. Neither
-marketplace proves consumer source-access isolation. Historical
-Claude marketplace rollback is not currently supported by the documented
-procedure. Never replace a published tag or assets; recover through the existing
-reconciler.
+Claude Code and Codex Workspace Admin resolve the repository-local
+`./plugins/rill` folder from the single shared `.claude-plugin/marketplace.json`.
+Codex Admin imports the repository with Path `.claude-plugin` and Branch `main`;
+workspace installation policy is configured in the Admin UI. A merged change
+does not prove the workspace imported or synced it. The immutable Release ZIP is
+retained as a versioned snapshot and is not the Marketplace source. Neither
+Marketplace installation proves consumer source-access isolation. Never replace
+a published tag or assets; recover through the existing reconciler.
+
+The root `package.json` and Zod project schema own plugin identity and metadata.
+Host manifests and Marketplace metadata are generated, validated projections.
+Claude's required version is derived from the first-parent release sequence;
+Codex's native version is optional and omitted to avoid a duplicate. Run
+`just metadata-sync`, `just metadata-check` and `just release-versions` rather
+than editing generated metadata manually.
 
 ## Security, operations and recovery
 
