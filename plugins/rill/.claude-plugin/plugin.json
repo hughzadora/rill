@@ -1,6 +1,6 @@
 {
   "name": "rill",
-  "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
+  "description": "Evidence-led engineering workflow with upstream-faithful Skills and an outcome-based Standard.",
   "author": {
     "name": "hughzadora",
     "url": "https://github.com/hughzadora"
@@ -19,7 +19,7 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/hughzadora/rill/blob/main/plugins/rill/README.md",
   "supportUrl": "https://github.com/hughzadora/rill/issues",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "skills": [
     "./skills/brainstorming",
     "./skills/github-actions",
@@ -27,6 +27,7 @@
     "./skills/phase-acceptance",
     "./skills/rebuild",
     "./skills/rill",
-    "./skills/visual-companion"
+    "./skills/visual-companion",
+    "./skills/writing-plans"
   ]
 }

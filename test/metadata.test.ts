@@ -156,26 +156,11 @@ test("metadata sync derives every host manifest from the project schema and Git 
   }
 });
 
-test("Rill pins cannot omit a required Standard tool", () => {
-  const root = mkdtempSync(join(tmpdir(), "pins-"));
-  try {
-    for (const dir of ["node_modules", "packages"])
-      symlinkSync(resolve(dir), join(root, dir), "dir");
-    writeFileSync(join(root, ".bun-version"), readFileSync(".bun-version"));
-    const git = spawnSync("git", ["init", "--quiet"], { cwd: root });
-    expect(git.status).toBe(0);
-    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-    delete manifest.devDependencies.knip;
-    writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
-    const result = spawnSync(process.execPath, [resolve("toolchain/check-pins.ts")], {
-      cwd: root,
-      encoding: "utf8",
-    });
-    expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain("Missing knip");
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+test("Rill's internal tool pins are independent of the consumer Standard", () => {
+  const source = readFileSync("toolchain/check-pins.ts", "utf8");
+  expect(source).not.toContain("@rill/standard");
+  expect(source).toContain("project.toolPins()");
+  expect(source).toContain("versions.json");
 });
 
 test("bun-types must follow the .bun-version runtime pin", () => {

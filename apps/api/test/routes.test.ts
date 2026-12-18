@@ -1,6 +1,4 @@
 import { expect, test } from "bun:test";
-import { z } from "zod";
-import { mandatoryTools, ToolchainSchema } from "@rill/standard";
 import { APP_SCHEMA } from "../../../src/index";
 import { app, contractVersion, prefix } from "../src/app";
 import { lanAddress } from "../src/network";
@@ -23,7 +21,7 @@ test("OpenAPI server and relative paths resolve to the live routes", async () =>
   expect(Object.keys(doc.paths).sort()).toEqual(["/health", "/metadata", "/ready"]);
   for (const path of Object.keys(doc.paths)) {
     const body = await get(path);
-    expect("400" in doc.paths[path].get.responses).toBe(path === "/metadata");
+    expect("400" in doc.paths[path].get.responses).toBe(false);
     const schema = doc.paths[path].get.responses[200].content["application/json"].schema;
     expect(schema.additionalProperties).toBe(false);
     expect(Object.keys(body).sort()).toEqual(schema.required.sort());
@@ -36,28 +34,16 @@ test("OpenAPI server and relative paths resolve to the live routes", async () =>
   expect(await get("/missing", 404)).toEqual({ error: "not_found" });
 });
 
-test("metadata only exposes the Standard baseline on explicit request", async () => {
-  expect(ToolchainSchema.shape.tools).toBeInstanceOf(z.ZodArray);
+test("metadata exposes only public project identity", async () => {
   expect(await get("/metadata")).toEqual({ appCode, displayName, description });
   const operation = (await get("/openapi.json")).paths["/metadata"].get;
-  expect(operation.parameters).toEqual([
-    { name: "include", in: "query", required: false, schema: { type: "string", enum: ["tools"] } },
+  expect(operation.parameters ?? []).toEqual([]);
+  expect(operation.responses[200].content["application/json"].schema.required.sort()).toEqual([
+    "appCode",
+    "description",
+    "displayName",
   ]);
-  expect(await get("/metadata?include=tools")).toEqual({
-    appCode,
-    displayName,
-    description,
-    mandatoryTools: [...mandatoryTools],
-  });
-  const schema = operation.responses[200].content["application/json"].schema;
-  expect(schema.properties.mandatoryTools.items).toEqual({ type: "string", minLength: 1 });
-  for (const invalid of ["include=dependencies", "include=tools&include=tools", "private=true"]) {
-    const result = await get(`/metadata?${invalid}`, 400);
-    expect(result).toEqual({ error: "invalid_request" });
-    expect(
-      operation.responses[400].content["application/json"].schema.properties.error.enum,
-    ).toContain(result.error);
-  }
+  expect(await get("/metadata?include=tools")).toEqual({ appCode, displayName, description });
 });
 
 test("API address selection prefers Tailscale and ignores virtual bridges", () => {

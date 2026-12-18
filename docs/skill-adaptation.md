@@ -1,0 +1,56 @@
+# Upstream Skill Adaptation Record
+
+Rill adapts upstream Skills by preserving their method and section structure.
+The only intended changes are the host-native Owner interaction mechanism,
+Rill's Issue/PR and documentation output ownership, and explicit Rill
+constraints such as complete solo-agent delivery. Upstream source revisions
+and
+MIT notices are recorded in
+[`register.json`](../plugins/rill/skills/rill-heritage/references/register.json).
+
+## Source and structure comparison
+
+| Skill                       | Pinned source                                                | Upstream lines | Rill lines | Preserved structure                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------ | -------------: | ---------: | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Superpowers `brainstorming` | `obra/superpowers@522986dabe61efd8bee711a6ffe30df679cf6195`  |            355 |        361 | All upstream sections, design gates, approach comparison, playbacks, sizing, written design, builder check, red flags and visual companion. |
+| Superpowers `writing-plans` | `obra/superpowers@522986dabe61efd8bee711a6ffe30df679cf6195`  |            204 |        208 | All upstream plan structure, scope, file architecture, task sizing, step granularity, TDD task sequence, self-review and execution handoff. |
+| Matt Pocock `grilling`      | `mattpocock/skills@dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf` |             30 |         33 | Full design tree, rounds, dependency-aware frontier, recommendations, fact/decision separation and completion condition.                    |
+| Rill main workflow          | Rill v0.1.34 source `f85b4d3`                                |            162 |        166 | Full five-stage action workflow, evidence, authority, permission boundaries and Skill routing.                                              |
+| Rill phase acceptance       | Rill v0.1.34 source `f85b4d3`                                |            115 |        115 | Full evidence categories, outcomes, review boundaries, records and delivery.                                                                |
+| Rill rebuild                | Rill v0.1.34 source `f85b4d3`                                |             66 |         66 | Full fallback, replacement, obsolete-reference removal and recovery phases.                                                                 |
+| Rill visual companion       | Rill v0.1.34 source `f85b4d3`                                |             25 |         25 | Full visual comparison purpose, native decision interface and security guide route.                                                         |
+
+Line counts are descriptive, not acceptance criteria. Section and behavior
+retention are the acceptance criteria; future upstream revisions must be
+compared at their pinned revision before adoption.
+
+## Deviation matrix
+
+| Upstream behavior                                | Rill adaptation                                                                                                                                       | Reason                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Conversational questions and answer rounds       | Material Owner choices use Claude Code `AskUserQuestion`; independent choices are grouped where the native UI permits.                                | Owner's non-negotiable interaction contract.                                                    |
+| Open-ended fact gathering from the user          | Agent researches facts from the current project and actual available tools; only material decisions go to Owner.                                      | Owner owns intent and exceptional decisions, not routine information retrieval.                 |
+| Design approval in a chat exchange               | The same design gate is represented as a native structured choice. Explicit Owner instruction to skip questions/build directly remains authoritative. | Preserve the upstream gate while changing only its interaction channel.                         |
+| `superpowers:writing-plans` handoff              | `rill:writing-plans`, which retains the full upstream planning structure.                                                                             | The Rill plugin must provide the referenced Skill without requiring a second plugin.            |
+| `docs/superpowers/*` output directories          | Use the consumer's existing documentation conventions; GitHub Issue remains requirements/authorization, PR remains implementation/evidence.           | Avoid hard-coded output paths and parallel trackers.                                            |
+| Mandatory fresh subagent for builder/fact checks | Primary agent performs the work; fresh-context review/subagents are optional when available and justified.                                            | Pure-agent/solo-agent workflows must complete at the same quality floor; Architect is optional. |
+| User chooses subagent versus native execution    | Primary agent selects solo or optional native parallel execution based on independence, risk and coordination cost.                                   | Routine execution mode is agent-owned; no extra Owner questionnaire.                            |
+| Fixed example commands/tool names in planning    | Commands are discovered from the consumer's manifests, scripts, lockfiles, CI and installed capabilities.                                             | No universal consumer toolchain.                                                                |
+
+No upstream workflow section was removed to reduce length. Changes above are
+interface/output/role compatibility adaptations; the original method remains
+visible in the adapted Skill.
+
+## Review procedure
+
+When updating an adapted Skill:
+
+1. Check out the exact upstream revision recorded in the heritage register.
+2. Compare the complete upstream file with the current Rill adaptation.
+3. Classify each difference as upstream change, Rill interface adaptation,
+   consumer-output adaptation, explicit Rill policy conflict, or accidental
+   loss.
+4. Restore accidental loss. Any intentional deviation must be recorded above
+   and remain consistent with #32.
+5. Run the structural fidelity tests, Claude plugin validation and full
+   repository gates on the exact candidate.

@@ -1,48 +1,65 @@
 import { expect, test } from "bun:test";
-import { mandatoryTools, ToolchainSchema } from "../src/index";
+import { OutcomeEvidenceSchema, StandardEvidenceSchema } from "../src/index";
 
-test("the toolchain rejects mise while remaining extensible for other tools", () => {
-  const base = {
-    tools: [...mandatoryTools, "extra"],
-    compiledDistribution: false,
-    pythonSource: false,
-  };
-  expect(ToolchainSchema.parse(base)).toEqual(base);
-  expect(() => ToolchainSchema.parse({ ...base, tools: [...base.tools, "mise"] })).toThrow("mise");
+const evidence = {
+  candidate: "a1b2c3d4",
+  outcomes: {
+    correctness: {
+      status: "enforced",
+      implementation: "Project-native tests and type checks",
+      verification: "The consumer repository's complete CI workflow",
+      evidence: ["CI run 123", "test report"],
+    },
+    "consumer-defined-domain": {
+      status: "not-applicable",
+      implementation: "No domain-specific mechanism is required",
+      verification: "Reviewed against the product scope",
+      evidence: [],
+    },
+    accessibility: {
+      status: "enforced",
+      implementation: "The project's native accessibility checks",
+      verification: "Keyboard and screen-reader journey checks",
+      evidence: ["accessibility report"],
+    },
+  },
+};
+
+test("Standard validates generic evidence without prescribing tools or outcome names", () => {
+  expect(StandardEvidenceSchema.parse(evidence)).toEqual(evidence);
+  expect(OutcomeEvidenceSchema.parse(evidence.outcomes.correctness)).toEqual(
+    evidence.outcomes.correctness,
+  );
 });
 
-test("the baseline is extensible and every required tool is enforced", () => {
-  const base = {
-    tools: [...mandatoryTools, "extra"],
-    compiledDistribution: false,
-    pythonSource: false,
+test("Standard accepts consumer-native implementations and arbitrary outcome keys", () => {
+  const consumer = {
+    candidate: "release-2026.12",
+    outcomes: {
+      "privacy-boundary": {
+        status: "verified",
+        implementation: "Native platform permissions",
+        verification: "A denied cross-boundary read was observed",
+        evidence: ["test:permission-denial"],
+      },
+    },
   };
-  expect(mandatoryTools).toHaveLength(18);
-  expect(ToolchainSchema.parse(base)).toEqual(base);
-  for (const name of mandatoryTools) {
-    expect(() =>
-      ToolchainSchema.parse({ ...base, tools: base.tools.filter((tool) => tool !== name) }),
-    ).toThrow(name);
-  }
-  expect(() => ToolchainSchema.parse({ ...base, compiledDistribution: true })).toThrow("tsdown");
-  expect(() => ToolchainSchema.parse({ ...base, pythonSource: true })).toThrow("ruff");
-  expect(
-    ToolchainSchema.safeParse({
-      tools: [...base.tools, "ruff", "tsdown"],
-      compiledDistribution: true,
-      pythonSource: true,
-    }).success,
-  ).toBe(true);
+  expect(StandardEvidenceSchema.parse(consumer)).toEqual(consumer);
 });
 
-test("the toolchain contract is strict about shape and names", () => {
-  const base = {
-    tools: [...mandatoryTools],
-    compiledDistribution: false,
-    pythonSource: false,
-  };
-  expect(() => ToolchainSchema.parse({ ...base, unknown: true })).toThrow();
-  expect(() => ToolchainSchema.parse({ ...base, tools: [...mandatoryTools, " "] })).toThrow();
-  expect(() => ToolchainSchema.parse({ ...base, tools: [...mandatoryTools, ""] })).toThrow();
-  expect(() => ToolchainSchema.parse({ ...base, compiledDistribution: "false" })).toThrow();
+test("Standard rejects incomplete evidence and malformed reports", () => {
+  expect(() => StandardEvidenceSchema.parse({ candidate: "", outcomes: {} })).toThrow();
+  expect(() =>
+    StandardEvidenceSchema.parse({
+      candidate: "sha",
+      outcomes: { security: { status: "pass", implementation: "", verification: "done" } },
+    }),
+  ).toThrow();
+  expect(() => StandardEvidenceSchema.parse({ ...evidence, unknown: true })).toThrow();
+  expect(() =>
+    StandardEvidenceSchema.parse({
+      candidate: "sha",
+      outcomes: { " ": evidence.outcomes.correctness },
+    }),
+  ).toThrow();
 });

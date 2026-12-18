@@ -1,41 +1,30 @@
 import { z } from "zod";
 
-export const mandatoryTools = Object.freeze([
-  "bun",
-  "uv",
-  "just",
-  "turbo",
-  "dependency-cruiser",
-  "knip",
-  "semgrep",
-  "lefthook",
-  "commitlint",
-  "rumdl",
-  "typos",
-  "tombi",
-  "tsrs",
-  "oxlint",
-  "oxfmt",
-  "gitleaks",
-  "shellcheck",
-  "editorconfig-checker",
-] as const);
+/**
+ * A generic evidence record for one project-defined engineering outcome.
+ * Outcome names and implementation tools are deliberately open-ended: each
+ * consumer maps the Rill quality floor to its own native stack and gates.
+ */
+export const OutcomeEvidenceSchema = z.strictObject({
+  status: z.string().trim().min(1),
+  implementation: z.string().trim().min(1),
+  verification: z.string().trim().min(1),
+  evidence: z.array(z.string().trim().min(1)).default([]),
+});
 
-export const ToolchainSchema = z
+/**
+ * Validates the shape of a candidate's evidence report. It does not decide
+ * which outcomes apply, install tools, run checks, or prove CI enforcement.
+ */
+export const StandardEvidenceSchema = z
   .strictObject({
-    tools: z.array(z.string().trim().min(1)),
-    compiledDistribution: z.boolean(),
-    pythonSource: z.boolean(),
+    candidate: z.string().trim().min(1),
+    outcomes: z.record(z.string().trim().min(1), OutcomeEvidenceSchema),
   })
-  .superRefine(({ tools, compiledDistribution, pythonSource }, ctx) => {
-    if (tools.includes("mise"))
-      ctx.addIssue({ code: "custom", path: ["tools"], message: "mise is not supported" });
-    const required: string[] = [...mandatoryTools];
-    if (compiledDistribution) required.push("tsdown");
-    if (pythonSource) required.push("ruff");
-    for (const name of required) {
-      if (!tools.includes(name))
-        ctx.addIssue({ code: "custom", path: ["tools"], message: `Missing ${name}` });
-    }
+  .refine((value) => Object.keys(value.outcomes).length > 0, {
+    message: "At least one outcome evidence record is required",
+    path: ["outcomes"],
   });
-export type Toolchain = z.infer<typeof ToolchainSchema>;
+
+export type OutcomeEvidence = z.infer<typeof OutcomeEvidenceSchema>;
+export type StandardEvidence = z.infer<typeof StandardEvidenceSchema>;

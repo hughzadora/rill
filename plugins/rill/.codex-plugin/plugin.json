@@ -1,6 +1,6 @@
 {
   "name": "rill",
-  "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
+  "description": "Evidence-led engineering workflow with upstream-faithful Skills and an outcome-based Standard.",
   "author": {
     "name": "hughzadora",
     "url": "https://github.com/hughzadora"
@@ -15,7 +15,7 @@
     "code-review",
     "delivery"
   ],
-  "version": "0.1.35",
+  "version": "0.1.36",
   "interface": {
     "displayName": "Rill",
     "shortDescription": "Agent-guided delivery workflow",
@@ -46,6 +46,7 @@
     "./skills/phase-acceptance",
     "./skills/rebuild",
     "./skills/rill",
-    "./skills/visual-companion"
+    "./skills/visual-companion",
+    "./skills/writing-plans"
   ]
 }

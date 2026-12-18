@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { ToolchainSchema } from "@rill/standard";
 import { readProject } from "../src/manifest";
 import { bunVersion } from "../src/layout";
 import versions from "./versions.json";
 
 const project = readProject(process.cwd());
-const { runtime, packages } = project.toolPins();
+const { packages } = project.toolPins();
 
 function requireExact(name: string, version: unknown) {
   if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) {
@@ -44,33 +42,9 @@ for (const tool of ["actionlint", "editorconfig-checker", "gitleaks", "shellchec
   requireChecksum(key, pins[key]);
 }
 
-const pythonSource =
-  execFileSync("git", [
-    "ls-files",
-    "-z",
-    "--cached",
-    "--others",
-    "--exclude-standard",
-    "--",
-    "*.py",
-    "*.pyi",
-    "*.pyw",
-    "*.ipynb",
-  ]).length > 0;
-ToolchainSchema.parse({
-  tools: [
-    ...packages.map(([name]) => (name === "@commitlint/cli" ? "commitlint" : name)),
-    ...Object.keys(versions).filter((name) => !name.endsWith("-sha256")),
-    runtime,
-  ],
-  compiledDistribution: true,
-  pythonSource,
-});
-
 const api = project.apiPins();
 if (api) {
-  requireExact("zod", api.standardZod);
-  if (api.zod !== api.standardZod) throw new Error("API must use the Standard Zod pin");
+  requireExact("zod", api.zod);
   requireExact("hono", api.hono);
   requireExact("@hono/zod-openapi", api.openapi);
 }

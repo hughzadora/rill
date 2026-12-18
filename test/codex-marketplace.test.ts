@@ -154,7 +154,9 @@ test("Codex and Claude plugin payloads share one source of truth for Skills", ()
     const skill = readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8");
     expect(skill.startsWith("---\nname:")).toBe(true);
   }
-  expect(readFileSync(join(pluginRoot, "adapters/codex.md"), "utf8")).toContain("Codex supplies");
+  expect(readFileSync(join(pluginRoot, "adapters/codex.md"), "utf8")).toContain(
+    "Discover the current session's actual tools/MCPs",
+  );
   expect(readFileSync(join(pluginRoot, "adapters/claude-code.md"), "utf8")).toContain(
     "AskUserQuestion",
   );

@@ -7,17 +7,40 @@ manager, authorization engine or mandatory enterprise process.
 ## Core interaction and completion
 
 - Owner communication is compact and quantified: prefer tables, matrices and
-  diagrams. Avoid long narrative, repeated explanations and progress narration.
+  diagrams. Avoid long narrative, repeated explanations and progress
+  narration.
 - Material Owner decisions use the host-native structured choice interface
   (Claude Code `AskUserQuestion`). Do not interrupt active work with
   conversational Q&A or routine confirmation.
-- Never imply completion through a final message or context summary. Completion
+  Never imply completion through a final message or context summary.
+  Completion
   requires actual deliverables, mandatory checks, acceptance evidence and
   updated records. Continue authorized work until delivered.
 - Classify failures before retrying. Each retry must add evidence or change a
   material hypothesis. After two unsuccessful same-cause repair attempts, stop
   that path and switch strategy or report a concrete blocker. Never loop
   unchanged operations or weaken a mandatory gate.
+
+## Environment discovery and Standard
+
+- Inspect the current session's actual tools/MCPs and permissions, then inspect
+  the consumer repository's manifests, lockfiles, scripts, CI and Git hooks.
+  Select the most efficient supported capabilities. Do not assume or prescribe
+  a fixed binary, MCP, language, package manager or consumer schema.
+- Rill Standard mandates engineering outcomes, not a universal tool inventory.
+  Each consumer maps the required outcomes to its own mature native tools and
+  CI. A generic evidence schema validates report shape only; it does not install
+  tools, execute gates or prove enforcement.
+
+## Hook safety
+
+- Use Hooks only for narrow deterministic invariants with measurable benefit.
+  Avoid blocking startup/prompt hooks, broad per-tool hooks and model-backed
+  judges. Bootstrap/reminder hooks fail open. Block only explicit safety or
+  native lifecycle invariants with objectively available state.
+- Use short timeouts and test missing dependencies, malformed input and both
+  intended allow/block paths. Project-native Git hooks and hosted CI enforce
+  project-specific quality outcomes.
 
 ## Quality and scope
 
@@ -28,10 +51,12 @@ manager, authorization engine or mandatory enterprise process.
   dependent features. Prefer installed, native and maintained upstream
   capabilities; add glue only for a demonstrated gap.
 - Scale architecture and verification depth to risk, never below the project's
-  required quality floor. Preserve correctness, security, privacy, reliability,
+  required quality floor. Preserve correctness, security, privacy,
+  reliability,
   recovery and applicable accessibility.
 - Read original sources at the candidate revision. Treat search hits as leads,
-  discard stale or conflicting results, and respect access denials. If required
+  discard stale or conflicting results, and respect access denials. If
+  required
   evidence remains unavailable, report the limit and stop dependent work.
 - Fix material defects and remove obsolete paths. Leave confirmed nonblocking
   imperfections alone once acceptance is satisfied. Do not restart delivery or
@@ -54,54 +79,70 @@ manager, authorization engine or mandatory enterprise process.
 - Model legal states, invariants and transitions before complex logic. Keep
   domain rules separate from I/O and host adapters. Avoid redundant schemas,
   generic frameworks and generated registries that add no enforceable value.
-- For HTTP interfaces, use the project's existing schema and OpenAPI facilities.
-  For CLI, SDK, events, configuration and persistence, use the smallest suitable
+  For HTTP interfaces, use the project's existing schema and OpenAPI
+  facilities.
+  For CLI, SDK, events, configuration and persistence, use the smallest
+  suitable
   contract. Do not add HTTP, a database or code generation merely to satisfy a
   process.
 
 ## Reliability, security and recovery
 
-- Design predictable errors and exit status. Make retries safe; use idempotence
-  where duplicate effects matter. Define timeout, conflict, interruption and
-  recovery behavior for consequential operations.
+Design predictable errors and exit status. Make retries safe; use
+idempotence
+where duplicate effects matter. Define timeout, conflict, interruption and
+recovery behavior for consequential operations.
+
 - Validate permissions at the native boundary. Keep authentication,
-  authorization and domain validation distinct. Do not treat prompts, role names
+  authorization and domain validation distinct. Do not treat prompts, role
+  names
   or application metadata as access controls. Never bypass native denials.
-- Protect secrets and personal data. Avoid logging credentials, tokens, private
+  Protect secrets and personal data. Avoid logging credentials, tokens,
+  private
   records or sensitive payloads. Test denial and failure paths where relevant.
 - Preserve public compatibility or record approved breaking changes, migration
   and recovery. Update consumers and derived artifacts together.
-- Use real integration behavior for critical paths. A unit test or schema parse
+  Use real integration behavior for critical paths. A unit test or schema
+  parse
   proves only its stated contract; it does not prove an external platform,
   production deployment or user experience.
 
 ## Verification and review
 
 - Local hooks are fast feedback on the inputs they cover. Run affected checks
-  for routine work; run the complete local gate for gate, toolchain, release and
+  for routine work; run the complete local gate for gate, toolchain, release
+  and
   integrated parent changes.
-- Hosted CI verifies the complete exact candidate and remains authoritative for
+  Hosted CI verifies the complete exact candidate and remains authoritative
+  for
   automated gates. Never weaken hosted coverage to reduce local feedback cost.
 - Independent review examines semantics and risk that deterministic checks
   cannot establish. Use it when the owning Issue or applicable platform policy
   requires it. CI is not independent review; self-review is not independent
   review; Advisor consultation is not a universal gate.
-- Test representative positive and negative behavior, important failure states,
+  Test representative positive and negative behavior, important failure
+  states,
   security, privacy, recovery and accessibility. Reverify after material fixes
   against the exact candidate SHA.
-- For UI changes, inspect real journeys and loading, empty, populated, invalid,
-  denied, offline, destructive and recovery states as applicable. Check keyboard,
-  focus, labels, contrast, input modes and reduced motion. Use WCAG 2.2 AA as a
+  For UI changes, inspect real journeys and loading, empty, populated,
+  invalid,
+  denied, offline, destructive and recovery states as applicable. Check
+  keyboard,
+  focus, labels, contrast, input modes and reduced motion. Use WCAG 2.2 AA as
+  a
   web reference; an automated scan alone does not prove conformance.
 
 ## Product craft
 
-Use the project's existing design system, native components and installed design
+Use the project's existing design system, native components and installed
+design
 skills before introducing a library. Apple, Stripe, Tesla and Vercel are craft
 references, not brands to imitate.
 
-- Make the primary task and action clear. Use consistent hierarchy, typography,
-  spacing, interaction patterns and actionable copy.
+Make the primary task and action clear. Use consistent hierarchy,
+typography,
+spacing, interaction patterns and actionable copy.
+
 - Preserve user context and input. Provide predictable feedback, sensible
   defaults and deliberate motion that respects reduced-motion preferences.
 - Design error, permission, empty, loading and recovery states with the same
@@ -110,17 +151,20 @@ references, not brands to imitate.
   diagnostics, predictable behavior, install/update and recovery. Do not force
   visual work on a backend-only task.
 
-References: [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/),
+References: [Apple Human Interface
+Guidelines](https://developer.apple.com/design/human-interface-guidelines/),
 [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines),
 [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 ## Repeatability and evidence
 
 Rill consumers use the native repository marketplace for Skills and verified
-versioned Release assets for the Standard package. The Marketplace source is the
+versioned Release assets for the Standard package. The Marketplace source is
+the
 public Rill GitHub repository; installation does not prove consumer source
 isolation. Verify actual host controls in the selected consumer session and
-report limits. Consumer sessions must use their own project sources and must not
+report limits. Consumer sessions must use their own project sources and must
+not
 require a Rill checkout or maintainer cache.
 
 Projects own their configuration, commands, contracts, checks and lifecycle.
@@ -129,7 +173,8 @@ caches and affected-input local checks, plus complete hosted CI. Do not add a
 custom runner or parallel tracker to reproduce existing host behavior.
 
 Use actual delivery records to assess time to first usable product, cost per
-accepted feature, rework, corrective Owner interventions and maintenance burden.
+accepted feature, rework, corrective Owner interventions and maintenance
+burden.
 Do not infer cross-product repeatability, commercial equivalence or economic
 benefit from one release, green tests, counts or instructions. Do not spend
 additional quota or create telemetry to prove an unapproved experiment.
