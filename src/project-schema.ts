@@ -119,9 +119,11 @@ export const codexPluginManifestInputSchema = z.strictObject({
   skills: z.union([skillPathsSchema, z.literal("./skills/")]),
 });
 
+// Workspace Admin requires a version in the native Codex plugin manifest even
+// though the local Codex CLI can parse manifests without one.
 export const codexPluginManifestSchema = z.strictObject({
   ...pluginIdentityFields,
-  version: releaseVersionSchema.optional(),
+  version: releaseVersionSchema,
   interface: codexInterfaceSchema,
   skills: skillPathsSchema,
 });

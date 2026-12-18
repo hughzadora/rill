@@ -36,7 +36,7 @@ function fixture(versions: Versions = {}) {
     writeFileSync(path, JSON.stringify(manifest, null, 2));
   };
   update(host, Object.hasOwn(versions, "claude") ? versions.claude : "0.1.1");
-  update(codex, Object.hasOwn(versions, "codex") ? versions.codex : null);
+  update(codex, Object.hasOwn(versions, "codex") ? versions.codex : "0.1.1");
   update(join(standard, "package.json"), versions.standard);
 
   const lockPath = join(root, "bun.lock");
@@ -88,6 +88,19 @@ test("source metadata rejects a stale manually copied version", () => {
   }
 });
 
+test("Codex source version must match the Git-derived release sequence", () => {
+  const root = fixture({ codex: "0.1.2" });
+  try {
+    const result = runCheck(root);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(
+      "Codex manifest version must match the derived source version 0.1.1",
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("Claude manifest version must match the Git-derived release sequence", () => {
   const root = fixture({ claude: "0.1.2" });
   try {
@@ -104,16 +117,23 @@ test("Claude manifest version must match the Git-derived release sequence", () =
 test("Codex plugin version must match the canonical plugin manifest", () => {
   const root = fixture({ codex: "0.1.2" });
   try {
-    const result = runCheck(root);
+    const result = runCheck(root, "--release");
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain(`${codex} (0.1.2)`);
+    expect(result.stderr).toContain(`Version mismatch: ${host} (0.1.1) and ${codex} (0.1.2)`);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("missing or malformed host versions fail schema validation", () => {
-  for (const versions of [{ claude: null }, { claude: "0.1.01" }, { claude: "1.0" }]) {
+  for (const versions of [
+    { claude: null },
+    { claude: "0.1.01" },
+    { claude: "1.0" },
+    { codex: null },
+    { codex: "0.1.01" },
+    { codex: "1.0" },
+  ]) {
     const root = fixture(versions);
     try {
       const result = runCheck(root);

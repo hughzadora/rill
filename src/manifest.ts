@@ -61,10 +61,8 @@ export function readProject(root: string) {
         throw new Error("Plugin manifest identity does not match appMeta.appCode");
       if (claude.version !== version)
         throw new Error(`Claude manifest version must match the derived source version ${version}`);
-      if (codex.version !== undefined && codex.version !== version)
-        throw new Error(
-          `Optional Codex manifest version must match the derived source version ${version}`,
-        );
+      if (codex.version !== version)
+        throw new Error(`Codex manifest version must match the derived source version ${version}`);
       return { name: app.appCode, version };
     }
 

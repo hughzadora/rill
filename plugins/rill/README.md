@@ -8,10 +8,10 @@ that same directory. Both manifests explicitly expose the same Skills.
 
 The root `package.json` and its Zod schema own product identity, descriptions,
 license and plugin feature metadata. Host manifests and Marketplace entries are
-generated projections. Claude's required manifest version is derived from the
-immutable first-parent release sequence. Codex's native version field is
-optional, so Rill omits that duplicate. Never edit or copy version values
-manually. Run
+generated projections. Both Claude and Codex require the same manifest version,
+derived from the immutable first-parent release sequence. Workspace Admin
+requires the Codex version even though the local Codex CLI accepts it as
+optional. Never edit or copy version values manually. Run
 `just metadata-sync` after a metadata or Skill inventory change, then
 `just metadata-check` and `just release-versions`.
 
