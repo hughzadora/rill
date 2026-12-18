@@ -49,7 +49,7 @@ instructions, native configuration, commands and acceptance tests.
 
 Rill uses one GitHub repository Marketplace catalog for Claude Code and Codex.
 The catalog points to the repository-local `./plugins/rill` folder; both hosts
-load their native manifest and the same six Skills from that source.
+load their native manifest and the same seven Skills from that source.
 
 - **Claude Code:** add `https://github.com/hughzadora/rill` as the GitHub
   Marketplace and install `rill@rill`.
@@ -90,6 +90,10 @@ the Skill should identify its relevant check and report the actual result.
 - **Plan critique — `/rill:grilling`:** stress-test a plan when requested.
 - **Subsystem replacement — `/rill:rebuild`:** follow an approved rebuild with
   a recovery point and removal of obsolete paths.
+- **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
+  optimize and verify workflows, reusable workflows, custom actions, runners,
+  releases, artifacts, caches and CI-minute budgets. Local `gh act` simulation
+  is strictly opt-in and runs only when the Owner explicitly requests it.
 - **Visual comparison — `/rill:visual-companion`:** show local mockups or
   diagrams to an authorized browser. This Claude Code feature binds to all
   interfaces; its keyed URL is a bearer credential and the host network must

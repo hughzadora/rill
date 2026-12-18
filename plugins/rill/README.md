@@ -6,9 +6,12 @@ use one GitHub repository Marketplace catalog and one maintained Skills tree:
 `.claude-plugin/plugin.json`; Codex resolves `.codex-plugin/plugin.json` from
 that same directory. Both manifests explicitly expose the same Skills.
 
-The root `package.json` and its Zod schema own product identity, descriptions,
-license and plugin feature metadata. Host manifests and Marketplace entries are
-generated projections. Both Claude and Codex require the same manifest version,
+The root `package.json` and its Zod schema own product identity, publisher,
+descriptions, homepage, repository, license, discovery keywords, icon and
+shared capabilities. Claude Code's directory listing fields and Codex's
+`interface` presentation fields are generated from that source where each host
+supports them. Host manifests and Marketplace entries are generated projections.
+Both Claude and Codex require the same manifest version,
 derived from the immutable first-parent release sequence. Workspace Admin
 requires the Codex version even though the local Codex CLI accepts it as
 optional. Never edit or copy version values manually. Run
@@ -82,6 +85,10 @@ engineering Skill. Focused Skills are optional and load only when relevant:
 - `rill:brainstorming` for a material unresolved product decision.
 - `/rill:grilling` only when the user requests a plan stress test.
 - `rill:rebuild` for an explicitly approved subsystem replacement.
+- `rill:github-actions` for GitHub Actions workflow/action design,
+  configuration,
+  security, maintenance, debugging, performance or CI budget work. `gh act` is
+  invoked only when the Owner explicitly requests local simulation.
 - `rill:visual-companion` when a visual comparison materially helps.
 - `rill:phase-acceptance` for an authorized integrated phase or milestone.
 

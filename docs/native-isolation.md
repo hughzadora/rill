@@ -125,9 +125,12 @@ end-to-end Delivery Agent.
 Codex Workspace Admin imports the one shared repository Marketplace catalog at
 `.claude-plugin/marketplace.json`; no second `.agents/plugins/marketplace.json`
 is created. The catalog entry resolves `./plugins/rill`. The dedicated
-`.codex-plugin/plugin.json` exposes the same explicit six Skills as Claude's
-manifest. The root `package.json` and Zod schema are canonical for product
-metadata; the host manifests are generated projections. Their version is
+At the time this proof was recorded, `.codex-plugin/plugin.json` exposed the
+same explicit six Skills as Claude's manifest. Rill v0.1.32 adds the seventh
+`github-actions` Skill; this historical isolation proof does not evaluate that
+Skill or extend its source-isolation claims. The root `package.json` and Zod
+schema are canonical for product metadata; the host manifests are generated
+projections. Their version is
 derived from the Git first-parent release sequence and checked against the exact
 candidate, not manually copied.
 

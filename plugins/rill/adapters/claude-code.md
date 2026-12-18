@@ -17,3 +17,9 @@
 - Use independent review when required by the owning Issue or applicable host
   risk policy. The review must inspect the exact candidate; self-review and
   hosted CI are not substitutes.
+- For headless GitHub work, prefer native non-interactive `gh` commands and
+  structured output. Optional `gh poi`/`gh grep` may assist cleanup/search;
+  inspect `gh poi --dry-run` before cleanup and narrow `gh grep --include`.
+  Never invoke TUI extensions such as `gh-dash`. The host has `gh act` v0.2.99
+  installed, but invoke it only when the Owner explicitly requests local Actions
+  simulation; never auto-run it. It is not hosted CI.

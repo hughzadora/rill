@@ -26,7 +26,7 @@ pins: build
 commits base head:
     bun --bun run commitlint --from "$1" --to "$2" --verbose
 
-check: toolchain workflow-lint build pins metadata-check release-versions lint shell secrets editorconfig format-check typecheck architecture deadcode markdown spelling toml python test semgrep plugin-validate
+check: toolchain workflow-lint action-pins build pins metadata-check release-versions lint shell secrets editorconfig format-check typecheck architecture deadcode markdown spelling toml python test semgrep plugin-validate
 
 # Packaging fails closed on drift; this catches it on the live tree instead.
 release-versions: build
@@ -55,6 +55,7 @@ test: build
     #!/usr/bin/env bash
     set -euo pipefail
     bun test ./test ./scripts
+    python3 plugins/rill/skills/github-actions/references/upstream/actions-speedup/scripts/test_scripts.py
     bun --bun run turbo run test
 
 lint:
@@ -91,6 +92,9 @@ deadcode:
 workflow-lint:
     bash toolchain/tool.sh actionlint
 
+action-pins:
+    bun scripts/check-actions.ts
+
 [positional-arguments]
 release-sequence main-tip:
     bun scripts/release-sequence.ts "$1"
@@ -102,7 +106,8 @@ release-package commit destination:
 # The Python-distributed tools run through uv, which pins the version without a
 # local install. The release-binary tools go through toolchain/tool.sh.
 markdown: toolchain
-    uv tool run --from "rumdl==$(jq -r .rumdl toolchain/versions.json)" rumdl check .
+    uv tool run --from "rumdl==$(jq -r .rumdl toolchain/versions.json)" rumdl check . --exclude plugins/rill/skills/github-actions/references/upstream/actions-speedup
+    uv tool run --from "rumdl==$(jq -r .rumdl toolchain/versions.json)" rumdl check plugins/rill/skills/github-actions/references/upstream/actions-speedup --disable MD013
 
 spelling: toolchain
     uv tool run --from "typos==$(jq -r .typos toolchain/versions.json)" typos --hidden --exclude .git --exclude node_modules .

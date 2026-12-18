@@ -1,5 +1,13 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  existsSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
@@ -51,19 +59,85 @@ test("Codex compatibility manifest exposes the shared Skills without local insta
   expect(claudePluginManifestSchema.parse(read(manifests.host)).version).toBe(
     sourceVersion(process.cwd()),
   );
-  expect(manifest.author.name).toBe(repositoryIdentity(process.cwd()).owner);
-  expect(manifest.repository).toBe(repositoryIdentity(process.cwd()).url);
   const { app } = readProject(process.cwd());
   const feature = app.features.plugin;
   if (!feature) throw new Error("Plugin feature must be enabled");
+  expect(manifest.author.name).toBe(repositoryIdentity(process.cwd()).owner);
+  expect(manifest.author.url).toBe(`https://github.com/${repositoryIdentity(process.cwd()).owner}`);
+  expect(manifest.repository).toBe(repositoryIdentity(process.cwd()).url);
+  expect(manifest.homepage).toBe(feature.homepage);
+  expect(manifest.keywords).toEqual(feature.keywords);
   expect(manifest.interface).toEqual({
     displayName: app.displayName,
     shortDescription: feature.shortDescription,
     longDescription: feature.longDescription,
     developerName: repositoryIdentity(process.cwd()).owner,
     category: feature.codexCategory,
+    capabilities: feature.capabilities,
+    websiteURL: feature.homepage,
+    defaultPrompt: feature.defaultPrompt,
+    brandColor: feature.brandColor,
+    composerIcon: feature.icon,
+    logo: feature.icon,
   });
   expect(manifest.skills).toEqual(skillNames().map((name) => `./skills/${name}`));
+  expect(manifest.interface.defaultPrompt.length).toBeLessThanOrEqual(3);
+  expect(manifest.interface.defaultPrompt.every((prompt) => prompt.length <= 128)).toBe(true);
+  expect(manifest.interface.composerIcon).toBe(feature.icon);
+  expect(manifest.interface.logo).toBe(feature.icon);
+  expect(existsSync(join(pluginRoot, feature.icon.slice(2)))).toBe(true);
+});
+
+test("Codex listing metadata rejects incomplete or unsafe presentation fields", () => {
+  const manifest = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
+  const invalid = [
+    { ...manifest, homepage: "not-a-url" },
+    { ...manifest, keywords: ["duplicate", "duplicate"] },
+    { ...manifest, interface: { ...manifest.interface, brandColor: "navy" } },
+    {
+      ...manifest,
+      interface: { ...manifest.interface, defaultPrompt: ["one", "two", "three", "four"] },
+    },
+    {
+      ...manifest,
+      interface: { ...manifest.interface, defaultPrompt: ["x".repeat(129)] },
+    },
+    {
+      ...manifest,
+      interface: { ...manifest.interface, composerIcon: "./../outside.png" },
+    },
+    {
+      ...manifest,
+      interface: { ...manifest.interface, composerIcon: "./..\\outside.png" },
+    },
+  ];
+  for (const candidate of invalid)
+    expect(codexPluginManifestSchema.safeParse(candidate).success).toBe(false);
+});
+
+test("Claude and Codex plugin manifests share publisher and discovery metadata", () => {
+  const claude = claudePluginManifestSchema.parse(read(manifests.host));
+  const codex = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
+  const { app } = readProject(process.cwd());
+  const feature = app.features.plugin;
+  if (!feature) throw new Error("Plugin feature must be enabled");
+  for (const manifest of [claude, codex]) {
+    expect(manifest.name).toBe("rill");
+    expect(manifest.description).toBe(app.description);
+    expect(manifest.author).toEqual({
+      name: repositoryIdentity(process.cwd()).owner,
+      url: `https://github.com/${repositoryIdentity(process.cwd()).owner}`,
+    });
+    expect(manifest.repository).toBe(repositoryIdentity(process.cwd()).url);
+    expect(manifest.homepage).toBe(feature.homepage);
+    expect(manifest.keywords).toEqual(feature.keywords);
+    expect(manifest.version).toBe(sourceVersion(process.cwd()));
+    expect(manifest.skills).toEqual(skillNames().map((name) => `./skills/${name}`));
+  }
+  expect(claude.displayName).toBe(app.displayName);
+  expect(claude.icon).toBe(feature.icon);
+  expect(claude.documentationUrl).toBe(feature.documentationUrl);
+  expect(claude.supportUrl).toBe(feature.supportUrl);
 });
 
 test("Codex and Claude plugin payloads share one source of truth for Skills", () => {
@@ -122,6 +196,7 @@ test("release ZIP requires both host manifests and preserves the Codex overlay",
     expect(listing).toContain(".codex-plugin/plugin.json");
     expect(listing).toContain("skills/rill/SKILL.md");
     expect(listing).toContain("skills/phase-acceptance/SKILL.md");
+    expect(listing).toContain(".claude-plugin/icon.png");
 
     const codexPath = join(staged, ".codex-plugin/plugin.json");
     const codexManifest = readFileSync(codexPath, "utf8");

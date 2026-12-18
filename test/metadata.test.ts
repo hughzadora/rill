@@ -66,6 +66,11 @@ test("metadata sync derives every host manifest from the project schema and Git 
       writeFileSync(at(file), readFileSync(file));
     }
     execFileSync("cp", ["-a", resolve("plugins/rill/skills"), join(root, "plugins/rill/skills")]);
+    execFileSync("cp", [
+      "-a",
+      resolve("plugins/rill/.claude-plugin/icon.png"),
+      join(root, "plugins/rill/.claude-plugin/icon.png"),
+    ]);
     symlinkSync(resolve("node_modules"), join(root, "node_modules"), "dir");
     const git = (...args: string[]) =>
       execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
@@ -221,6 +226,14 @@ test("project metadata validates features, immutability and root fields", () => 
         codexCategory: "Productivity",
         shortDescription: "Short",
         longDescription: "Long",
+        homepage: "https://example.com/demo",
+        documentationUrl: "https://example.com/docs",
+        supportUrl: "https://example.com/support",
+        keywords: ["agent-tools", "engineering"],
+        capabilities: ["Research", "Review"],
+        defaultPrompt: ["Review this project."],
+        brandColor: "#24324A",
+        icon: "./.claude-plugin/icon.png",
       },
       standard: true,
     });
@@ -237,9 +250,25 @@ test("project metadata validates features, immutability and root fields", () => 
       codexCategory: "Productivity",
       shortDescription: "Short",
       longDescription: "Long",
+      homepage: "https://example.com/demo",
+      documentationUrl: "https://example.com/docs",
+      supportUrl: "https://example.com/support",
+      keywords: ["agent-tools", "engineering"],
+      capabilities: ["Research", "Review"],
+      defaultPrompt: ["Review this project."],
+      brandColor: "#24324A",
+      icon: "./.claude-plugin/icon.png",
     },
     standard: true,
   });
+  for (const mutate of [
+    (manifest: any) => (manifest.appMeta.features.plugin.homepage = "not-a-url"),
+    (manifest: any) => (manifest.appMeta.features.plugin.documentationUrl = "http://example.com"),
+    (manifest: any) => (manifest.appMeta.features.plugin.keywords = ["same", "same"]),
+    (manifest: any) => (manifest.appMeta.features.plugin.defaultPrompt = ["x".repeat(129)]),
+    (manifest: any) => (manifest.appMeta.features.plugin.brandColor = "navy"),
+  ])
+    expect(() => readWith(mutate)).toThrow();
   expect(Object.isFrozen(enabled.features)).toBe(true);
   expect(Object.isFrozen(enabled.features.cli && enabled.features.cli.binaries)).toBe(true);
   expect(() =>

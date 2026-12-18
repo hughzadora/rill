@@ -96,6 +96,24 @@ background sessions must not be used to route around native denials.
 
 ## Collaboration and safety
 
+For headless GitHub work, use native non-interactive `gh issue`, `gh pr`,
+`gh run` and `gh api` commands with JSON output where useful. Never invoke TUI
+extensions such as `gh-dash` from an unattended agent. Optional host-side aids:
+`gh poi` for local merged-branch cleanup (default merged-only; inspect with
+`--dry-run` before any deletion; it does not delete remote branches) and
+`gh grep` for targeted cross-repository code search (always narrow with
+`--include`; it can be slow and API-intensive). `gh copilot` is optional and
+requires an existing subscription. `gh act` v0.2.99 is installed on the
+development host and strictly opt-in: invoke it only when the Owner explicitly
+commands local `gh act` simulation. A request to edit, inspect, optimize or
+validate a workflow is not permission to run it. It requires Docker and never replaces
+hosted CI. These extensions are host conveniences, not Rill consumer
+dependencies; native GitHub CLI remains sufficient. For any GitHub Actions
+workflow/action task, invoke the installed `rill:github-actions` Skill; it owns
+the complete workflow lifecycle, security, diagnostics, CI budget and recovery
+reference. Never use a hosted Actions run as a substitute for cheap local
+checks.
+
 GitHub issues, branches, commits and PRs are the durable collaboration record.
 Do not create a parallel tracker. Follow [CONTRIBUTING](.github/CONTRIBUTING.md)
 for branch, worktree, PR, merge and cleanup operations. Preserve one writer per

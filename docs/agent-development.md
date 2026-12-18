@@ -103,7 +103,9 @@ as exact installation pins. Bun remains exact everywhere.
   from `bun.lock`. No Node runtime is needed.
 - `toolchain/versions.json` pins uv, managed Python, just, rumdl, Typos, Tombi,
   Ruff, Semgrep and the host CLI.
-- `just install` and `just check` are the local and CI entry points. See
+- `just install` and `just check` are the local and CI entry points. `toolchain/actions.json`
+  records every external GitHub Action's immutable SHA, version and verified
+  runtime; `just action-pins` enforces workflow/registry parity. See
   [bootstrap instructions](../.github/CONTRIBUTING.md). Lefthook enforces
   staged Oxlint and Oxfmt checks and commitlint; CI additionally runs
   `just commits <base> <head>` on the PR range.
@@ -127,6 +129,43 @@ as exact installation pins. Bun remains exact everywhere.
   run them. Neither scan is cached.
 - `just check` also enforces release mirrors and strict host validation for the
   marketplace and plugin. CodeQL remains an independent required check.
+
+## Headless GitHub CLI tools
+
+Use native, non-interactive `gh issue`, `gh pr`, `gh run` and `gh api` commands
+as the default interface. Prefer `--json`/`--jq` for machine-readable results.
+Do not invoke TUI extensions such as `gh-dash` from an unattended agent.
+
+The current headless host has these optional extensions installed:
+
+- `gh poi` (`seachicken/gh-poi` v0.18.8): local branch cleanup for merged PRs.
+  Default behavior is merged-only. Run `gh poi --dry-run` first and inspect the
+  candidate list before any cleanup. Do not use `--state closed` by default:
+  closed PRs can be unmerged. It cleans local branches/worktrees, not remote
+  branches on GitHub.
+- `gh grep` (`k1LoW/gh-grep` v1.2.6): cross-repository code search through the
+  GitHub API. Narrow every query with `--owner`, `--repo` and especially
+  `--include`; broad scans can be slow and API-intensive. Native code search or
+  local search remains preferable when sufficient.
+- `gh pr-artifact` (`github/gh-pr-artifact` v0.5.1): publish, list and read
+  commit-associated native Pull Request Artifacts. This is distinct from
+  GitHub Actions workflow artifacts.
+- `gh act` (`nektos/gh-act` v0.2.99): installed on this host as an optional
+  local workflow simulator (the extension manifest is not pinned). Do not invoke
+  it automatically. Run it only when the Owner explicitly requests `gh act`
+  simulation; ordinary workflow edits, diagnostics or verification requests
+  are not consent. Docker is required and local emulation is not hosted CI.
+
+`gh copilot` is optional and must not be installed or invoked unless the Owner
+already has the required Copilot subscription. `gh act` is strictly opt-in: run
+it only when the Owner explicitly asks for local
+Actions simulation. A request to create, inspect, debug or optimize a workflow
+is not consent to invoke it. It requires Docker, emulates GitHub imperfectly,
+and never replaces hosted CI. The installed `rill:github-actions` Skill owns
+workflow/action architecture, security, lifecycle, CI-minute budgeting and
+failure recovery. None of these extensions is required by Rill consumers or
+plugin
+installation. Never add a TUI-only extension to agent instructions.
 
 ## Work intake and GitHub records
 

@@ -148,6 +148,9 @@ denied Skill instead of pretending it ran.
 - `/rill:grilling` only when the user requests a plan stress test.
 - `rill:visual-companion` when visual comparison materially helps a decision.
 - `rill:rebuild` only for an approved subsystem replacement.
+- `rill:github-actions` for any GitHub Actions workflow/action design, security,
+  maintenance, debugging, optimization or CI budget task. Local `gh act` remains
+  Owner-explicit opt-in only.
 - `rill:phase-acceptance` when an authorized integrated phase candidate needs
   acceptance against its owning contract. It does not replace Architect review
   or Owner acceptance.
