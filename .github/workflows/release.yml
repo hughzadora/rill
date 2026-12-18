@@ -129,6 +129,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Install pinned Bun from the trusted current main
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+
+      # Normalize with the current trusted publisher before selecting the
+      # triggering CI revision. Delayed workflow_run events may reference a
+      # commit that predates this normalizer.
+      - name: Normalize single-artifact download layout
+        run: bun scripts/normalize-release-staging.ts "$RUNNER_TEMP/staged"
+
       - name: Select the verified revision from main history
         env:
           TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -136,14 +147,6 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$TRIGGER_SHA" origin/main
           git switch --detach "$TRIGGER_SHA"
-
-      - name: Install pinned Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version-file: .bun-version
-
-      - name: Normalize single-artifact download layout
-        run: bun scripts/normalize-release-staging.ts "$RUNNER_TEMP/staged"
 
       - name: Publish in plan order
         env:
