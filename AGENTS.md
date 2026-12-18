@@ -57,13 +57,23 @@ to preserve a contract, compatibility, reproducibility or control material risk.
 Do not impose a fixed issue template or require Architects to prescribe routine
 implementation details.
 
-Proceed autonomously through authorized, unblocked work. Routine child PRs,
-squash merges, releases and cleanup do not require per-child Architect or Owner
-approval when standing authorization and required native gates apply. Continue
-unaffected work when blocked. Escalate only material contract/architecture
-changes, weakened safeguards or gates, irreversible migration, exceptional
-risk, additional spending, protected settings, missing authorization or actions
-outside scope. Never bypass native permissions or branch protections.
+Proceed autonomously through authorized, unblocked work. The Owner grants
+standing authorization for the complete development lifecycle in the
+repository explicitly assigned by the current Owner task, and only for
+task-owned
+or Owner/owning-Issue-named work items. Authorized operations include task
+branches, commits, task-branch pushes, Issue/PR updates, CI retries, PR squash
+merges, versioned releases and task-owned cleanup. Do not request per-command,
+per-PR, per-merge or routine release approval. Merge only after required checks
+pass on the exact current PR head and any independent review required by the
+owning Issue or applicable host risk policy is complete; use protected GitHub
+auto-merge with an exact-head guard. Do not push
+directly to the default/protected branch. Continue unaffected work
+when blocked. Escalate only unresolved product intent, new or increased paid
+spend, production deployment/migration, live external publication, purchases,
+security or permission changes, protected settings, credential/secret writes or
+rotations, destructive deletion, exceptional risk or missing authorization.
+Never bypass native permissions or branch protections.
 
 The Architect reviews integrated parent outcomes against the parent contract and
 exact delivered version. Routine child delivery does not wait for parent review.
@@ -80,7 +90,7 @@ worktree, exact-candidate checks, stale-head protection and unrelated work.
 Verify actual permissions and hosted protections; do not claim Markdown
 instructions enforce isolation. Never force-push shared branches, reset or
 delete protected branches, discard unknown changes, bypass required checks or
-merge development work directly into `main`.
+merge development work into `main` outside the protected PR/auto-merge workflow.
 
 Pause only affected work when continuing would violate a contract, weaken
 security/privacy/quality gates, perform an irreversible action, exceed budget or
@@ -90,13 +100,18 @@ acceptance, exceptional risk or authorization materially changes the outcome.
 Use the host's native interaction capability where available; never infer
 consent.
 
+Review material changes against the repository [review guide](REVIEW.md). The
+review guide is a risk checklist, not a new approval layer; the owning Issue and
+existing deterministic gates remain authoritative.
+
 ## Engineering and release contracts
 
 Prefer maintained upstream tools and native host, Bun and GitHub capabilities.
 Custom code should address demonstrated Rill-specific gaps. Preserve correctness,
 security, privacy, reliability, recovery, applicable accessibility and mandatory
 engineering gates. Use deterministic checks for objective requirements and
-independent review where required. Verify actual behavior against the exact
+independent review required by the owning Issue or applicable host risk policy.
+Verify actual behavior against the exact
 candidate and relevant failure/recovery states.
 
 The established release contract remains authoritative: `main` is the only
@@ -110,7 +125,8 @@ a PR branch, run `just workflow-lint` on the committed head.
 Local hooks provide fast feedback on the staged inputs they cover. Hosted
 verification is authoritative for the complete exact candidate. Independent
 review assesses semantics and risk that deterministic checks cannot prove; use
-it when required by the owning contract. Hosted CI is not independent review.
+it when required by the owning Issue or applicable host risk policy. Hosted CI
+is not independent review.
 
 Apply the portable [engineering policy](plugins/rill/skills/rill/references/engineering.md)
 for contract, defect, product craft and proportionate verification guidance.
@@ -119,14 +135,16 @@ satisfied rather than extending work for nonblocking polish.
 
 ## Multi-agent delivery boundary
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within its actual permissions; it owns cleanup of its
-landed work. Background implementers
-and reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-moved branch cannot replace the reviewed candidate. If a genuine foreground
-permission denial blocks the merge, retain the reviewed PR and exact denial
-evidence; never delegate around it or transfer the merge to a background agent.
-Issue-specific independent review, when required, must pass on the exact candidate
-with no unresolved material findings. This delivery boundary does not require
+The foreground primary coordinator owns and is authorized to complete routine
+child PR squash merges, release verification and cleanup. No per-child Architect
+or Owner approval is required. Background implementers and reviewers return the
+PR number, exact full head SHA, review evidence, findings and cleanup ownership;
+they never merge. Preserve `--match-head-commit` so a moved branch cannot replace
+the reviewed candidate. Use `gh pr merge <number> --squash --auto
+--match-head-commit <sha>` so GitHub waits for required checks. If checks fail,
+fix or rerun them; if GitHub rejects a merge, diagnose the actual policy or
+permission boundary. Never bypass it or transfer the merge to a background agent.
+Independent review required by the owning Issue or applicable host risk
+policy must pass on the exact candidate with no unresolved material findings.
+This delivery boundary does not require
 per-child Architect approval; the Architect reviews integrated parent outcomes.

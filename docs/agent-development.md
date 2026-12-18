@@ -150,21 +150,26 @@ retains product intent, budget, exceptional risk and final acceptance.
 ## Delivery and recovery
 
 Follow [CONTRIBUTING](../.github/CONTRIBUTING.md) for branch, PR, merge, release
-and cleanup operations. Begin from the current `origin/main`, preserve unrelated
-work and use one writer per task worktree. Scale planning and verification to the
+and cleanup operations. Review material changes against [REVIEW.md](../REVIEW.md).
+Begin from the current `origin/main`, preserve unrelated work and use one writer
+per task worktree. Scale planning and verification to the
 outcome and risk; exact paths, commands or ordered procedures are useful only
 when needed for reproducibility, compatibility or material risk.
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within actual permissions. Background implementers and
-reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-stale head cannot replace the reviewed candidate. If a
-genuine foreground denial blocks the merge, retain the reviewed PR and exact
-evidence; never delegate around it. Complete independent review when required
-by the owning Issue or project gate; it must assess the exact candidate and
-resolve material findings. Hosted CI is not independent review. The Architect
-reviews integrated parent outcomes; no per-child Architect approval is added.
+The foreground primary coordinator is authorized to complete routine child PR
+squash merges, release verification and cleanup under the Owner's standing
+authorization. Do not request per-PR or per-merge Owner confirmation. Background
+implementers and reviewers return the PR number, exact full head SHA, review
+evidence, findings and cleanup ownership; they never merge. Preserve
+`--match-head-commit` so a stale head cannot replace the reviewed candidate. Use
+`gh pr merge <number> --squash --auto --match-head-commit <sha>` so GitHub waits
+for required checks. If checks fail, fix or rerun them; if GitHub rejects a merge,
+diagnose the actual policy or permission boundary and never bypass it. Never
+transfer the merge to a background agent. Complete independent review required
+by the owning Issue or applicable host risk policy; it must assess the exact
+candidate and resolve material findings. Hosted CI is not independent review.
+The Architect reviews integrated parent outcomes; no
+per-child Architect approval is added.
 
 After landing, verify merge SHA, immutable release and packaged provenance as
 applicable. Clean only task-owned landed worktrees/branches, then safely
@@ -196,9 +201,9 @@ authority. These restricted fixture settings must not be applied to the assigned
 end-to-end Delivery Agent. The foreground primary coordinator owns routine child
 PR squash merge, release verification and cleanup, subject to its actual session's
 native permissions, GitHub authorization, required checks, independent review and
-branch protection. If no authorized foreground coordinator is available or its
-merge is denied, retain the reviewed PR and report the exact blocker; never
-transfer the merge to a background agent.
+branch protection. The primary coordinator is authorized to merge without
+per-PR Owner confirmation. If GitHub rejects the merge, diagnose the exact gate;
+never bypass it or transfer the merge to a background agent.
 
 Before treating delivery as blocked, inspect tool registration and the effective
 native permissions of the actual interactive delivery session, then check GitHub
@@ -322,13 +327,17 @@ Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
 deletion restrictions must be read back before the cutover is accepted.
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within actual permissions. Background implementers and
-reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-stale head cannot replace the reviewed candidate. If a
-genuine foreground denial blocks the merge, retain the reviewed PR and exact
-evidence; never delegate around it or transfer the merge to a background agent.
-Issue-specific independent review, when required, must pass on the exact candidate
-with no unresolved material findings. This does not create per-child Architect
-approval; the Architect reviews integrated parent outcomes.
+The foreground primary coordinator is authorized to complete routine child PR
+squash merges, release verification and cleanup under the Owner's standing
+authorization. Do not request per-PR or per-merge Owner confirmation. Background
+implementers and reviewers return the PR number, exact full head SHA, review
+evidence, findings and cleanup ownership; they never merge. Preserve
+`--match-head-commit` so a stale head cannot replace the reviewed candidate. Use
+`gh pr merge <number> --squash --auto --match-head-commit <sha>` so GitHub waits
+for required checks. If checks fail, fix or rerun them; if GitHub rejects a merge,
+diagnose the actual policy or permission boundary and never bypass it. Never
+transfer the merge to a background agent. Independent review required by the
+owning Issue or applicable host risk policy must pass on the exact candidate
+with no unresolved material findings.
+This does not create per-child Architect approval; the Architect reviews
+integrated parent outcomes.

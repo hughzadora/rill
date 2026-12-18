@@ -73,6 +73,53 @@ environment, comes from the environment whitelist. Structured `result` events
 provide paired `permission_denials` for rejected calls.
 The script checks fixture state after every write attempt.
 
+## Current Owner host baseline (2026-12-18)
+
+The current delivery host is not in `bypassPermissions` mode. Claude Code
+`2.1.352` uses user-level Auto Mode by default, with `classifyAllShell=true` and
+the configured Magpie classifier route `group/free`. `CLAUDE_CODE_AUTO_MODE_SERVER=0`
+uses client-side classification through the configured gateway. The `group/free`
+name is a routing label, not a guarantee that every selected provider consumes
+zero quota. The requested Auto Mode critique used this existing route; its cost
+cannot be inferred from the route name. No provider or paid service was added.
+
+Native permissions keep bypass disabled and block reads/writes outside the
+working directories. Bash sandboxing is enabled, fails closed, and has no
+unsandboxed fallback. `autoAllowBashIfSandboxed=true` permits Bash commands to
+auto-run only when sandboxed; `classifyAllShell=true` still routes every shell
+command through Auto Mode classification. The sandbox excludes `gh *` and remote-Git
+commands from Bash sandboxing. `GH_TOKEN` and `GITHUB_TOKEN` are masked and
+injected only for `api.github.com` and `github.com`; credential files remain
+denied. These command exceptions do not grant a blanket `permissions.allow`
+rule. Broad `Bash(gh:*)` and Git write allow rules have been removed.
+
+The shared CodeSearch MCP registers only the personal `mcp` repository. It does
+not register this Rill source repository. The marketplace source clone is denied
+to Claude Read and Bash. These are host-local controls, not proof of consumer
+source isolation. The required actual consumer-session preflight has not yet
+been run. Do not claim consumer source isolation is fully accepted until file
+tools, shell and MCP behavior are verified in the actual selected consuming
+project while the installed Rill Skills still work.
+
+The current Rill `main` ruleset requires `verify` and `analyze
+(javascript-typescript)`, requires zero approving reviews, permits squash only,
+blocks non-fast-forward updates and has no bypass actors. The tag ruleset
+protects published tags from update/deletion. GitHub auto-merge is enabled.
+The assigned foreground Delivery Agent has standing Owner authorization for
+routine GitHub work in the repository explicitly assigned by the current task,
+including task-owned Issues/PRs, commits, task-branch pushes, CI retries,
+protected squash auto-merges, versioned releases and task-owned cleanup. No
+per-command, per-PR, per-merge or routine release confirmation is required. It
+must use exact-head auto-merge after required checks and any independent review
+required by the owning Issue or applicable host risk policy. Additional
+paid spend beyond budget, production deployment or database migration, live
+external publication, purchases, security/permission changes, protected-setting
+changes, credential/secret writes or rotations, and destructive deletion of
+repositories or published artifacts remain Owner-authorization boundaries.
+Restricted fixture builders/reviewers are test roles and must not be confused
+with the assigned
+end-to-end Delivery Agent.
+
 ## Bounded task
 
 `bounded-check-baseline`, `bounded-builder`, `bounded-check` and

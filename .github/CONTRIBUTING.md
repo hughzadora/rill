@@ -268,16 +268,25 @@ printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
   | bun --bun run commitlint --edit /dev/stdin
 ```
 
-The required checks on `main` are `verify` and `analyze (javascript-typescript)`,
-and the `main` ruleset admits squash merges only. The foreground primary
-coordinator owns the merge. A background implementer or reviewer returns the PR
-number, exact full head SHA, review evidence, findings, and cleanup ownership to
-that coordinator; it does not merge or delegate around an actual denial. If no
-authorized foreground coordinator is available or its merge is denied, retain the
-reviewed PR and report the exact blocker. After an issue-required independent
-review passes on the exact candidate with no unresolved material findings, the
-foreground coordinator hands the merge to GitHub so it waits for required checks
-instead of polling them by hand:
+The current `main` ruleset requires the `verify` and `analyze (javascript-typescript)`
+status checks, requires zero approving reviews, admits squash merges only, blocks
+non-fast-forward updates and has no bypass actors. The release-tag ruleset protects
+published tags from update/deletion. GitHub auto-merge is enabled. The
+zero-approval setting removes a formal GitHub approval dependency; it does not
+waive independent review required by the owning Issue or applicable host risk
+policy.
+The owning Issue's latest Owner-authored body and comments determine issue-specific
+review gates; GitHub rulesets govern hosted required checks and formal approvals
+only. Apply all applicable gates. If they conflict or the review requirement is
+unclear, stop and resolve the conflict before merge.
+The Owner grants standing authorization for the foreground primary coordinator
+to merge PRs without per-PR or per-merge confirmation. A background implementer
+or reviewer returns the PR number, exact full head SHA, review evidence, findings,
+and cleanup ownership to that coordinator; it never merges.
+Once required checks pass on the exact candidate and any independent review
+required by the owning Issue or applicable host risk policy is complete with no
+unresolved material findings, the foreground coordinator queues the protected
+squash merge through GitHub auto-merge:
 
 ```sh
 gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
@@ -285,9 +294,11 @@ gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
 ```
 
 `--match-head-commit` fails the merge if the branch moved after the candidate was
-selected. The
-repository already deletes the remote branch on merge, so drop the local
-worktree and branch yourself afterwards.
+selected. `--auto` queues the merge while required checks are pending; do not poll
+or ask the Owner to confirm. If a check fails, diagnose, fix and rerun it. If
+GitHub rejects the merge, report the exact policy or permission rejection and do
+not bypass branch protection. The repository already deletes the remote branch
+on merge, so drop the local worktree and branch yourself afterwards.
 
 GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
 `--body-file` carries the linted body. Verify the resulting commit message after
@@ -297,9 +308,10 @@ all required child issues and PRs, verify applicable releases and exact commit
 identities, safely synchronize a clean primary checkout, remove only task-owned
 landed branches/worktrees and temporary resources, and verify final repository
 and workspace state. Complete any independent review required by the owning
-issue or project gate.
+Issue or applicable host risk policy.
 The Architect reviews integrated parent delivery; the Owner retains product
 acceptance. These are distinct from implementation and automated verification.
+Routine PR merge is an agent delivery operation, not an Owner acceptance gate.
 Keep the parent open for Architect review and Owner acceptance; delivery agents
 do not close it.
 

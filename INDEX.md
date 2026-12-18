@@ -8,14 +8,15 @@ the linked authoritative documents and GitHub issues.
 
 ## Product and documentation
 
-| Path                                                                                                         | Responsibility                                                                | When to use                                                  |
-| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [README.md](README.md)                                                                                       | English product overview and verified-release entry point                     | Evaluate Rill or start using a release                       |
-| [README.zh-CN.md](README.zh-CN.md)                                                                           | Chinese mirror of the product README                                          | Read product information in Simplified Chinese               |
-| [plugins/rill/README.md](plugins/rill/README.md)                                                             | Self-contained plugin release installation, rollback and Standard consumption | Provision, install or recover a consumer release             |
-| [plugins/rill/skills/rill/references/documentation.md](plugins/rill/skills/rill/references/documentation.md) | Authoritative portable documentation quality guidance                         | Create or materially update product documentation            |
-| [docs/agent-development.md](docs/agent-development.md)                                                       | Repository architecture notes and engineering workflow context                | Understand maintained implementation and delivery boundaries |
-| [docs/native-isolation.md](docs/native-isolation.md)                                                         | Evidence and limits for Claude Code native isolation                          | Assess scoped native permission claims                       |
+| Path                                                                                                         | Responsibility                                                                     | When to use                                                  |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [REVIEW.md](REVIEW.md)                                                                                       | Exact-candidate review priorities, finding format and merge authorization boundary | Review a substantive change or PR                            |
+| [README.md](README.md)                                                                                       | English product overview and verified-release entry point                          | Evaluate Rill or start using a release                       |
+| [README.zh-CN.md](README.zh-CN.md)                                                                           | Chinese mirror of the product README                                               | Read product information in Simplified Chinese               |
+| [plugins/rill/README.md](plugins/rill/README.md)                                                             | Self-contained plugin release installation, rollback and Standard consumption      | Provision, install or recover a consumer release             |
+| [plugins/rill/skills/rill/references/documentation.md](plugins/rill/skills/rill/references/documentation.md) | Authoritative portable documentation quality guidance                              | Create or materially update product documentation            |
+| [docs/agent-development.md](docs/agent-development.md)                                                       | Repository architecture notes and engineering workflow context                     | Understand maintained implementation and delivery boundaries |
+| [docs/native-isolation.md](docs/native-isolation.md)                                                         | Evidence and limits for Claude Code native isolation                               | Assess scoped native permission claims                       |
 
 ## Applications, packages and plugin
 
