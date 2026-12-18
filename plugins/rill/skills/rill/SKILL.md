@@ -82,8 +82,7 @@ requiring Owner authority.
 - `rill:github-actions`: any Actions workflow/action task.
 - `rill:rebuild`: approved subsystem replacement.
 - `rill:phase-acceptance`: integrated parent/phase acceptance.
-  `rill:visual-companion`: only when its visual sharing capability is materially
-  useful.
+- `rill:visual-companion`: only when visual sharing materially helps.
 
 Owner communication is concise Simplified Chinese. Engineering artifacts are
 English.
