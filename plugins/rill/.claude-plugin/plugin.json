@@ -19,7 +19,7 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/hughzadora/rill/blob/main/plugins/rill/README.md",
   "supportUrl": "https://github.com/hughzadora/rill/issues",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "skills": [
     "./skills/brainstorming",
     "./skills/github-actions",
