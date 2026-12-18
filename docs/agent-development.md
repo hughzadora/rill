@@ -198,13 +198,12 @@ historical decision evidence. Do not treat comments as disposable, but do not
 turn them into progress diaries. A native Todo is optional and useful only when
 it materially improves live coordination.
 
-The Architect owns material research, product/technical direction, acceptance
-design and parent planning. Delivery agents plan and implement autonomously
-within the accepted contract. They investigate actual behavior, adapt
-implementation based on evidence, verify results and recover routine failures.
-If evidence requires a material contract or architecture change, return the
-specific finding to the Architect and pause only dependent work. The Owner
-retains product intent, budget, exceptional risk and final acceptance.
+Architect is an optional role and cost optimization, not a workflow prerequisite.
+A solo agent must be able to perform material research, product/technical
+analysis, architecture, acceptance design, implementation, verification and
+routine recovery. Multiple agents may divide independent work, but the primary
+agent remains accountable for integration and delivery. The Owner retains
+product intent, budget, exceptional risk and final acceptance.
 
 ## Delivery and recovery
 
@@ -214,12 +213,14 @@ for branch, PR, merge, release and cleanup commands. The portable Rill
 [Action Workflow](../plugins/rill/skills/rill/SKILL.md) defines the reusable
 agent decision loop; this handbook does not create another authority.
 
-Begin from the current `origin/main`, preserve unrelated work and use one writer
-per task worktree. Use protected squash auto-merge with an exact-head guard only
-after the exact candidate checks and any required independent review pass. Never
-reset `main`, force-push shared branches, bypass native protections, rewrite
-published releases or delete unrelated work. Verify the landed SHA, immutable
-release and task-owned cleanup as applicable.
+Begin from the current default branch, preserve unrelated work and use one writer
+per task worktree. Use a task branch and PR as the normal integration boundary;
+never push development directly to default. Merge using the repository-supported
+method after required exact-candidate checks and any required independent
+review pass. Rulesets and Auto-merge are optional host features. Never reset
+default, force-push shared branches, bypass native protections, rewrite
+published releases or delete unrelated work. Verify the landed SHA, release
+identity and task-owned cleanup as applicable.
 
 ## Verification layers
 
