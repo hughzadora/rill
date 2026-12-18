@@ -1,12 +1,12 @@
 {
   "name": "rill",
-  "version": "0.1.29",
   "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
   "author": {
     "name": "hughzadora"
   },
   "repository": "https://github.com/hughzadora/rill",
   "license": "MIT",
+  "version": "0.1.30",
   "skills": [
     "./skills/brainstorming",
     "./skills/grilling",
