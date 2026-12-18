@@ -142,6 +142,9 @@ jobs:
         with:
           bun-version-file: .bun-version
 
+      - name: Normalize single-artifact download layout
+        run: bun scripts/normalize-release-staging.ts "$RUNNER_TEMP/staged"
+
       - name: Publish in plan order
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

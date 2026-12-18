@@ -69,3 +69,14 @@ action-pins` after every workflow/action edit; the full repository gate also
 runs it. When upgrading an Action, verify its metadata from the exact candidate
 commit before updating the registry. Do not update the registry merely to
 silence a failing check.
+
+### Artifact download directory semantics
+
+With Rill's pinned `actions/download-artifact` v8.0.2, a `pattern:` download
+matching one artifact extracts its contents directly into the requested path;
+matching multiple artifacts produces per-artifact subdirectories. The protected
+Release workflow runs `scripts/normalize-release-staging.ts` after download to
+normalize the single-artifact case into the same `release-<version>/` layout
+consumed by the publisher. Offline tests cover both layouts and reject malformed
+provenance, unexpected nested entries and overwrite attempts. Re-verify this
+behavior whenever the pinned action version or download configuration changes.
