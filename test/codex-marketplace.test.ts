@@ -47,7 +47,7 @@ test("the shared repository Marketplace resolves one plugin directory for both h
 test("Codex compatibility manifest exposes the shared Skills without local install paths", () => {
   const manifest = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
   expect(manifest.name).toBe("rill");
-  expect(manifest.version).toBeUndefined();
+  expect(manifest.version).toBe(sourceVersion(process.cwd()));
   expect(claudePluginManifestSchema.parse(read(manifests.host)).version).toBe(
     sourceVersion(process.cwd()),
   );
@@ -71,7 +71,7 @@ test("Codex and Claude plugin payloads share one source of truth for Skills", ()
   const codex = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
   expect(claude.name).toBe(codex.name);
   expect(claude.version).toBe(sourceVersion(process.cwd()));
-  expect(codex.version).toBeUndefined();
+  expect(codex.version).toBe(sourceVersion(process.cwd()));
   expect(claude.skills).toEqual(codex.skills);
   const names = skillNames();
   expect(names).toContain("rill");
@@ -99,7 +99,7 @@ test("release ZIP requires both host manifests and preserves the Codex overlay",
       JSON.parse(readFileSync(join(staged, ".codex-plugin/plugin.json"), "utf8")),
     );
     expect(claude.version).toBe(sourceVersion(process.cwd()));
-    expect(codex.version).toBeUndefined();
+    expect(codex.version).toBe(sourceVersion(process.cwd()));
     expect(claude.skills).toEqual(codex.skills);
     const result = spawnSync(
       "python3",

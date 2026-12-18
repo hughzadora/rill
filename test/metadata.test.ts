@@ -95,7 +95,7 @@ test("metadata sync derives every host manifest from the project schema and Git 
     expect(JSON.parse(read(market)).plugins[0].description).toBe("Updated");
     expect(JSON.parse(read(host)).version).toBe("0.1.1");
     expect(JSON.parse(read("plugin.json")).version).toBeUndefined();
-    expect(JSON.parse(read(codexPlugin)).version).toBeUndefined();
+    expect(JSON.parse(read(codexPlugin)).version).toBe("0.1.1");
     expect(JSON.parse(read(standard))).not.toHaveProperty("version");
     const claude = JSON.parse(read(host));
     claude.version = "9.9.9";

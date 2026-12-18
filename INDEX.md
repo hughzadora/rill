@@ -99,8 +99,8 @@ a published tag or assets; recover through the existing reconciler.
 
 The root `package.json` and Zod project schema own plugin identity and metadata.
 Host manifests and Marketplace metadata are generated, validated projections.
-Claude's required version is derived from the first-parent release sequence;
-Codex's native version is optional and omitted to avoid a duplicate. Run
+Claude and Codex required manifest versions are generated from the same
+first-parent release sequence. Run
 `just metadata-sync`, `just metadata-check` and `just release-versions` rather
 than editing generated metadata manually.
 

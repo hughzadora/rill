@@ -35,16 +35,21 @@ function checkReleaseVersions(root: string) {
   if (marketplace.plugins[0].source !== `./${pluginRoot}`)
     throw new Error("Marketplace source must resolve to the canonical plugin directory");
 
-  if (codex.version !== undefined)
-    compareVersions(manifests.host, claude.version, manifests.codexPlugin, codex.version);
-
   if (sourceOnly) {
     const expected = readProject(root).release("plugin").version;
     compareVersions("Git first-parent release sequence", expected, manifests.host, claude.version);
+    compareVersions(
+      "Git first-parent release sequence",
+      expected,
+      manifests.codexPlugin,
+      codex.version,
+    );
     if (standard.version !== undefined || lockVersion !== undefined)
       throw new Error("Standard source manifest and lockfile must not carry a release version");
     return;
   }
+
+  compareVersions(manifests.host, claude.version, manifests.codexPlugin, codex.version);
 
   const standardVersion = releaseVersionSchema.parse(standard.version);
   const pinnedLockVersion = releaseVersionSchema.parse(lockVersion);

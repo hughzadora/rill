@@ -106,8 +106,8 @@ try {
   );
   if (JSON.stringify(claudeManifest.skills) !== JSON.stringify(codexManifest.skills))
     throw new Error("Claude and Codex manifests must expose identical Skill paths");
-  if (codexManifest.version !== undefined && codexManifest.version !== version)
-    throw new Error("Optional Codex manifest version does not match the candidate");
+  if (codexManifest.version !== version)
+    throw new Error("Codex manifest version does not match the candidate");
   for (const path of [manifests.host, manifests.standard]) {
     const file = join(root, path);
     const data = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;

@@ -34,11 +34,12 @@ product identity, repository, license, plugin feature metadata and legal
 structure. `src/layout.ts` and `src/manifest.ts` parse that schema at the
 boundary. `scripts/metadata.ts sync` deterministically derives the root plugin,
 Claude manifest, Codex manifest, shared Marketplace entry and explicit Skill
-inventory. Claude's required manifest version is generated from the Git sequence;
-Codex's native version field is optional and is omitted to avoid a duplicate.
-`metadata-check` compares without writing; `release-versions` checks Claude's
-source version against the exact Git-derived sequence and verifies packaged
-version parity. Never type or copy a release version into a manifest manually.
+inventory. Claude and Codex manifest versions are both generated from the
+Git sequence. Workspace Admin requires the Codex version even though the local
+Codex CLI accepts it as optional. `metadata-check` compares without writing;
+`release-versions` checks both host versions against the exact Git-derived
+sequence and verifies packaged version parity. Never type or copy a release
+version into a manifest manually.
 
 `scripts/package-release.ts` derives the candidate version from the exact source
 commit; callers supply no version argument. It stages and validates both host

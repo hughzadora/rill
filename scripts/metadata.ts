@@ -109,10 +109,10 @@ derive(
   (current) => {
     if (current.name !== app.appCode)
       throw new Error("Codex plugin identity conflicts with appMeta.appCode");
-    const { version: _legacyVersion, ...codexMetadata } = current;
     return {
-      ...codexMetadata,
+      ...current,
       ...identityFields,
+      version,
       author: mergeNamedRecord(current.author, identity.owner, "author"),
       interface: {
         ...current.interface,
