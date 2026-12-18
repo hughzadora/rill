@@ -1,115 +1,47 @@
 ---
 name: phase-acceptance
-description: Assess an integrated delivery against its owning outcome, exact candidate, and proportionate evidence.
+description: Verify integrated delivery against exact acceptance criteria.
 ---
 
 # Phase Acceptance
 
-Use after the authorized children of a phase or equivalent parent are integrated
-and an exact candidate exists. Do not invoke for every child or routine change.
-The owning Issue and its latest authoritative amendments define acceptance.
-Before assessment, read the complete Issue body and comments, then the linked
-PR body, conversation comments, review submissions and unresolved inline review
-threads. Reconcile later authoritative decisions before evaluating the candidate.
+Use for an integrated phase or parent candidate, not every child task. Read
+the complete owning Issue and comments, linked PR body/conversation, reviews
+and unresolved threads. Reconcile later authoritative decisions.
 
-For a consuming project, inspect only that project's instructions, requirements,
-issues, source, configured checks and installed versioned Rill artifacts. Never
-read or search Rill development sources, caches or issues from a consumer session.
-For Rill maintenance, read `AGENTS.md`, issue #32, the parent/child Issues and
-relevant PR records. Never consult `rill-archive`.
+## Verify
 
-## Assessment
+Check exact candidate SHA, integrated behavior, project contracts and
+mandatory quality gates.
+Test relevant normal, invalid, security/privacy, interruption, recovery,
+compatibility and accessibility cases.
+Confirm required hosted checks and any contractually/materially required
+independent review apply to the exact SHA.
+Distinguish implementation, deterministic verification, independent review,
+Architect assessment and Owner acceptance.
+Check actual release artifacts, provenance, install/update/recovery where
+required. Do not infer runtime isolation from installation.
 
-Assess actual implementation, integrated behavior, failure/recovery, native host
-behavior, release artifacts and real user/consumer evidence where required.
-Documentation, architecture claims, counts, unrun tests and green CI alone do
-not establish product acceptance.
+## Outcomes
 
-Use the evidence needed by the owning acceptance criteria. State the exact
-candidate SHA, source/release identity, command or native record, observed
-result and remaining unknowns. Evidence labels or maturity scales are optional
-communication aids, not a scoring system or substitute for judgment.
+| Result           | Meaning                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| PASS             | All mandatory acceptance criteria have sufficient exact-candidate evidence; required independent review is complete. |
+| CHANGES REQUIRED | A material in-scope defect or mandatory acceptance gap remains.                                                      |
+| BLOCKED          | A concrete permission, authorization, dependency or capability prevents the next required action.                    |
 
-Keep these distinct: implementation, deterministic verification, native
-permission enforcement, independent review, Architect integrated review, actual
-user evidence and Owner acceptance. A Skill or prompt cannot grant permissions
-or prove isolation. A result for another SHA, stale release, fixture or different
-project does not transfer.
+Nonblocking cosmetic imperfections do not fail acceptance. Never invent
+evidence, weaken gates or spend unapproved budget. Reverify changed
+candidates; stale SHA evidence does not transfer.
 
-Local hooks provide staged feedback only. Hosted verification is authoritative
-for the complete exact candidate; no local run replaces it. Hosted CI is not
-independent review. Complete independent review when the owning Issue or
-applicable host risk policy requires it, and bind that review to the final
-candidate.
+## Records
 
-Inspect the actual integrated behavior and the relevant failure cases. Include
-positive, invalid-input, permission, interruption, recovery, compatibility,
-accessibility and user-facing cases when applicable to the contract. Use
-representative evidence rather than mechanically running every category on every
-task. Preserve required hosted checks and exact-candidate identity.
+Issue owns requirements and authorization. PR owns implementation,
+verification, review findings, limitations and recovery. Evidence-only work
+may be recorded in the owning Issue or a linked native artifact. Do not create
+a parallel score engine or status tracker.
 
-Review the architecture only for material risks within the approved scope:
-source-of-truth conflicts, ownership/boundary violations, unsafe dependencies,
-missing recovery, compatibility failures, duplicate mechanisms or claims that
-rely only on prompts. Do not start speculative rewrites or cosmetic refactoring.
-Return material product/architecture decisions to the owning technical authority.
-
-Arrange genuinely independent review when the owning Issue or applicable host
-risk policy requires it. The reviewer must not have implemented the candidate
-and must review the exact full SHA, relevant contracts and material risk.
-Hosted CI, self-review, Advisor review, Owner comments and restricted fixtures
-are not substitutes. If required review cannot be obtained, report the actual missing
-capability or denial and mark dependent acceptance BLOCKED. If independent
-review is not required by the owning Issue or applicable host risk policy, its
-absence alone does not block PASS.
-
-Classify outcomes:
-
-- `PASS`: all mandatory acceptance criteria have sufficient exact-candidate
-  evidence and any required independent review is complete.
-- `CHANGES REQUIRED`: a material in-scope defect, failed mandatory criterion,
-  or acceptance gap remains after the available verification path was exercised.
-- `BLOCKED`: a concrete unavailable permission, capability, authorization,
-  dependency or required input prevents the next acceptance action.
-
-A confirmed nonblocking minor defect or cosmetic issue that violates no quality
-floor does not alone require CHANGES REQUIRED. Record material limitations
-honestly. Do not manufacture evidence, create synthetic consumers/releases,
-spend unapproved model quota or weaken safeguards to obtain PASS.
-
-Apply bounded fixes only when authorized and within the accepted contract,
-architecture, permissions, budget and gates. After a material correction,
-verify the new exact candidate and repeat any required candidate-bound review.
-A changed SHA invalidates candidate-specific checks and review that no longer
-match the final candidate.
-
-Verify artifact provenance, digests, packaged contents, install/update/recovery
-and release immutability when required. An installation cache does not prove
-runtime isolation. State which path was exercised and which remains unverified;
-do not infer historical rollback from latest-release update.
-
-## Records and delivery
-
-The Issue remains the requirements and authorization record. Put integrated
-implementation conclusions, actual evidence, review findings, limitations and
-recovery in the relevant PR. For an evidence-only phase with no appropriate PR,
-record the result in the owning Issue comment or linked native artifact. Do not
-create a parallel score engine, requirements registry, status ledger or routine
-progress diary.
-
-Report the outcome, exact candidate/release, acceptance evidence, material
-findings, unverified boundaries, skipped checks and next owner/action. A phase
-PASS is the assessor's evidence-based result; it does not replace Architect
-parent review or Owner product acceptance. Keep parent and baseline Issues open
-until their authorized closure conditions are met.
-
-The foreground primary coordinator is authorized to complete routine child PR
-squash merges, release verification and cleanup under the Owner's standing
-authorization. Do not request per-PR or per-merge Owner confirmation. Background
-implementers and reviewers return the PR number, exact full head SHA, review
-evidence, findings and cleanup ownership; they never merge. Preserve
-`--match-head-commit` so a moved branch cannot replace the reviewed candidate.
-Use `--auto` so GitHub waits for required checks. If
-GitHub rejects the merge, diagnose the actual gate and never bypass it or transfer
-the merge to a background agent. The Architect reviews integrated parent outcomes;
-no per-child Architect approval is added.
+Architect review is optional unless the owning contract explicitly requires
+it. Owner retains final product acceptance. The primary agent is responsible
+for continuing authorized work until acceptance is resolved; context summaries
+do not constitute delivery.

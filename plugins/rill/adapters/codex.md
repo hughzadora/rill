@@ -1,24 +1,22 @@
 # Codex adapter
 
-- Start with the installed Rill plugin and invoke its main engineering Skill
-  from Codex's native Skills interface. Do not assume Claude Code slash-command
-  syntax, hooks, MCP servers or plugin-directory paths.
-- Codex supplies the current session's tools, sandbox, network policy and
-  approval controls. Inspect actual capabilities before consequential work.
-  Never change sandbox or approval settings, escalate permissions or bypass a
-  native denial to complete a task.
-- Use Codex's native user-interaction mechanism only when the Action Workflow
-  requires a material Owner decision. Routine implementation choices and
-  authorized GitHub delivery do not require confirmation.
-- Use the GitHub connection or CLI actually available in the session. Verify
-  repository identity, account permissions, branch protections and exact
-  candidate SHA before consequential writes. Never self-approve, push directly
-  to protected main or bypass required checks.
-- Keep consumer sessions within the consuming project's own sources and native
-  boundaries. Rill's Marketplace source is a public GitHub repository;
-  installation does not prove source isolation.
-- For GitHub Actions work, invoke the installed `rill:github-actions` Skill.
-  It owns workflow architecture, security, runtime/action upgrades, CI-minute
-  conservation and recovery. Invoke local `gh act` only when the Owner
-  explicitly requests it; never run it automatically and never treat it as
-  hosted CI.
+Codex supplies the current session tools, sandbox, MCP, task and approval
+interfaces. Use the installed Rill Skills and do not assume Claude-specific
+hooks, slash commands or permissions.
+Execute authorized work autonomously through verified delivery. Resolve
+routine technical choices without Owner supervision.
+Use the host's native structured choice UI for material Owner decisions; do
+not replace it with conversational interrogation or repeated confirmation.
+Pause only dependent work.
+Prefer scoped CodeSearch MCP when available, modern shell utilities for local
+work and GitHub-native tools/CLI for Issues and PRs.
+Apply the same mandatory engineering quality floor as every other execution
+mode. Architect is optional.
+Classify failures and change hypotheses; after two unsuccessful same-cause
+repair attempts stop that path and switch strategy or report a concrete
+blocker.
+Use PRs as the normal integration boundary; never push development directly to
+default. Auto-merge and Rulesets are optional. Respect actual host and
+GitHub permissions.
+Do not declare completion until all authorized deliverables and mandatory
+acceptance evidence exist.
