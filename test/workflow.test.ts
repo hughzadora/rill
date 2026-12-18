@@ -78,6 +78,13 @@ test("all GitHub Actions are SHA-pinned and match the verified runtime registry"
   expect(Object.values(registry).every((pin) => pin.metadata.includes(pin.sha))).toBe(true);
 });
 
+test("native Pull Request Artifact examples use the installed CLI field names", () => {
+  const contributing = read(`${root}/.github/CONTRIBUTING.md`);
+  expect(contributing).toContain('gh pr-artifact list "$pr" --json number,name,commitOid');
+  expect(contributing).toContain("--json name,commitOid,body");
+  expect(contributing).toContain('-f body="$(cat evidence.md)" -f commit_oid="$head"');
+});
+
 test("GitHub Actions Skill preserves upstream diagnostics and explicit local-act budget policy", () => {
   const skill = read(`${root}/plugins/rill/skills/github-actions/SKILL.md`);
   const normalizedSkill = skill.replace(/\s+/g, " ");

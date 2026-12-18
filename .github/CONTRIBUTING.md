@@ -237,11 +237,11 @@ the `gh-pr-artifact` extension:
 
 ```sh
 gh pr-artifact publish "$pr" evidence.md --commit "$head"
-gh pr-artifact list "$pr" --json number,name,commit_oid
+gh pr-artifact list "$pr" --json number,name,commitOid
 # Read the returned numeric artifact number and verify its commit/body:
-artifact_number=$(gh pr-artifact list "$pr" --json number,name,commit_oid \
+artifact_number=$(gh pr-artifact list "$pr" --json number,name,commitOid \
   --jq '.[] | select(.name == "evidence.md") | .number')
-gh pr-artifact view "$pr" "$artifact_number" --json name,commit_oid,body
+gh pr-artifact view "$pr" "$artifact_number" --json name,commitOid,body
 ```
 
 Publishing an artifact with the same name creates a new version. Verify the
