@@ -2,6 +2,7 @@
   "name": "rill",
   "private": true,
   "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
+  "license": "MIT",
   "repository": "hughzadora/rill",
   "workspaces": [
     "packages/*",
@@ -44,11 +45,14 @@
       "storage": false,
       "pagination": false,
       "cli": false,
-      "claudePlugin": {
+      "standard": true,
+      "plugin": {
         "marketplace": "rill",
-        "category": "development"
-      },
-      "standard": true
+        "category": "development",
+        "codexCategory": "Productivity",
+        "shortDescription": "Evidence-led engineering workflow for Codex.",
+        "longDescription": "Portable engineering Skills for research-first delivery, material decisions, focused plan critique, approved subsystem rebuilds, and evidence-based phase acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks, and lifecycle control."
+      }
     }
   }
 }

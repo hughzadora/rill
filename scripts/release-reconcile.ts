@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMMIT, VERSION, type Candidate } from "../src/release-sequence";
+import { pluginRoot } from "../src/layout";
 
 export type { Candidate };
 
@@ -160,17 +161,21 @@ type Provenance = {
   assets: Array<{ name: string; sha256: string; size: number }>;
 };
 
+function hasCodexPlugin(commit: string) {
+  try {
+    execFileSync("git", ["cat-file", "-e", `${commit}:${pluginRoot}/.codex-plugin/plugin.json`], {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function matchesAssets(data: Provenance, expected: Pick<Candidate, "commit" | "version">) {
   const required = requiredNames(expected.version);
   const names = data.assets.map((asset) => asset.name);
-  const marketplace = JSON.parse(
-    execFileSync("git", ["show", `${expected.commit}:.claude-plugin/marketplace.json`], {
-      encoding: "utf8",
-    }),
-  ) as { plugins?: Array<{ source?: string | { source?: string } }> };
-  const source = marketplace.plugins?.[0]?.source;
-  const usesArchive = typeof source === "object" && source?.source === "archive";
-  const expectedNames = usesArchive
+  const expectedNames = hasCodexPlugin(expected.commit)
     ? [...required.slice(0, 2), pluginArchive, required[2]!]
     : required;
   return (

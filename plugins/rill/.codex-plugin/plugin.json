@@ -1,9 +1,11 @@
 {
   "name": "rill",
-  "description": "Evidence-led engineering workflow for research-first product delivery, review, and acceptance.",
+  "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
   "author": {
     "name": "hughzadora"
   },
+  "repository": "https://github.com/hughzadora/rill",
+  "license": "MIT",
   "interface": {
     "displayName": "Rill",
     "shortDescription": "Evidence-led engineering workflow for Codex.",
@@ -11,6 +13,12 @@
     "developerName": "hughzadora",
     "category": "Productivity"
   },
-  "skills": "./skills/",
-  "repository": "https://github.com/hughzadora/rill"
+  "skills": [
+    "./skills/brainstorming",
+    "./skills/grilling",
+    "./skills/phase-acceptance",
+    "./skills/rebuild",
+    "./skills/rill",
+    "./skills/visual-companion"
+  ]
 }

@@ -47,19 +47,24 @@ instructions, native configuration, commands and acceptance tests.
 
 ## Install
 
-Install Rill only through the native marketplace for the host:
+Rill uses one GitHub repository Marketplace catalog for Claude Code and Codex.
+The catalog points to the repository-local `./plugins/rill` folder; both hosts
+load their native manifest and the same six Skills from that source.
 
-- **Claude Code:** the GitHub Release marketplace installs the immutable versioned
-  plugin archive. See the [Claude install and update guide](plugins/rill/README.md#install-in-claude-code).
-- **Codex:** a workspace administrator imports the same GitHub marketplace in
-  [OpenAI Admin Console](https://admin.openai.com/workspace), using Source
+- **Claude Code:** add `https://github.com/hughzadora/rill` as the GitHub
+  Marketplace and install `rill@rill`.
+- **Codex:** a workspace administrator imports the same repository Marketplace
+  in [OpenAI Admin Console](https://admin.openai.com/workspace), using Source
   `https://github.com/hughzadora/rill`, Path `.claude-plugin`, Branch `main`.
-  The Codex compatibility manifest ships inside the same versioned plugin ZIP.
-  After a release, the admin uses **Sync now** and configures role installation
-  policy. See the [Codex workspace guide](plugins/rill/README.md#install-in-codex).
+  The admin reviews the import, configures workspace access and uses **Sync now**
+  after repository updates.
 
-Local marketplaces, source checkouts, direct archive installs and manual cache
-copies are not consumer installation routes.
+The immutable GitHub Release remains the versioned snapshot, provenance record
+and Standard package distribution; it is not the Marketplace plugin source.
+A repository merge alone does not prove workspace import or member availability.
+Local Marketplace directories, source checkouts, direct archive installs and
+manual cache copies are not consumer installation routes. See the
+[plugin install guide](plugins/rill/README.md).
 
 ## Quick Start
 

@@ -1,59 +1,21 @@
-import { z } from "zod";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { manifests } from "./layout";
-import { sequence } from "./release-sequence";
+import { sourceVersion } from "./release-sequence";
+import {
+  apiPackageManifestSchema,
+  claudePluginManifestSchema,
+  codexPluginManifestSchema,
+  projectManifestSchema,
+  sourcePluginManifestSchema,
+  standardPackageManifestSchema,
+  type ProjectFeatures,
+} from "./project-schema";
 
-const text = z
-  .string()
-  .trim()
-  .min(1)
-  .regex(/^[^\p{Cc}]+$/u);
-const slug = text.regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
-const pathSegment = text.regex(/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/);
-const disabled = z.literal(false);
-const features = z.strictObject({
-  web: z.boolean(),
-  api: z.union([disabled, z.strictObject({ prefix: pathSegment })]),
-  storage: z.union([disabled, z.strictObject({ prefix: slug })]),
-  pagination: z.union([disabled, z.strictObject({ pageSize: z.int().positive() })]),
-  cli: z.union([
-    disabled,
-    z.strictObject({
-      binaries: z
-        .array(slug)
-        .min(1)
-        .refine((names) => new Set(names).size === names.length),
-    }),
-  ]),
-  claudePlugin: z.union([disabled, z.strictObject({ marketplace: slug, category: slug })]),
-  standard: z.boolean(),
-});
-const appMeta = z.strictObject({ displayName: text, appCode: slug, features });
-const stringMap = z.record(z.string(), z.string());
-const rootPackage = z.strictObject({
-  name: text,
-  private: z.literal(true),
-  description: text,
-  repository: text.optional(),
-  appMeta,
-  type: z.enum(["module", "commonjs"]).optional(),
-  packageManager: text.optional(),
-  workspaces: z.array(text).optional(),
-  scripts: stringMap.optional(),
-  dependencies: stringMap.optional(),
-  devDependencies: stringMap.optional(),
-  engines: stringMap.optional(),
-  license: text.optional(),
-});
-const releaseIdentity = z.object({ name: text, version: text.optional() });
-const packageDependencies = z.object({ dependencies: stringMap });
-
-type ProjectFeatures = z.infer<typeof features>;
 type AppSchema = Readonly<{
   description: string;
   displayName: string;
+  license: string;
   appCode: string;
   features: Readonly<ProjectFeatures>;
 }>;
@@ -71,42 +33,61 @@ function readJson(root: string, file: string): unknown {
 }
 
 export function readProject(root: string) {
-  const manifest = rootPackage.parse(readJson(root, manifests.project));
+  const manifest = projectManifestSchema.parse(readJson(root, manifests.project));
   const app: AppSchema = immutable({
     description: manifest.description,
     displayName: manifest.appMeta.displayName,
+    license: manifest.license,
     appCode: manifest.appMeta.appCode,
     features: manifest.appMeta.features,
   });
   if (manifest.name !== app.appCode) throw new Error("Root name must match appCode");
+
   const units = {
-    plugin: app.features.claudePlugin && manifests.plugin,
+    plugin: app.features.plugin && manifests.plugin,
     standard: app.features.standard && manifests.standard,
   };
+
   function release(unit: keyof typeof units) {
     const file = units[unit];
     if (!file) throw new Error(`Disabled release unit: ${unit}`);
-    const { name, version: packagedVersion } = releaseIdentity.parse(readJson(root, file));
-    const commit = packagedVersion
-      ? undefined
-      : execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
-          encoding: "utf8",
-        }).trim();
-    const version = packagedVersion ?? sequence(root, commit!).at(-1)?.version ?? "0.1.0";
-    return { name: unit === "plugin" ? app.appCode : name, version };
+    const version = sourceVersion(root);
+
+    if (unit === "plugin") {
+      const source = sourcePluginManifestSchema.parse(readJson(root, manifests.plugin));
+      const claude = claudePluginManifestSchema.parse(readJson(root, manifests.host));
+      const codex = codexPluginManifestSchema.parse(readJson(root, manifests.codexPlugin));
+      if ([source, claude, codex].some((item) => item.name !== app.appCode))
+        throw new Error("Plugin manifest identity does not match appMeta.appCode");
+      if (claude.version !== version)
+        throw new Error(`Claude manifest version must match the derived source version ${version}`);
+      if (codex.version !== undefined && codex.version !== version)
+        throw new Error(
+          `Optional Codex manifest version must match the derived source version ${version}`,
+        );
+      return { name: app.appCode, version };
+    }
+
+    const standard = standardPackageManifestSchema.parse(readJson(root, file));
+    if (standard.version !== undefined && standard.version !== version)
+      throw new Error(`Standard manifest version must match the derived source version ${version}`);
+    return { name: standard.name, version };
   }
+
   function toolPins() {
     if (!manifest.packageManager) throw new Error("packageManager is required");
     if (!manifest.devDependencies) throw new Error("devDependencies are required");
-    return {
-      runtime: manifest.packageManager.split("@")[0] as string,
-      packages: Object.entries(manifest.devDependencies),
-    };
+    const runtime = manifest.packageManager.split("@")[0];
+    if (!runtime) throw new Error("packageManager must name a runtime");
+    return { runtime, packages: Object.entries(manifest.devDependencies) };
   }
+
   function apiPins() {
     if (!app.features.api) return;
-    const deps = packageDependencies.parse(readJson(root, manifests.api)).dependencies;
-    const standardDeps = packageDependencies.parse(readJson(root, manifests.standard)).dependencies;
+    const deps = apiPackageManifestSchema.parse(readJson(root, manifests.api)).dependencies;
+    const standardDeps = standardPackageManifestSchema.parse(
+      readJson(root, manifests.standard),
+    ).dependencies;
     return {
       standardZod: standardDeps.zod,
       zod: deps.zod,
@@ -114,5 +95,13 @@ export function readProject(root: string) {
       openapi: deps["@hono/zod-openapi"],
     };
   }
+
   return { app, release, toolPins, apiPins };
+}
+
+export function repositoryIdentity(root: string) {
+  const { repository } = projectManifestSchema.parse(readJson(root, manifests.project));
+  const [owner, name] = repository.split("/");
+  if (!owner || !name) throw new Error(`${manifests.project} must declare owner/repository`);
+  return { owner, name, slug: repository, url: `https://github.com/${repository}` };
 }

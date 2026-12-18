@@ -1,72 +1,55 @@
 import { JSON5 } from "bun";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { lockfile, manifests, workspaces } from "../src/layout";
+import { lockfile, manifests, pluginRoot, workspaces } from "../src/layout";
+import { readProject } from "../src/manifest";
+import {
+  claudePluginManifestSchema,
+  codexPluginManifestSchema,
+  marketplaceManifestSchema,
+  releaseVersionSchema,
+  sourcePluginManifestSchema,
+  standardPackageManifestSchema,
+} from "../src/project-schema";
 
-const host = manifests.host;
-
-function compareVersions(source: string, version: unknown, mirror: string, mirrored: unknown) {
-  for (const [path, value] of [
-    [source, version],
-    [mirror, mirrored],
-  ]) {
-    if (typeof value !== "string" || value.length === 0) {
-      throw new Error(`Missing valid version in ${path}`);
-    }
-  }
-  if (version !== mirrored) {
+function compareVersions(source: string, version: string, mirror: string, mirrored: string) {
+  if (version !== mirrored)
     throw new Error(`Version mismatch: ${source} (${version}) and ${mirror} (${mirrored})`);
-  }
 }
 
 function checkReleaseVersions(root: string) {
   const read = (path: string) => readFileSync(resolve(root, path), "utf8");
   const sourceOnly = process.argv[2] === "--source";
-  const plugin = JSON.parse(read(manifests.plugin)) as { version?: unknown };
-  const hostManifest = JSON.parse(read(host)) as { version?: unknown };
-  const codexManifest = JSON.parse(read(manifests.codexPlugin)) as { version?: unknown };
-  const standardManifest = JSON.parse(read(manifests.standard)) as { version?: unknown };
+  sourcePluginManifestSchema.parse(JSON.parse(read(manifests.plugin)));
+  const claude = claudePluginManifestSchema.parse(JSON.parse(read(manifests.host)));
+  const codex = codexPluginManifestSchema.parse(JSON.parse(read(manifests.codexPlugin)));
+  const marketplace = marketplaceManifestSchema.parse(JSON.parse(read(manifests.marketplace)));
+  const standard = standardPackageManifestSchema.parse(JSON.parse(read(manifests.standard)));
   const lock = JSON5.parse(read(lockfile)) as {
     workspaces?: Record<string, { version?: unknown }>;
   };
   const lockVersion = lock.workspaces?.[workspaces.standard]?.version;
+
+  if (JSON.stringify(claude.skills) !== JSON.stringify(codex.skills))
+    throw new Error("Claude and Codex manifests must expose identical Skill paths");
+  if (marketplace.plugins[0].source !== `./${pluginRoot}`)
+    throw new Error("Marketplace source must resolve to the canonical plugin directory");
+
+  if (codex.version !== undefined)
+    compareVersions(manifests.host, claude.version, manifests.codexPlugin, codex.version);
+
   if (sourceOnly) {
-    if (
-      [
-        plugin.version,
-        hostManifest.version,
-        codexManifest.version,
-        standardManifest.version,
-        lockVersion,
-      ].some((value) => value !== undefined)
-    )
-      throw new Error("Source manifests must not carry release versions");
+    const expected = readProject(root).release("plugin").version;
+    compareVersions("Git first-parent release sequence", expected, manifests.host, claude.version);
+    if (standard.version !== undefined || lockVersion !== undefined)
+      throw new Error("Standard source manifest and lockfile must not carry a release version");
     return;
   }
-  for (const mirror of [host, manifests.codexPlugin]) {
-    compareVersions(
-      manifests.plugin,
-      JSON.parse(read(manifests.plugin)).version,
-      resolve(root, mirror),
-      JSON.parse(read(mirror)).version,
-    );
-  }
-  for (const unit of ["standard"] as const) {
-    const manifest = manifests[unit];
-    const workspace = workspaces[unit];
-    compareVersions(
-      manifest,
-      JSON.parse(read(manifest)).version,
-      lockfile,
-      lock.workspaces?.[workspace]?.version,
-    );
-    compareVersions(
-      manifests.plugin,
-      JSON.parse(read(manifests.plugin)).version,
-      manifest,
-      JSON.parse(read(manifest)).version,
-    );
-  }
+
+  const standardVersion = releaseVersionSchema.parse(standard.version);
+  const pinnedLockVersion = releaseVersionSchema.parse(lockVersion);
+  compareVersions(manifests.standard, standardVersion, lockfile, pinnedLockVersion);
+  compareVersions(manifests.host, claude.version, manifests.standard, standardVersion);
 }
 
 try {

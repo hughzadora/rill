@@ -8,17 +8,21 @@ the [Agent Development Handbook](docs/agent-development.md),
 
 ## Product boundary and authority
 
-Rill ships portable agent Skills through the Claude Code Release marketplace
-and the OpenAI Workspace GitHub marketplace for Codex, plus the
-`@rill/standard` package. It is not an agent runtime or documentation platform.
+Rill ships portable agent Skills through one GitHub repository marketplace
+recognized by Claude Code and OpenAI Workspace/Codex, plus the
+`@rill/standard` package. The Marketplace source is `plugins/rill`; immutable
+GitHub Releases remain versioned snapshots and Standard package distribution.
+Rill is not an agent runtime or documentation platform.
 Do not add a custom runtime, registry, plugin manager, task database, parallel
 tracker, or release platform without an approved and evidenced requirement.
 
-Rill consumers use verified versioned release artifacts and their own project
-sources. Consumer sessions must not read, clone, search, or depend on Rill's
-development repository or checkout/cache. Rill maintenance and trusted release
-provisioning are scoped exceptions. Verify actual native access boundaries where
-relevant; prompts and installation caches do not prove isolation. Consuming
+Rill consumers use the repository-native Marketplace for Skills and verified
+versioned Release assets for Standard, with their own project sources. Consumer
+sessions must not independently read, clone, search or depend on Rill's
+development repository or maintainer checkout/cache. Rill maintenance and
+trusted Marketplace provisioning are scoped source-access exceptions. Verify
+actual native access boundaries where relevant; prompts and installation caches
+do not prove isolation. Consuming
 projects own their lifecycle.
 
 The root README is the shared discovery entry point. GitHub Issues and PRs own
@@ -76,11 +80,19 @@ security or permission changes, protected settings, credential/secret writes or
 rotations, destructive deletion, exceptional risk or missing authorization.
 Never bypass native permissions or branch protections.
 
-The Architect reviews integrated parent outcomes against the parent contract and
-exact delivered version. Routine child delivery does not wait for parent review.
-The Owner retains final product acceptance. Distinguish implementation,
-verification, independent review, Architect acceptance and Owner acceptance.
-Never simulate approval or self-approve a required independent review.
+The foreground coordinator owns integration, exact-candidate verification,
+protected auto-merge, release and task-owned cleanup. Background implementers
+and reviewers return scoped evidence and never merge. The Architect reviews
+integrated parent outcomes; routine child delivery does not wait for parent
+review. The Owner retains final product acceptance. Distinguish implementation,
+verification, independent review, Architect review and Owner acceptance. Never
+simulate approval or self-approve a required independent review.
+
+These are responsibility boundaries, not authenticated identities. Actual
+permissions come from the active host session, GitHub identity and repository
+rulesets. Instructions and role names do not enforce access control. The
+foreground coordinator must use an appropriately authorized session; restricted
+background sessions must not be used to route around native denials.
 
 ## Collaboration and safety
 
@@ -133,19 +145,3 @@ Apply the portable [engineering policy](plugins/rill/skills/rill/references/engi
 for contract, defect, product craft and proportionate verification guidance.
 Fix material defects; record significant limitations. Stop when acceptance is
 satisfied rather than extending work for nonblocking polish.
-
-## Multi-agent delivery boundary
-
-The foreground primary coordinator owns and is authorized to complete routine
-child PR squash merges, release verification and cleanup. No per-child Architect
-or Owner approval is required. Background implementers and reviewers return the
-PR number, exact full head SHA, review evidence, findings and cleanup ownership;
-they never merge. Preserve `--match-head-commit` so a moved branch cannot replace
-the reviewed candidate. Use `gh pr merge <number> --squash --auto
---match-head-commit <sha>` so GitHub waits for required checks. If checks fail,
-fix or rerun them; if GitHub rejects a merge, diagnose the actual policy or
-permission boundary. Never bypass it or transfer the merge to a background agent.
-Independent review required by the owning Issue or applicable host risk
-policy must pass on the exact candidate with no unresolved material findings.
-This delivery boundary does not require
-per-child Architect approval; the Architect reviews integrated parent outcomes.

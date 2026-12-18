@@ -14,6 +14,7 @@ import type { Request, Response } from "../scripts/release-gateway";
 import { reconcile } from "../scripts/release-publisher";
 import type { Asset, Release } from "../scripts/release-reconcile";
 import type { Candidate } from "../src/release-sequence";
+import { pluginRoot } from "../src/layout";
 
 const repository = "owner/repo";
 const commit = (fill: string) => fill.padEnd(40, "0");
@@ -22,13 +23,17 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 const files = (candidate: Candidate) => {
-  const marketplace = JSON.parse(
-    execFileSync("git", ["show", `${candidate.commit}:.claude-plugin/marketplace.json`], {
-      encoding: "utf8",
-    }),
-  ) as { plugins: Array<{ source: string | { source: string } }> };
-  const source = marketplace.plugins[0]!.source;
-  const archives = typeof source === "object" && source.source === "archive";
+  let archives = false;
+  try {
+    execFileSync(
+      "git",
+      ["cat-file", "-e", `${candidate.commit}:${pluginRoot}/.codex-plugin/plugin.json`],
+      { stdio: "ignore" },
+    );
+    archives = true;
+  } catch {
+    archives = false;
+  }
   return [
     `rill-${candidate.version}.tgz`,
     `rill-standard-${candidate.version}.tgz`,

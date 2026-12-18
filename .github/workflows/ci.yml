@@ -87,6 +87,5 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          version=$(bun scripts/release-sequence.ts "$CANDIDATE" | jq -er '.[-1].version')
-          just release-package "$CANDIDATE" "$RUNNER_TEMP/candidate" "$version"
+          just release-package "$CANDIDATE" "$RUNNER_TEMP/candidate"
           (cd "$RUNNER_TEMP/candidate" && sha256sum --check --strict SHA256SUMS)

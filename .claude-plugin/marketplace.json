@@ -7,10 +7,7 @@
   "plugins": [
     {
       "name": "rill",
-      "source": {
-        "source": "archive",
-        "url": "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip"
-      },
+      "source": "./plugins/rill",
       "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
       "category": "development"
     }

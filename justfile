@@ -33,15 +33,8 @@ release-versions: build
     bun scripts/check-release-versions.ts --source
 
 [positional-arguments]
-standard-pack destination version: build
-    #!/usr/bin/env bash
-    set -euo pipefail
-    stage="$(mktemp -d)"
-    trap 'rm -rf "$stage"' EXIT
-    cp -a "{{standard_dir}}/." "$stage"
-    jq --arg version "$2" '.version = $version' "$stage/package.json" >"$stage/package.json.tmp"
-    mv "$stage/package.json.tmp" "$stage/package.json"
-    bun pm --cwd "$stage" pack --ignore-scripts --filename "$(realpath -m "$1")"
+standard-pack destination:
+    bun scripts/package-standard.ts "$1"
 
 # Behavioral evals use the host's own runner. They need a signed-in account and
 # network access, so they are never part of check. The tool must name a model:
@@ -103,8 +96,8 @@ release-sequence main-tip:
     bun scripts/release-sequence.ts "$1"
 
 [positional-arguments]
-release-package commit destination version:
-    bun scripts/package-release.ts "$1" "$2" "$3"
+release-package commit destination:
+    bun scripts/package-release.ts "$1" "$2"
 
 # The Python-distributed tools run through uv, which pins the version without a
 # local install. The release-binary tools go through toolchain/tool.sh.

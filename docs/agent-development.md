@@ -20,15 +20,32 @@ carried out. Operation steps live in
 
 ## Linux verification and version sources
 
-The private root has no release version. Bun discovers `packages/*`
-and `apps/*`.
-The immutable `v0.1.0` tag is the release baseline. Each accepted squash
-merge on `main` is the next first-parent commit and receives the next
-`v0.1.N` release exactly once. `scripts/release-sequence.ts` derives the
-candidate list; `scripts/package-release.ts` injects the version into the
-plugin, host and Standard manifests and the Bun lockfile in a staged build.
-`bun scripts/metadata.ts sync` keeps ordinary manifest identity fields
-mirrored; release versions are injected only in the staged build.
+The root `package.json` has no manually assigned release version. The immutable
+`v0.1.0` tag is the release baseline; each accepted squash merge on `main`
+produces one first-parent candidate and the next sequential `v0.1.N` release.
+`scripts/release-sequence.ts` is the version authority. On `main`, source plugin
+manifests describe the current accepted release. On a task branch, their
+version is derived as the next squash merge after the current `origin/main`;
+stale branches fail closed until updated. Detached CI checkouts distinguish a
+current main commit, a PR merge candidate and a historical release commit.
+
+The root `package.json` and `src/project-schema.ts` are the canonical source for
+product identity, repository, license, plugin feature metadata and legal
+structure. `src/layout.ts` and `src/manifest.ts` parse that schema at the
+boundary. `scripts/metadata.ts sync` deterministically derives the root plugin,
+Claude manifest, Codex manifest, shared Marketplace entry and explicit Skill
+inventory. Claude's required manifest version is generated from the Git sequence;
+Codex's native version field is optional and is omitted to avoid a duplicate.
+`metadata-check` compares without writing; `release-versions` checks Claude's
+source version against the exact Git-derived sequence and verifies packaged
+version parity. Never type or copy a release version into a manifest manually.
+
+`scripts/package-release.ts` derives the candidate version from the exact source
+commit; callers supply no version argument. It stages and validates both host
+manifests and the Standard package, then injects the same candidate version into
+the versioned artifacts and lockfile. The Marketplace resolves the repository
+plugin directory; the immutable Release remains a versioned snapshot and
+provenance record, not the Marketplace source.
 
 `@rill/standard` exports `ToolchainSchema`, `mandatoryTools` and the inferred
 `Toolchain` type. It is the portable toolchain contract: every mandatory tool
@@ -42,11 +59,13 @@ workspace Standard comes from the same commit and its checked lockfile entry.
 versions and User-Agents. Oxlint rejects static, dynamic and CommonJS imports of
 package manifests.
 
-After changing metadata run `just metadata-sync`, then `just metadata-check`.
-The latter compares without writing; no build hook rewrites source. Sync
-derives identity fields and the marketplace archive URL, not release versions.
-`just release-versions` rejects release versions in source manifests and the
-Standard workspace lock entry.
+After changing product metadata or the Skill inventory, run
+`just metadata-sync`, then `just metadata-check` and `just release-versions`.
+Sync derives identity, explicit Skill paths and the repository-local Marketplace
+source from the canonical project manifest and filesystem. The version field in
+host manifests is a generated projection of the Git release sequence, not an
+independent authority. The Standard source package and lock entry remain
+unversioned; release staging injects the candidate version.
 `just pins` checks the actual pinned inventory against the Standard baseline.
 
 `just api` binds the private Bun API to `0.0.0.0` (default port 3000; set
@@ -93,8 +112,8 @@ as exact installation pins. Bun remains exact everywhere.
   tsdown build. `just build` emits ESM and declarations in
   `packages/standard/dist`. Tests always run, including independent rebuilds,
   byte comparison with the workspace archive and a clean external Bun install.
-  `just standard-pack <path> <0.1.N>` injects the candidate release version and
-  writes that archive.
+  `just standard-pack <path>` derives the version from the same release
+  sequence and writes the Standard archive; callers never supply a version.
 - Repository gates include Oxlint, Oxfmt, dependency-cruiser, Knip, rumdl,
   Typos, Tombi (including hidden TOML), and uv-managed Ruff when Python
   files exist. Knip cannot infer the dependencies invoked only by just and
@@ -149,33 +168,18 @@ retains product intent, budget, exceptional risk and final acceptance.
 
 ## Delivery and recovery
 
-Follow [CONTRIBUTING](../.github/CONTRIBUTING.md) for branch, PR, merge, release
-and cleanup operations. Review material changes against [REVIEW.md](../REVIEW.md).
+Follow [AGENTS.md](../AGENTS.md) for the repository's authoritative roles,
+authorization and merge boundaries, and [CONTRIBUTING](../.github/CONTRIBUTING.md)
+for branch, PR, merge, release and cleanup commands. The portable Rill
+[Action Workflow](../plugins/rill/skills/rill/SKILL.md) defines the reusable
+agent decision loop; this handbook does not create another authority.
+
 Begin from the current `origin/main`, preserve unrelated work and use one writer
-per task worktree. Scale planning and verification to the
-outcome and risk; exact paths, commands or ordered procedures are useful only
-when needed for reproducibility, compatibility or material risk.
-
-The foreground primary coordinator is authorized to complete routine child PR
-squash merges, release verification and cleanup under the Owner's standing
-authorization. Do not request per-PR or per-merge Owner confirmation. Background
-implementers and reviewers return the PR number, exact full head SHA, review
-evidence, findings and cleanup ownership; they never merge. Preserve
-`--match-head-commit` so a stale head cannot replace the reviewed candidate. Use
-`gh pr merge <number> --squash --auto --match-head-commit <sha>` so GitHub waits
-for required checks. If checks fail, fix or rerun them; if GitHub rejects a merge,
-diagnose the actual policy or permission boundary and never bypass it. Never
-transfer the merge to a background agent. Complete independent review required
-by the owning Issue or applicable host risk policy; it must assess the exact
-candidate and resolve material findings. Hosted CI is not independent review.
-The Architect reviews integrated parent outcomes; no
-per-child Architect approval is added.
-
-After landing, verify merge SHA, immutable release and packaged provenance as
-applicable. Clean only task-owned landed worktrees/branches, then safely
-fast-forward a clean primary checkout. Preserve unexpected or unrelated changes.
-Never reset `main`, force-push shared branches, bypass native protections or
-rewrite published releases.
+per task worktree. Use protected squash auto-merge with an exact-head guard only
+after the exact candidate checks and any required independent review pass. Never
+reset `main`, force-push shared branches, bypass native protections, rewrite
+published releases or delete unrelated work. Verify the landed SHA, immutable
+release and task-owned cleanup as applicable.
 
 ## Verification layers
 
@@ -198,12 +202,10 @@ boundaries. Restricted builder and reviewer fixtures are least-privilege test
 roles: the researcher and reviewer expose read-only tools, while the builder
 writes only in a task-owned fixture or worktree and has no release or merge
 authority. These restricted fixture settings must not be applied to the assigned
-end-to-end Delivery Agent. The foreground primary coordinator owns routine child
-PR squash merge, release verification and cleanup, subject to its actual session's
-native permissions, GitHub authorization, required checks, independent review and
-branch protection. The primary coordinator is authorized to merge without
-per-PR Owner confirmation. If GitHub rejects the merge, diagnose the exact gate;
-never bypass it or transfer the merge to a background agent.
+end-to-end Delivery Agent. The foreground Delivery Agent must use an
+appropriately authorized native session and the repository's protected delivery
+procedure. The fixture profiles are least-privilege tests, not identities for
+the assigned end-to-end agent.
 
 Before treating delivery as blocked, inspect tool registration and the effective
 native permissions of the actual interactive delivery session, then check GitHub
@@ -275,69 +277,61 @@ trusted first-parent history from `v0.1.0`.
 
 For each unpublished candidate, the reconciler requires a successful exact-SHA
 CI run. Each matrix job uses its own commit and Bun pin to build with
-`bun scripts/package-release.ts
-<full-sha> <new-directory> <0.1.N>`. A single publisher proceeds only after
+`bun scripts/package-release.ts <full-sha> <new-directory>`. The packager derives
+its version from the exact candidate commit. A single publisher proceeds only after
 checking the tag target, asset names, sizes and digests. A matching published
 release is a no-op; a partial draft resumes only its missing assets. Wrong
 targets, digests, sizes, missing checks and non-immutable releases fail closed.
 Publication never resets `main` and never marks an older rerun as latest.
 
-Each release uploads the versioned plugin archive, the Standard package
-archive, `SHA256SUMS` and `provenance.json`. Immutable releases are enabled;
-verify `immutable: true` after publication. The source marketplace points to
-`releases/latest/download/rill-plugin.zip`. It is the archive, not the source
-plugin manifest, that carries the published version.
+Each release uploads the versioned plugin snapshot, the Standard package archive,
+`SHA256SUMS` and `provenance.json`. Immutable releases are enabled; verify
+`immutable: true` after publication. Claude Code and Codex Workspace resolve the
+repository-local `./plugins/rill` folder from the shared Marketplace catalog.
+The Release ZIP is a verified snapshot, not the Marketplace plugin source.
 
 ### Native distribution verification
 
-A trusted maintainer provisions the GitHub marketplace catalog and published
-assets outside consumer agent sessions. Claude Code fetches and caches the public
-catalog from Rill's GitHub repository; the observed disposable configuration
-contained 93 cached repository files, including implementation sources. Consumers
-install the versioned plugin archive through that marketplace and use their own
-project sources. Consumer sessions must never read, clone, search or depend on
-Rill's development repository or checkout/cache, including through MCP or semantic
-search. This native install cache does not prove runtime access isolation; verify
-effective native controls in actual consumer sessions and report limits. The
-repository remains publicly readable; instructions and local checkout removal do
-not prevent remote reads. Rill maintenance and trusted installation provisioning
-are scoped exceptions for source access.
+Claude Code adds the shared GitHub repository Marketplace and installs
+`rill@rill`. Codex Workspace Admin imports the same repository with Path
+`.claude-plugin` and Branch `main`, then configures workspace access and uses
+**Sync now** after repository updates. A merged commit or release does not prove
+that Workspace imported or synced Rill; read back the actual Admin report before
+claiming publication or member availability.
 
-For release regression, use the consumer's GitHub Release marketplace procedure
-in a fresh disposable `CLAUDE_CONFIG_DIR`; never substitute an extracted local
-marketplace, archive path, source checkout or `--plugin-dir`. Separately download
-published assets into fresh, empty directories outside consumer sessions. Resolve
-the exact immutable tag and source commit; verify provenance and all asset
-SHA-256 digests against release metadata and `SHA256SUMS`. Compare the ZIP plugin
-content to the versioned TGZ plugin content. Check Standard from its exact release
-archive with positive/negative contract cases, reject a corrupted same-name
-archive and wrong version, then remove only the disposable installation.
+The root `package.json` and Zod project schema are canonical for product
+identity, license, plugin metadata and features. Host manifests and Marketplace
+metadata are generated projections. Their version is derived from the exact
+first-parent release sequence; metadata sync and release gates reject stale or
+manually copied values. Never type a version into a manifest or packaging command.
 
-The GitHub catalog currently installs the latest immutable Release archive. The
-native marketplace procedure does not select an arbitrary historical version, so
-rollback to an older release is not yet verified or documented as supported. Do
-not use local artifacts as a workaround; preserve active installations and report
-this recovery gap to the Architect for a GitHub Release marketplace solution.
-These checks are distribution support evidence, not production acceptance; only
-actual independent consuming-project delivery establishes product use. The
-consumer installation procedure is in the packaged
-[Claude install guide](../plugins/rill/README.md#install-in-claude-code).
+The public Rill repository is the Marketplace source and remains remotely
+readable. Instructions, scoped credentials and local checkout removal do not
+prevent public remote reads. Consumer sessions must not independently read,
+clone, search or depend on Rill source or maintainer caches; verify actual native
+controls in the selected consumer session and report limits. Marketplace
+installation is not proof of source isolation. Rill maintenance and trusted
+Marketplace provisioning are scoped source-access exceptions.
+
+For release regression, use Claude Code's native repository Marketplace in a
+fresh disposable `CLAUDE_CONFIG_DIR`; do not substitute an extracted local
+Marketplace, archive path, source checkout or `--plugin-dir`. Separately download
+immutable Release assets outside consumer sessions. Verify the exact tag and
+source commit, provenance, asset names/sizes and SHA-256 digests against GitHub
+release metadata and `SHA256SUMS`. Compare the plugin snapshot with the plugin
+folder in the exact source commit. Check Standard from its exact Release archive
+with positive and negative contract cases; reject corrupted assets and mismatched
+versions. Remove only the disposable installation.
+
+The repository Marketplace follows its configured Git reference. Historical
+rollback through the native Marketplace procedure has not been verified. Do not
+rewrite a published tag or install a local archive as a workaround; preserve
+active installations and report the recovery limit until a supported native
+sync procedure is established. Distribution checks are supporting evidence, not
+production acceptance; actual independent consuming-project delivery is needed
+to establish product use. See the packaged
+[plugin install guide](../plugins/rill/README.md).
 
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and
 deletion restrictions must be read back before the cutover is accepted.
-
-The foreground primary coordinator is authorized to complete routine child PR
-squash merges, release verification and cleanup under the Owner's standing
-authorization. Do not request per-PR or per-merge Owner confirmation. Background
-implementers and reviewers return the PR number, exact full head SHA, review
-evidence, findings and cleanup ownership; they never merge. Preserve
-`--match-head-commit` so a stale head cannot replace the reviewed candidate. Use
-`gh pr merge <number> --squash --auto --match-head-commit <sha>` so GitHub waits
-for required checks. If checks fail, fix or rerun them; if GitHub rejects a merge,
-diagnose the actual policy or permission boundary and never bypass it. Never
-transfer the merge to a background agent. Independent review required by the
-owning Issue or applicable host risk policy must pass on the exact candidate
-with no unresolved material findings.
-This does not create per-child Architect approval; the Architect reviews
-integrated parent outcomes.

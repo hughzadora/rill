@@ -5,8 +5,8 @@ cat > justfile <<'EOF'
 release-sequence main-tip:
     bun src/release-sequence.ts "{{main-tip}}"
 
-release-package commit destination version:
-    bun scripts/package-release.ts "{{commit}}" "{{destination}}" "{{version}}"
+release-package commit destination:
+    bun scripts/package-release.ts "{{commit}}" "{{destination}}"
 EOF
 cat > src/release-sequence.ts <<'EOF'
 export function sequence(mainTip: string) {
@@ -17,7 +17,7 @@ EOF
 cat > scripts/package-release.ts <<'EOF'
 const [commit, destination, version] = process.argv.slice(2);
 if (!/^[0-9a-f]{40}$/.test(commit ?? "") || !destination || !/^0\.1\.[1-9]\d*$/.test(version ?? "")) {
-  throw new Error("Usage: just release-package <full-source-commit> <new-directory> <0.1.N>");
+  throw new Error("Usage: just release-package <full-source-commit> <new-directory>");
 }
 EOF
 cat > .github/workflows/release.yml <<'EOF'
@@ -46,7 +46,7 @@ jobs:
     needs: stage
     if: needs.stage.outputs.candidates != '[]'
     steps:
-      - run: bun scripts/package-release.ts "$(git rev-parse HEAD)" "$RUNNER_TEMP/package" "$VERSION"
+      - run: bun scripts/package-release.ts "$(git rev-parse HEAD)" "$RUNNER_TEMP/package"
   publish:
     needs: build
     if: needs.build.result == 'success'

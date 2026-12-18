@@ -1,115 +1,179 @@
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
-import { readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { readProject } from "../src/manifest";
-import { manifests } from "../src/layout";
+import {
+  claudePluginManifestInputSchema,
+  claudePluginManifestSchema,
+  codexPluginManifestInputSchema,
+  codexPluginManifestSchema,
+  LEGACY_MARKETPLACE_ARCHIVE_SOURCE,
+  marketplaceManifestInputSchema,
+  marketplaceManifestSchema,
+  sourcePluginManifestInputSchema,
+  sourcePluginManifestSchema,
+} from "../src/project-schema";
+import { manifests, pluginRoot } from "../src/layout";
+import { readProject, repositoryIdentity } from "../src/manifest";
+import { sourceVersion } from "../src/release-sequence";
 
 const mode = process.argv[2];
 if (mode !== "check" && mode !== "sync") throw new Error("Expected check or sync");
-const {
-  app: { features, appCode, description, displayName },
-} = readProject(process.cwd());
-const pending = new Map<string, Record<string, unknown>>();
+const root = process.cwd();
+const project = readProject(root);
+const { app } = project;
+const plugin = app.features.plugin;
+if (!plugin) throw new Error("The Rill plugin feature is disabled in appMeta");
+const identity = repositoryIdentity(root);
+const version = sourceVersion(root);
+
+const skillsRoot = resolve(root, pluginRoot, "skills");
+const skillsRootStat = lstatSync(skillsRoot);
+if (!skillsRootStat.isDirectory() || skillsRootStat.isSymbolicLink())
+  throw new Error("Plugin Skills root must be a real directory inside the plugin source");
+const skillPaths = readdirSync(skillsRoot)
+  .filter((name) => {
+    const directory = lstatSync(join(skillsRoot, name));
+    if (!directory.isDirectory() || directory.isSymbolicLink()) return false;
+    const skillFile = lstatSync(join(skillsRoot, name, "SKILL.md"), { throwIfNoEntry: false });
+    return Boolean(skillFile?.isFile() && !skillFile.isSymbolicLink());
+  })
+  .sort()
+  .map((name) => `./skills/${name}`);
+if (skillPaths.length === 0) throw new Error("The plugin must expose at least one Skill");
+
+function mergeNamedRecord(value: unknown, name: string, field: string) {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    throw new Error(`${field} must be an object in the source manifest`);
+  return { ...(value as Record<string, unknown>), name };
+}
+
+const pending = new Map<string, unknown>();
 const changed = new Set<string>();
 
-// Several manifests describe the same project, so one file can carry several
-// derived fields. Each derivation starts from the pending state.
-function derive(file: string, update: (current: Record<string, unknown>) => object) {
-  const original = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-  const next = update(pending.get(file) ?? original) as Record<string, unknown>;
+function derive<Input, Output>(
+  file: string,
+  inputSchema: { parse(value: unknown): Input },
+  outputSchema: { parse(value: unknown): Output },
+  update: (current: Input) => unknown,
+) {
+  const original = JSON.parse(readFileSync(resolve(root, file), "utf8"));
+  let next: Output;
+  try {
+    const current = inputSchema.parse(original);
+    next = outputSchema.parse(update(current));
+  } catch (error) {
+    throw new Error(`Invalid derived manifest ${file} for version ${version}: ${String(error)}`);
+  }
   pending.set(file, next);
   if (!isDeepStrictEqual(original, next)) changed.add(file);
 }
 
-function objectField(current: Record<string, unknown>, key: string): Record<string, unknown> {
-  const value = current[key];
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
-}
+const identityFields = {
+  name: app.appCode,
+  description: app.description,
+  repository: identity.url,
+  license: app.license,
+};
 
-// The project manifest names the project once. Every other manifest derives
-// the identity from it instead of repeating the literal.
-let identity: { owner: string; url: string } | undefined;
-function projectIdentity() {
-  if (identity) return identity;
-  const { repository } = JSON.parse(readFileSync(manifests.project, "utf8")) as {
-    repository?: string;
+// The root package manifest is the sole product metadata source. These files
+// are validated, generated host/catalog projections rather than authorities.
+derive(manifests.plugin, sourcePluginManifestInputSchema, sourcePluginManifestSchema, (current) => {
+  if (current.name !== app.appCode)
+    throw new Error("Root plugin identity conflicts with appMeta.appCode");
+  const { version: _legacyVersion, ...sourceMetadata } = current;
+  return {
+    ...sourceMetadata,
+    $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    ...identityFields,
+    author: mergeNamedRecord(current.author, identity.owner, "author"),
   };
-  const match = /^([\w.-]+)\/[\w.-]+$/.exec(repository ?? "");
-  if (!match) throw new Error(`${manifests.project} must declare an owner/project repository`);
-  identity = { owner: match[1], url: `https://github.com/${repository}` };
-  return identity;
-}
+});
 
-function withoutVersion(current: Record<string, unknown>) {
-  const { version: _version, ...rest } = current;
-  return rest;
-}
-
-function syncPlugin() {
-  if (!features.claudePlugin) return;
-  const { marketplace, category } = features.claudePlugin;
-  const name = appCode;
-  const { owner } = projectIdentity();
-  derive(manifests.plugin, (current) => ({
-    ...withoutVersion(current),
-    name,
-    description,
-    author: { ...objectField(current, "author"), name: owner },
-  }));
-  derive(manifests.host, (current) => ({
-    ...withoutVersion(current),
-    name,
-    description,
-    author: { ...objectField(current, "author"), name: owner },
-  }));
-  derive(manifests.marketplace, (current) => {
-    if (
-      !Array.isArray(current.plugins) ||
-      current.plugins.length !== 1 ||
-      JSON.stringify(current.plugins[0].source) !==
-        JSON.stringify({
-          source: "archive",
-          url: "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip",
-        })
-    )
-      throw new Error("Expected the single local plugin");
-    return {
-      ...current,
-      name: marketplace,
-      description: `${displayName} skills for Claude Code and Codex.`,
-      owner: { ...objectField(current, "owner"), name: owner },
-      plugins: [{ ...current.plugins[0], name, description, category }],
-    };
-  });
-}
-
-function syncRepository() {
-  // Plugin manifests publish the project identity derived from the project manifest.
-  if (features.claudePlugin) {
-    const { url } = projectIdentity();
-    for (const file of [manifests.plugin, manifests.host])
-      derive(file, (current) => ({ ...current, repository: url }));
-  }
-  const { url, owner } = projectIdentity();
-  derive(manifests.codexPlugin, (current) => ({
+derive(manifests.host, claudePluginManifestInputSchema, claudePluginManifestSchema, (current) => {
+  if (current.name !== app.appCode)
+    throw new Error("Claude plugin identity conflicts with appMeta.appCode");
+  return {
     ...current,
-    author: { ...objectField(current, "author"), name: owner },
-    repository: url,
-  }));
-}
+    ...identityFields,
+    version,
+    author: mergeNamedRecord(current.author, identity.owner, "author"),
+    skills: skillPaths,
+  };
+});
 
-syncPlugin();
-syncRepository();
+derive(
+  manifests.codexPlugin,
+  codexPluginManifestInputSchema,
+  codexPluginManifestSchema,
+  (current) => {
+    if (current.name !== app.appCode)
+      throw new Error("Codex plugin identity conflicts with appMeta.appCode");
+    const { version: _legacyVersion, ...codexMetadata } = current;
+    return {
+      ...codexMetadata,
+      ...identityFields,
+      author: mergeNamedRecord(current.author, identity.owner, "author"),
+      interface: {
+        ...current.interface,
+        displayName: app.displayName,
+        shortDescription: plugin.shortDescription,
+        longDescription: plugin.longDescription,
+        developerName: identity.owner,
+        category: plugin.codexCategory,
+      },
+      skills: skillPaths,
+    };
+  },
+);
+
+derive(
+  manifests.marketplace,
+  marketplaceManifestInputSchema,
+  marketplaceManifestSchema,
+  (previous) => {
+    if (previous.name !== plugin.marketplace)
+      throw new Error("Marketplace catalog identity conflicts with appMeta.features.plugin");
+    if (previous.plugins[0].name !== app.appCode)
+      throw new Error("Marketplace plugin identity conflicts with appMeta.appCode");
+    const previousSource = previous.plugins[0].source;
+    const expectedSource = `./${pluginRoot}`;
+    const legacySource =
+      typeof previousSource === "object" &&
+      previousSource.source === LEGACY_MARKETPLACE_ARCHIVE_SOURCE.source &&
+      previousSource.url === LEGACY_MARKETPLACE_ARCHIVE_SOURCE.url;
+    if (previousSource !== expectedSource && !legacySource)
+      throw new Error(
+        "Marketplace plugin source is neither the known legacy archive nor canonical path",
+      );
+    const owner = mergeNamedRecord(previous.owner, identity.owner, "Marketplace owner");
+    return {
+      ...previous,
+      name: plugin.marketplace,
+      owner,
+      description: `${app.displayName} skills for Claude Code and Codex.`,
+      plugins: [
+        {
+          ...previous.plugins[0],
+          name: app.appCode,
+          source: expectedSource,
+          description: app.description,
+          category: plugin.category,
+        },
+      ],
+    };
+  },
+);
+
 if (mode === "check") {
-  if (changed.size) throw new Error(`${appCode} metadata drift: ${[...changed].join(", ")}`);
-} else
+  if (changed.size) throw new Error(`${app.appCode} metadata drift: ${[...changed].join(", ")}`);
+} else {
   for (const file of changed) {
-    const root = resolve(import.meta.dir, "..");
     const formatted = execFileSync(
       process.execPath,
       [resolve(root, "node_modules/.bin/oxfmt"), "-c", "oxfmt.json", "--stdin-filepath", file],
       { cwd: root, input: JSON.stringify(pending.get(file), null, 2) + "\n" },
     );
-    writeFileSync(file, formatted);
+    writeFileSync(resolve(root, file), formatted);
   }
+}

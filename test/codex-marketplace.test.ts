@@ -4,6 +4,13 @@ import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { manifests, pluginRoot } from "../src/layout";
+import { sourceVersion } from "../src/release-sequence";
+import { readProject, repositoryIdentity } from "../src/manifest";
+import {
+  claudePluginManifestSchema,
+  codexPluginManifestSchema,
+  marketplaceManifestSchema,
+} from "../src/project-schema";
 
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const skillsRoot = join(pluginRoot, "skills");
@@ -19,38 +26,53 @@ const skillNames = () =>
     })
     .sort();
 
-test("the shared GitHub Release marketplace remains the only catalog", () => {
-  const marketplace = read(manifests.marketplace);
-  expect(marketplace.name).toBe("rill");
+test("the shared repository Marketplace resolves one plugin directory for both hosts", () => {
+  const marketplace = marketplaceManifestSchema.parse(read(manifests.marketplace));
+  const { app } = readProject(process.cwd());
+  const feature = app.features.plugin;
+  if (!feature) throw new Error("Plugin feature must be enabled");
+  expect(marketplace.name).toBe(feature.marketplace);
   expect(marketplace.plugins).toHaveLength(1);
-  expect(marketplace.plugins[0].name).toBe("rill");
-  expect(marketplace.plugins[0].source).toEqual({
-    source: "archive",
-    url: "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip",
-  });
-  expect(manifests.codexPlugin).toBe("plugins/rill/.codex-plugin/plugin.json");
+  expect(marketplace.plugins[0].name).toBe(app.appCode);
+  expect(marketplace.plugins[0].source).toBe(`./${pluginRoot}`);
+  expect(resolve(".", marketplace.plugins[0].source, ".claude-plugin/plugin.json")).toBe(
+    resolve(pluginRoot, ".claude-plugin/plugin.json"),
+  );
+  expect(resolve(".", marketplace.plugins[0].source, ".codex-plugin/plugin.json")).toBe(
+    resolve(pluginRoot, ".codex-plugin/plugin.json"),
+  );
+  expect(manifests.codexPlugin).toBe(`${pluginRoot}/.codex-plugin/plugin.json`);
 });
 
 test("Codex compatibility manifest exposes the shared Skills without local install paths", () => {
-  const manifest = read(manifests.codexPlugin);
+  const manifest = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
   expect(manifest.name).toBe("rill");
   expect(manifest.version).toBeUndefined();
-  expect(manifest.author.name).toBe("hughzadora");
-  expect(manifest.repository).toBe("https://github.com/hughzadora/rill");
-  expect(manifest.interface).toMatchObject({
-    displayName: "Rill",
-    developerName: "hughzadora",
-    category: "Productivity",
+  expect(claudePluginManifestSchema.parse(read(manifests.host)).version).toBe(
+    sourceVersion(process.cwd()),
+  );
+  expect(manifest.author.name).toBe(repositoryIdentity(process.cwd()).owner);
+  expect(manifest.repository).toBe(repositoryIdentity(process.cwd()).url);
+  const { app } = readProject(process.cwd());
+  const feature = app.features.plugin;
+  if (!feature) throw new Error("Plugin feature must be enabled");
+  expect(manifest.interface).toEqual({
+    displayName: app.displayName,
+    shortDescription: feature.shortDescription,
+    longDescription: feature.longDescription,
+    developerName: repositoryIdentity(process.cwd()).owner,
+    category: feature.codexCategory,
   });
-  expect(manifest.skills).toBe("./skills/");
-  expect(manifest.mcp).toBeUndefined();
-  expect(manifest.hooks).toBeUndefined();
+  expect(manifest.skills).toEqual(skillNames().map((name) => `./skills/${name}`));
 });
 
 test("Codex and Claude plugin payloads share one source of truth for Skills", () => {
-  const claude = read(manifests.host);
-  const codex = read(manifests.codexPlugin);
+  const claude = claudePluginManifestSchema.parse(read(manifests.host));
+  const codex = codexPluginManifestSchema.parse(read(manifests.codexPlugin));
   expect(claude.name).toBe(codex.name);
+  expect(claude.version).toBe(sourceVersion(process.cwd()));
+  expect(codex.version).toBeUndefined();
+  expect(claude.skills).toEqual(codex.skills);
   const names = skillNames();
   expect(names).toContain("rill");
   expect(names).toContain("phase-acceptance");
@@ -70,12 +92,15 @@ test("release ZIP requires both host manifests and preserves the Codex overlay",
   const archive = join(directory, "rill-plugin.zip");
   try {
     execFileSync("cp", ["-a", resolve(pluginRoot), staged]);
-    for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) {
-      const manifestPath = join(staged, path);
-      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-      manifest.version = "0.1.28";
-      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-    }
+    const claude = claudePluginManifestSchema.parse(
+      JSON.parse(readFileSync(join(staged, ".claude-plugin/plugin.json"), "utf8")),
+    );
+    const codex = codexPluginManifestSchema.parse(
+      JSON.parse(readFileSync(join(staged, ".codex-plugin/plugin.json"), "utf8")),
+    );
+    expect(claude.version).toBe(sourceVersion(process.cwd()));
+    expect(codex.version).toBeUndefined();
+    expect(claude.skills).toEqual(codex.skills);
     const result = spawnSync(
       "python3",
       [resolve("scripts/package-plugin-zip.py"), staged, archive],

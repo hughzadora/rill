@@ -6,7 +6,9 @@
         "scripts/*.test.ts",
         "test/**/*.test.ts",
         "toolchain/*.ts",
-        "scripts/check-release-versions.ts"
+        "scripts/check-release-versions.ts",
+        "scripts/package-standard.ts",
+        "scripts/release-sequence.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "toolchain/**/*.ts"],
       "ignoreDependencies": ["dependency-cruiser", "oxfmt", "turbo"]
