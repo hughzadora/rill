@@ -4,6 +4,21 @@ Apply these principles to the consuming project's actual product and context.
 Rill supplies reusable engineering judgment, not a runtime, generator, task
 manager, authorization engine or mandatory enterprise process.
 
+## Core interaction and completion
+
+- Owner communication is compact and quantified: prefer tables, matrices and
+  diagrams. Avoid long narrative, repeated explanations and progress narration.
+- Material Owner decisions use the host-native structured choice interface
+  (Claude Code `AskUserQuestion`). Do not interrupt active work with
+  conversational Q&A or routine confirmation.
+- Never imply completion through a final message or context summary. Completion
+  requires actual deliverables, mandatory checks, acceptance evidence and
+  updated records. Continue authorized work until delivered.
+- Classify failures before retrying. Each retry must add evidence or change a
+  material hypothesis. After two unsuccessful same-cause repair attempts, stop
+  that path and switch strategy or report a concrete blocker. Never loop
+  unchanged operations or weaken a mandatory gate.
+
 ## Quality and scope
 
 - Define observable acceptance for substantive work. A clear bounded change

@@ -293,38 +293,23 @@ printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
   | bun --bun run commitlint --edit /dev/stdin
 ```
 
-The current `main` ruleset requires the `verify` and `analyze (javascript-typescript)`
-status checks, requires zero approving reviews, admits squash merges only, blocks
-non-fast-forward updates and has no bypass actors. The release-tag ruleset protects
-published tags from update/deletion. GitHub auto-merge is enabled. The
-zero-approval setting removes a formal GitHub approval dependency; it does not
-waive independent review required by the owning Issue or applicable host risk
-policy.
-The owning Issue's latest Owner-authored body and comments determine issue-specific
-review gates; GitHub rulesets govern hosted required checks and formal approvals
-only. Apply all applicable gates. If they conflict or the review requirement is
-unclear, stop and resolve the conflict before merge.
-The Owner grants standing authorization for the foreground primary coordinator
-to merge PRs without per-PR or per-merge confirmation. A background implementer
-or reviewer returns the PR number, exact full head SHA, review evidence, findings,
-and cleanup ownership to that coordinator; it never merges.
-Once required checks pass on the exact candidate and any independent review
-required by the owning Issue or applicable host risk policy is complete with no
-unresolved material findings, the foreground coordinator queues the protected
-squash merge through GitHub auto-merge:
+GitHub repository capabilities vary by plan and configuration. Rulesets,
+branch protection and Auto-merge are optional platform features, not universal
+Rill requirements. Inspect the actual repository settings and required checks.
+The PR is the normal integration boundary; never push development directly to
+the default branch. Once required checks pass on the exact candidate and any
+independent review required by the owning Issue or applicable material-risk
+policy is complete, use the repository-supported merge method. Preserve the
+exact-head guard when the chosen native merge command supports it. Never
+self-approve, force-merge or bypass a required check or review. If GitHub rejects
+the merge, diagnose the actual policy or permission boundary rather than
+assuming every repository has the same protections.
 
-```sh
-gh pr merge <number> --squash --auto --match-head-commit <candidate sha> \
-  --subject "<linted title>" --body-file squash-message.txt
-```
-
-`--match-head-commit` fails the merge if the branch moved after the candidate was
-selected. `--auto` queues the merge while required checks are pending; do not poll
-or ask the Owner to confirm. If a check fails, diagnose, fix and rerun it. If
-GitHub rejects the merge, report the exact policy or permission rejection and do
-not bypass branch protection. The repository already deletes the remote branch
-on merge, so drop the local worktree and branch yourself afterwards.
-
+The Owner grants standing authorization for the foreground primary agent to
+complete routine task-owned PR delivery without per-PR or per-merge confirmation.
+Background implementers and reviewers return the PR number, exact full head SHA,
+review evidence, findings and cleanup ownership; they do not merge unless the
+owning contract explicitly delegates that authority.
 GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
 `--body-file` carries the linted body. Verify the resulting commit message after
 the merge. The Architect reviews the integrated `main` state once at the parent
