@@ -54,7 +54,7 @@ async function stopProjectServers(project: string, knownSessionDir?: string): Pr
 
 // Start the server with BRAINSTORM_DIR pointed at a fresh temp directory and
 // resolve once the server-started JSON line names the client URL and token.
-async function startServer(): Promise<Started> {
+async function startServer(token?: string): Promise<Started> {
   const sessionDir = tempDir();
   const proc = Bun.spawn({
     cmd: [process.execPath, SERVER],
@@ -62,6 +62,7 @@ async function startServer(): Promise<Started> {
       ...process.env,
       BRAINSTORM_DIR: sessionDir,
       BRAINSTORM_LIFECYCLE_CHECK_MS: "60000",
+      ...(token ? { BRAINSTORM_TOKEN: token } : {}),
     },
     stdout: "pipe",
     stderr: "pipe",
@@ -234,6 +235,23 @@ describe("visual companion server", () => {
     expect(serverClosedConnection).toBe(true);
     expect(response).not.toContain("101 Switching Protocols");
   });
+});
+
+test("escapes configured session keys before embedding them in a script", async () => {
+  const token = "</script><script>alert(1)</script>";
+  const started = await startServer(token);
+  try {
+    const response = await fetch(started.url);
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("\\u003c/script\\u003e\\u003cscript\\u003ealert(1)");
+    expect(body).not.toContain("<script>alert(1)</script>");
+    expect(body.match(/<script>/g)).toHaveLength(1);
+  } finally {
+    started.proc.kill("SIGTERM");
+    await started.proc.exited;
+    rmSync(started.sessionDir, { recursive: true, force: true });
+  }
 });
 
 test("stops cleanly on SIGTERM", async () => {

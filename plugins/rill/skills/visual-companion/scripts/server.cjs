@@ -202,8 +202,23 @@ h1 { color: #333; } p { color: #666; } code { background: #f0f0f0; padding: 0.1e
 <p>This page needs the full URL your coding agent gave you, including the
 <code>?key=&hellip;</code> part. Copy the complete URL and open it again.</p></body></html>`;
 
-function bootstrapPage(key) {
-  const jsonKey = JSON.stringify(String(key));
+function scriptJson(value) {
+  return JSON.stringify(String(value)).replace(/[<>&\u2028\u2029]/g, (character) => {
+    const escapes = {
+      "<": "\\u003c",
+      ">": "\\u003e",
+      "&": "\\u0026",
+      "\u2028": "\\u2028",
+      "\u2029": "\\u2029",
+    };
+    return escapes[character];
+  });
+}
+
+function bootstrapPage() {
+  // Use the server-owned secret, never reflect the request query value into a script.
+  // Escaping HTML-sensitive characters also protects explicitly configured tokens.
+  const jsonKey = scriptJson(TOKEN);
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Opening Brainstorm Companion</title></head>
@@ -420,7 +435,7 @@ function handleRequest(req, res) {
 
   const pathname = pathnameOf(req.url);
   if (isKeyedBootstrap(req, pathname)) {
-    sendHtml(res, 200, bootstrapPage(queryKey(req.url)));
+    sendHtml(res, 200, bootstrapPage());
   } else if (req.method === "GET" && pathname === "/") {
     serveScreen(res);
   } else if (req.method === "GET" && pathname.startsWith("/files/")) {
