@@ -94,6 +94,23 @@ rulesets. Instructions and role names do not enforce access control. The
 foreground coordinator must use an appropriately authorized session; restricted
 background sessions must not be used to route around native denials.
 
+## Release publisher credential
+
+The existing protected Release workflow remains the only publication path.
+For historical candidate tags whose workflow files differ from the current
+default branch, GitHub requires `Contents: write` and `Workflows: write`.
+The built-in Actions `GITHUB_TOKEN` cannot receive `Workflows: write`.
+The isolated `publish` job therefore reads `secrets.RILL_RELEASE_TOKEN` and
+exposes it only to `release-publish.ts`.
+
+Use a fine-grained PAT restricted to `hughzadora/rill` with only
+`Contents: read/write` and `Workflows: read/write`. Do not create a GitHub App,
+use a classic broad PAT, grant Ruleset bypass, change repository permissions,
+or publish manually. The Owner must create the fine-grained token and add it
+as the repository Actions secret `RILL_RELEASE_TOKEN`; agents must never
+create, read, print, or write the credential. If the secret is absent, the
+publish job must fail closed before remote publication.
+
 ## Unattended solo-agent execution
 
 Rill is designed for pure-agent and solo-agent delivery. The foreground agent

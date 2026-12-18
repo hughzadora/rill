@@ -50,6 +50,21 @@ containers and self-hosted runners as supply-chain boundaries.
 - Avoid unpinned `uses: owner/repo@main`, floating tags and remote scripts piped
   into a shell.
 
+## Historical release tag permissions
+
+GitHub requires workflow-modification authorization when a release or tag
+points to a historical commit whose `.github/workflows` files differ from the
+current default branch. The built-in Actions `GITHUB_TOKEN` cannot receive
+`Workflows: write`; adding `contents: write` does not solve this case.
+
+Keep the existing protected Release workflow and isolate its publisher job.
+When this permission is required, use a fine-grained PAT restricted to the one
+repository with only `Contents: write` and `Workflows: write`, stored as a
+repository Actions secret. Never use a classic broad PAT, create a new GitHub
+App without Owner direction, grant Ruleset bypass, or weaken immutable release
+verification. The Owner creates and stores the credential; agents never handle
+its value. If the secret is missing, stop before publication.
+
 ## Secrets and OIDC
 
 Use GitHub Environments to scope production secrets and deployment protections.
