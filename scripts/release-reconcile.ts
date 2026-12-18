@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMMIT, VERSION, type Candidate } from "../src/release-sequence";
 import { pluginRoot } from "../src/layout";
+import { marketplaceManifestInputSchema } from "../src/project-schema";
 
 export type { Candidate };
 
@@ -172,10 +173,32 @@ function hasCodexPlugin(commit: string) {
   }
 }
 
+function hasArchiveMarketplace(commit: string) {
+  let bytes: string;
+  try {
+    bytes = execFileSync("git", ["show", `${commit}:.claude-plugin/marketplace.json`], {
+      encoding: "utf8",
+    });
+  } catch {
+    return false;
+  }
+  const marketplace = marketplaceManifestInputSchema.parse(JSON.parse(bytes));
+  const source = marketplace.plugins[0].source;
+  return typeof source === "object" && source.source === "archive";
+}
+
+/**
+ * The plugin ZIP predates Codex. Historical archive-source releases already
+ * contain it; current repository-source releases retain it as a snapshot.
+ */
+export function expectsPluginArchive(commit: string) {
+  return hasArchiveMarketplace(commit) || hasCodexPlugin(commit);
+}
+
 function matchesAssets(data: Provenance, expected: Pick<Candidate, "commit" | "version">) {
   const required = requiredNames(expected.version);
   const names = data.assets.map((asset) => asset.name);
-  const expectedNames = hasCodexPlugin(expected.commit)
+  const expectedNames = expectsPluginArchive(expected.commit)
     ? [...required.slice(0, 2), pluginArchive, required[2]!]
     : required;
   return (

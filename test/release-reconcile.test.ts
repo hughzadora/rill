@@ -12,9 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Request, Response } from "../scripts/release-gateway";
 import { reconcile } from "../scripts/release-publisher";
-import type { Asset, Release } from "../scripts/release-reconcile";
+import { expectsPluginArchive, type Asset, type Release } from "../scripts/release-reconcile";
 import type { Candidate } from "../src/release-sequence";
-import { pluginRoot } from "../src/layout";
 
 const repository = "owner/repo";
 const commit = (fill: string) => fill.padEnd(40, "0");
@@ -22,25 +21,13 @@ const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
-const files = (candidate: Candidate) => {
-  let archives = false;
-  try {
-    execFileSync(
-      "git",
-      ["cat-file", "-e", `${candidate.commit}:${pluginRoot}/.codex-plugin/plugin.json`],
-      { stdio: "ignore" },
-    );
-    archives = true;
-  } catch {
-    archives = false;
-  }
-  return [
-    `rill-${candidate.version}.tgz`,
-    `rill-standard-${candidate.version}.tgz`,
-    ...(archives ? ["rill-plugin.zip"] : []),
-    "SHA256SUMS",
-  ];
-};
+const files = (candidate: Candidate) => [
+  `rill-${candidate.version}.tgz`,
+  `rill-standard-${candidate.version}.tgz`,
+  ...(expectsPluginArchive(candidate.commit) ? ["rill-plugin.zip"] : []),
+  "SHA256SUMS",
+];
+
 const first: Candidate = {
   version: "0.1.1",
   commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
@@ -206,7 +193,19 @@ function staged(candidate: Candidate, preview = false) {
   return root;
 }
 
-test("old candidates keep the legacy asset set and new candidates add the ZIP", () => {
+test("plugin ZIP expectations preserve archive-era releases and the repository-source snapshot", () => {
+  const baseline = execFileSync("git", ["rev-parse", "v0.1.0"], { encoding: "utf8" }).trim();
+  const archiveWithoutCodex = execFileSync("git", ["rev-parse", "v0.1.27"], {
+    encoding: "utf8",
+  }).trim();
+  const archiveWithCodex = execFileSync("git", ["rev-parse", "v0.1.28"], {
+    encoding: "utf8",
+  }).trim();
+
+  expect(expectsPluginArchive(baseline)).toBe(false);
+  expect(expectsPluginArchive(archiveWithoutCodex)).toBe(true);
+  expect(expectsPluginArchive(archiveWithCodex)).toBe(true);
+  expect(expectsPluginArchive(first.commit)).toBe(true);
   expect(files(second)).toEqual(["rill-0.1.2.tgz", "rill-standard-0.1.2.tgz", "SHA256SUMS"]);
   expect(files(first)).toEqual([
     "rill-0.1.1.tgz",
