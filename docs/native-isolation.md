@@ -125,8 +125,9 @@ end-to-end Delivery Agent.
 Codex Workspace Admin imports the existing shared GitHub Release marketplace
 catalog at `.claude-plugin/marketplace.json`; no second
 `.agents/plugins/marketplace.json` is created. The marketplace continues to
-select the immutable Release ZIP. That same ZIP contains the Codex compatibility manifest
-at `plugins/rill/.codex-plugin/plugin.json` and the shared `skills/` directory.
+select the immutable Release ZIP. That ZIP contains the Codex compatibility
+manifest at `plugins/rill/.codex-plugin/plugin.json` and the shared `skills/`
+directory.
 The workspace administrator imports the repository URL with Path
 `.claude-plugin` and Branch `main`, then configures installation policy and role
 access in the workspace UI. Import/sync must be read back from the actual
