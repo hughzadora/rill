@@ -77,7 +77,7 @@ function syncPlugin() {
     return {
       ...current,
       name: marketplace,
-      description: `${displayName} skills for Claude Code.`,
+      description: `${displayName} skills for Claude Code and Codex.`,
       owner: { ...objectField(current, "owner"), name: owner },
       plugins: [{ ...current.plugins[0], name, description, category }],
     };
