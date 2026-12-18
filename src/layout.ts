@@ -25,6 +25,7 @@ export const marketplaceRoot = ".claude-plugin";
 export const manifests = {
   plugin: "plugin.json",
   host: `${pluginRoot}/.claude-plugin/plugin.json`,
+  codexPlugin: `${pluginRoot}/.codex-plugin/plugin.json`,
   marketplace: `${marketplaceRoot}/marketplace.json`,
   standard: `${workspaces.standard}/package.json`,
   api: `${workspaces.api}/package.json`,

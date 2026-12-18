@@ -1,0 +1,16 @@
+{
+  "name": "rill",
+  "description": "Evidence-led engineering workflow for research-first product delivery, review, and acceptance.",
+  "author": {
+    "name": "hughzadora"
+  },
+  "interface": {
+    "displayName": "Rill",
+    "shortDescription": "Evidence-led engineering workflow for Codex.",
+    "longDescription": "Portable engineering Skills for research-first delivery, material decisions, focused plan critique, approved subsystem rebuilds, and evidence-based phase acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks, and lifecycle control.",
+    "developerName": "hughzadora",
+    "category": "Productivity"
+  },
+  "skills": "./skills/",
+  "repository": "https://github.com/hughzadora/rill"
+}

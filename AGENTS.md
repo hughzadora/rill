@@ -8,7 +8,8 @@ the [Agent Development Handbook](docs/agent-development.md),
 
 ## Product boundary and authority
 
-Rill ships an agent engineering workflow as a Claude Code plugin and the
+Rill ships portable agent Skills through the Claude Code Release marketplace
+and the OpenAI Workspace GitHub marketplace for Codex, plus the
 `@rill/standard` package. It is not an agent runtime or documentation platform.
 Do not add a custom runtime, registry, plugin manager, task database, parallel
 tracker, or release platform without an approved and evidenced requirement.

@@ -1,6 +1,6 @@
 {
   "name": "rill",
-  "description": "A practical Claude Code engineering workflow with skills for implementation, focused critique, and visual comparison.",
+  "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
   "author": {
     "name": "hughzadora"
   },

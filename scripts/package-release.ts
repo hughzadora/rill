@@ -94,7 +94,12 @@ try {
   execFileSync("tar", ["-xpf", "-", "-C", root], {
     input: execFileSync("git", [...archiveArgs, tree], { maxBuffer: 64 * 1024 * 1024 }),
   });
-  for (const path of [manifests.plugin, manifests.host, manifests.standard]) {
+  for (const path of [
+    manifests.plugin,
+    manifests.host,
+    manifests.codexPlugin,
+    manifests.standard,
+  ]) {
     const file = join(root, path);
     const data = JSON.parse(readFileSync(file, "utf8"));
     data.version = version;

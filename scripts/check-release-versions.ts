@@ -24,6 +24,7 @@ function checkReleaseVersions(root: string) {
   const sourceOnly = process.argv[2] === "--source";
   const plugin = JSON.parse(read(manifests.plugin)) as { version?: unknown };
   const hostManifest = JSON.parse(read(host)) as { version?: unknown };
+  const codexManifest = JSON.parse(read(manifests.codexPlugin)) as { version?: unknown };
   const standardManifest = JSON.parse(read(manifests.standard)) as { version?: unknown };
   const lock = JSON5.parse(read(lockfile)) as {
     workspaces?: Record<string, { version?: unknown }>;
@@ -31,19 +32,25 @@ function checkReleaseVersions(root: string) {
   const lockVersion = lock.workspaces?.[workspaces.standard]?.version;
   if (sourceOnly) {
     if (
-      [plugin.version, hostManifest.version, standardManifest.version, lockVersion].some(
-        (value) => value !== undefined,
-      )
+      [
+        plugin.version,
+        hostManifest.version,
+        codexManifest.version,
+        standardManifest.version,
+        lockVersion,
+      ].some((value) => value !== undefined)
     )
       throw new Error("Source manifests must not carry release versions");
     return;
   }
-  compareVersions(
-    manifests.plugin,
-    JSON.parse(read(manifests.plugin)).version,
-    resolve(root, host),
-    JSON.parse(read(host)).version,
-  );
+  for (const mirror of [host, manifests.codexPlugin]) {
+    compareVersions(
+      manifests.plugin,
+      JSON.parse(read(manifests.plugin)).version,
+      resolve(root, mirror),
+      JSON.parse(read(mirror)).version,
+    );
+  }
   for (const unit of ["standard"] as const) {
     const manifest = manifests[unit];
     const workspace = workspaces[unit];
