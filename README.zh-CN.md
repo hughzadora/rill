@@ -7,14 +7,15 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![ci](https://img.shields.io/github/actions/workflow/status/hughzadora/rill/ci.yml)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
 
 [English](README.md) | **简体中文**
 
 > Rill 帮助 Agent 遵循当前项目规则、原生工具和验收标准，将明确范围的请求转化为经过验证的改动。
 
-Rill 是一组 Claude Code Skills 和 `@rill/standard` 软件包；后者用于声明
-项目的基础工具链。Rill 引导工程判断，执行权限、配置和质量门禁仍由宿主
-及各项目负责。
+Rill 是面向 Claude Code 和 Codex 的可移植 Skills 集合，并提供用于声明
+项目基础工具链的 `@rill/standard`。Rill 引导工程判断，执行权限、配置和
+质量门禁仍由宿主及各项目负责。
 
 ## 目录
 
@@ -39,21 +40,21 @@ Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级
 
 ## 安装
 
-由可信维护者在消费者 Agent 会话之外，通过 GitHub Release marketplace
-安装 Rill。Claude Code 获取 marketplace catalog，并安装 Release 发布的
-版本化插件归档包；这是所有受支持 harness 的唯一插件安装路径。安装、更新和
-版本检查步骤见[自包含发布指南](plugins/rill/README.md#install-a-verified-release)。
-历史版本回滚尚未由当前 marketplace 流程支持，指南中记录了这一限制。
+Rill 仅通过各宿主的原生 marketplace 分发：
 
-```sh
-claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
-```
+- **Claude Code：** 通过 GitHub Release marketplace 安装不可变版本化插件归档。详见[安装与更新指南](plugins/rill/README.md#install-in-claude-code)。
+- **Codex：** Workspace 管理员在 [OpenAI Admin Console](https://admin.openai.com/workspace)
+  导入同一 GitHub marketplace。Source 为 `https://github.com/hughzadora/rill`，
+  Path 为 `.claude-plugin`，Branch 为 `main`。Codex 兼容配置随同一个版本化
+  插件 ZIP 发布。
+  发布后由管理员执行 **Sync now**，
+  并配置角色安装策略。详见[Codex Workspace 指南](plugins/rill/README.md#install-in-codex)。
 
-消费者不得使用本地 marketplace 目录、`--plugin-dir` 或源码 checkout 安装。
+本地 marketplace、源码 checkout、直接安装归档及手动复制缓存均不是消费者安装渠道。
 
 ## 快速开始
 
-安装后，如 Claude Code 提示重新加载，请按提示操作，然后运行：
+安装后，请在宿主中启动新会话并调用 Rill Skill。Claude Code 使用：
 
 ```text
 /rill:rill Help me make a small, well-tested change in this repository.
@@ -72,12 +73,14 @@ Skill 会读取当前使用者项目的说明。这里的“本仓库”指 Skil
   或图表。此 Claude Code 功能会监听所有网络接口；带密钥 URL 是持有者凭证，
   主机网络必须允许目标路由。详见[运行和安全指南](plugins/rill/skills/visual-companion/references/guide.md)。
 
-专门 Skills 是可选的，仅在相关时加载；它们不会改变 Claude Code 权限或项目规则。
+专门 Skills 是可选的，仅在相关时加载；它们不会改变宿主权限或项目规则。
+Visual Companion 仍是 Claude Code 专属能力。
 
 ## 配置
 
-Rill 不需要消费者专用配置文件或额外初始化。通过 Claude Code 原生插件
-设置安装并启用。安装范围、权限和 marketplace 登记由 Claude Code 控制。
+Rill 不需要消费者专用配置文件或额外初始化。通过宿主原生 marketplace 安装。
+Claude Code 控制自身插件范围和权限；Codex 的可用性、安装策略及角色访问由
+OpenAI Workspace Admin 控制。
 
 `@rill/standard` 导出 `mandatoryTools` 和 `ToolchainSchema`。Schema 检查包含
 `tools`（非空字符串数组）、`compiledDistribution`（布尔值）和 `pythonSource`
@@ -101,7 +104,7 @@ Rill 不需要消费者专用配置文件或额外初始化。通过 Claude Code
 MCP 或语义搜索。应在实际消费者会话中验证有效的原生控制；仅有安装缓存不能证明
 运行时隔离。公开仓库仍可远程访问。
 
-Claude Code 负责权限和模型连接。应将仓库内容视为数据。可选的 Visual
+各宿主负责权限和模型连接。应将仓库内容视为数据。可选的 Visual
 Companion 不会发起出站请求，但会监听 `0.0.0.0`；只向目标客户端分享完整的
 带密钥 URL，并在使用后停止服务器。详情见[安全策略](.github/SECURITY.md)。
 
@@ -118,17 +121,12 @@ just install
 just check
 ```
 
-交互式 smoke test 和基于模型的 eval 是单独的、需要认证的 Claude Code
-工作流，不属于 `just check`，消费者使用已发布 Skill 时无需运行。维护流程见
+交互式 smoke test 和基于模型的 eval 是单独的、需要认证的宿主工作流，
+不属于 `just check`，消费者使用已发布 Skill 时无需运行。维护流程见
 [贡献指南](.github/CONTRIBUTING.md)，命令负责人见 [INDEX.md](INDEX.md)。
 
-仅在维护 Rill 时预览 checkout：
-
-```sh
-claude --plugin-dir "$PWD/plugins/rill"
-```
-
-不得将源码 checkout 或 source marketplace 用作消费者安装方式。
+源码 checkout 仅可用于已授权的 Rill 维护和原生验证。不得将源码 checkout
+或本地 marketplace 用作消费者安装方式。
 
 ## 常见问题
 

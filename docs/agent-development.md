@@ -321,7 +321,7 @@ this recovery gap to the Architect for a GitHub Release marketplace solution.
 These checks are distribution support evidence, not production acceptance; only
 actual independent consuming-project delivery establishes product use. The
 consumer installation procedure is in the packaged
-[release guide](../plugins/rill/README.md#install-a-verified-release).
+[Claude install guide](../plugins/rill/README.md#install-in-claude-code).
 
 Protected branch rules and tag rules are owner-administered. Required checks,
 squash-only merging, no force-push or deletion, and `refs/tags/v*` update and

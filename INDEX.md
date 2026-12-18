@@ -16,18 +16,18 @@ the linked authoritative documents and GitHub issues.
 | [plugins/rill/README.md](plugins/rill/README.md)                                                             | Self-contained plugin release installation, rollback and Standard consumption      | Provision, install or recover a consumer release             |
 | [plugins/rill/skills/rill/references/documentation.md](plugins/rill/skills/rill/references/documentation.md) | Authoritative portable documentation quality guidance                              | Create or materially update product documentation            |
 | [docs/agent-development.md](docs/agent-development.md)                                                       | Repository architecture notes and engineering workflow context                     | Understand maintained implementation and delivery boundaries |
-| [docs/native-isolation.md](docs/native-isolation.md)                                                         | Evidence and limits for Claude Code native isolation                               | Assess scoped native permission claims                       |
+| [docs/native-isolation.md](docs/native-isolation.md)                                                         | Evidence and limits for native host isolation                                      | Assess scoped native permission claims                       |
 
 ## Applications, packages and plugin
 
-| Path                                     | Responsibility                                                         | When to use                                          |
-| ---------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------- |
-| [src/](src/)                             | Project manifest parsing, API metadata and shared app behavior         | Change project identity or API contract derivation   |
-| [apps/api/](apps/api/)                   | Private Bun API for public project metadata and OpenAPI discovery      | Change API routes, response behavior or port startup |
-| [packages/standard/](packages/standard/) | `@rill/standard` toolchain declaration schema and required tool list   | Change or consume the portable toolchain contract    |
-| [plugins/rill/](plugins/rill/)           | Claude Code plugin adapter, user-facing Skills and evaluation fixtures | Change plugin guidance or host integration           |
-| [scripts/](scripts/)                     | Metadata sync, packaging, release reconciliation and verification      | Diagnose a repository automation or release defect   |
-| [test/](test/)                           | Root contract, release, workflow and visual companion tests            | Extend root behavior coverage                        |
+| Path                                     | Responsibility                                                                  | When to use                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [src/](src/)                             | Project manifest parsing, API metadata and shared app behavior                  | Change project identity or API contract derivation   |
+| [apps/api/](apps/api/)                   | Private Bun API for public project metadata and OpenAPI discovery               | Change API routes, response behavior or port startup |
+| [packages/standard/](packages/standard/) | `@rill/standard` toolchain declaration schema and required tool list            | Change or consume the portable toolchain contract    |
+| [plugins/rill/](plugins/rill/)           | Claude Code and Codex plugin manifests, host adapters, Skills and eval fixtures | Change plugin guidance or host integration           |
+| [scripts/](scripts/)                     | Metadata sync, packaging, release reconciliation and verification               | Diagnose a repository automation or release defect   |
+| [test/](test/)                           | Root contract, release, workflow and visual companion tests                     | Extend root behavior coverage                        |
 
 ## Configuration authorities and contracts
 
@@ -43,21 +43,23 @@ the linked authoritative documents and GitHub issues.
 | [turbo.json](turbo.json), [bun.lock](bun.lock)                   | Build graph and frozen dependency resolution                                         | Diagnose workspace build or dependency state     |
 
 Rill has no consumer-specific plugin settings to configure. Claude Code controls
-plugin scope, permissions and marketplace settings through its native CLI and
-settings. `@rill/standard` validates a declaration; projects own actual commands,
-native configuration, CI and failure/recovery tests.
+its plugin scope and permissions; OpenAI Workspace Admin controls Codex plugin
+availability, installation policy and role access. `@rill/standard` validates a
+declaration; projects own actual commands, native configuration, CI and
+failure/recovery tests.
 
 ## Agent instructions and reusable guidance
 
-| Path                                                                                                                                 | Responsibility                                                       | When to use                           |
-| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------- |
-| [AGENTS.md](AGENTS.md)                                                                                                               | Repository-wide authority, boundaries, quality floors and safety     | Before any Rill maintenance work      |
-| [plugins/rill/skills/rill/SKILL.md](plugins/rill/skills/rill/SKILL.md)                                                               | Main portable engineering Skill and release-only consumer rules      | Deliver work in a consuming project   |
-| [plugins/rill/skills/phase-acceptance/SKILL.md](plugins/rill/skills/phase-acceptance/SKILL.md)                                       | Evidence-based integrated phase acceptance workflow                  | Assess an approved phase or milestone |
-| [plugins/rill/skills/rill/references/engineering.md](plugins/rill/skills/rill/references/engineering.md)                             | Engineering lifecycle, quality and defect discipline                 | Plan or review substantive work       |
-| [plugins/rill/skills/rill/references/readme-template.md](plugins/rill/skills/rill/references/readme-template.md)                     | Adaptable product README example                                     | Draft a product README                |
-| [plugins/rill/skills/rill/references/repository-index-template.md](plugins/rill/skills/rill/references/repository-index-template.md) | Adaptable source map example                                         | Create a repository index             |
-| [plugins/rill/adapters/claude-code.md](plugins/rill/adapters/claude-code.md)                                                         | Claude Code native questions, tasks, permissions and Advisor mapping | Use Claude-specific host capabilities |
+| Path                                                                                                                                 | Responsibility                                                   | When to use                           |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------- |
+| [AGENTS.md](AGENTS.md)                                                                                                               | Repository-wide authority, boundaries, quality floors and safety | Before any Rill maintenance work      |
+| [plugins/rill/skills/rill/SKILL.md](plugins/rill/skills/rill/SKILL.md)                                                               | Main portable engineering Skill and release-only consumer rules  | Deliver work in a consuming project   |
+| [plugins/rill/skills/phase-acceptance/SKILL.md](plugins/rill/skills/phase-acceptance/SKILL.md)                                       | Evidence-based integrated phase acceptance workflow              | Assess an approved phase or milestone |
+| [plugins/rill/skills/rill/references/engineering.md](plugins/rill/skills/rill/references/engineering.md)                             | Engineering lifecycle, quality and defect discipline             | Plan or review substantive work       |
+| [plugins/rill/skills/rill/references/readme-template.md](plugins/rill/skills/rill/references/readme-template.md)                     | Adaptable product README example                                 | Draft a product README                |
+| [plugins/rill/skills/rill/references/repository-index-template.md](plugins/rill/skills/rill/references/repository-index-template.md) | Adaptable source map example                                     | Create a repository index             |
+| [plugins/rill/adapters/claude-code.md](plugins/rill/adapters/claude-code.md)                                                         | Claude Code native questions, tasks and permissions              | Use Claude-specific host capabilities |
+| [plugins/rill/adapters/codex.md](plugins/rill/adapters/codex.md)                                                                     | Codex native Skills, sandbox and approval boundaries             | Use Codex-specific host capabilities  |
 
 ## Development and verification
 
@@ -76,21 +78,26 @@ in [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Build and release
 
-| Path                                                               | Responsibility                                                                 | When to use                                                                                    |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| [scripts/package-release.ts](scripts/package-release.ts)           | Build versioned Standard and Skills archives from a commit                     | Diagnose artifact construction                                                                 |
-| [scripts/release-sequence.ts](scripts/release-sequence.ts)         | Derive sequential version from verified main history                           | Inspect candidate release numbering                                                            |
-| [scripts/release-reconcile.ts](scripts/release-reconcile.ts)       | Verify checks, tag, asset set and immutable release state                      | Diagnose publication reconciliation                                                            |
-| [.github/workflows/ci.yml](.github/workflows/ci.yml)               | Exact-SHA hosted CI                                                            | Inspect required verification                                                                  |
-| [.github/workflows/release.yml](.github/workflows/release.yml)     | Sequential immutable release publication                                       | Inspect authorized release automation                                                          |
-| [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) | GitHub marketplace catalog that points consumers to the latest Release archive | Maintain the published catalog entry; consumers install through the GitHub Release marketplace |
+| Path                                                                             | Responsibility                                                      | When to use                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
+| [scripts/package-release.ts](scripts/package-release.ts)                         | Build versioned Standard and Skills archives from a commit          | Diagnose artifact construction                            |
+| [scripts/release-sequence.ts](scripts/release-sequence.ts)                       | Derive sequential version from verified main history                | Inspect candidate release numbering                       |
+| [scripts/release-reconcile.ts](scripts/release-reconcile.ts)                     | Verify checks, tag, asset set and immutable release state           | Diagnose publication reconciliation                       |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml)                             | Exact-SHA hosted CI                                                 | Inspect required verification                             |
+| [.github/workflows/release.yml](.github/workflows/release.yml)                   | Sequential immutable release publication                            | Inspect authorized release automation                     |
+| [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)               | Shared Claude Release and Codex Workspace marketplace catalog       | Maintain the shared marketplace entry and archive source  |
+| [plugins/rill/.codex-plugin/plugin.json](plugins/rill/.codex-plugin/plugin.json) | Codex compatibility manifest embedded in the shared Release archive | Maintain Codex-specific presentation and Skills discovery |
 
-Claude Code fetches and caches this public catalog from the Rill GitHub
-repository as part of marketplace installation. The catalog provides the plugin
-archive from an immutable Release; this does not establish source-access isolation.
-Historical-version rollback is not currently supported by the documented
-marketplace procedure. Never replace a published tag or assets; recover through
-the existing reconciler.
+Claude Code fetches the public Claude catalog and installs the versioned Release
+archive. Codex Workspace Admin imports the same repository marketplace with Path
+`.claude-plugin` and Branch `main`; the Codex compatibility manifest is included
+in that same versioned archive. Workspace installation policy is configured in
+the Admin UI. Import is an administrator operation; a merged repository change
+alone does not prove that the workspace has imported or synced it. Neither
+marketplace proves consumer source-access isolation. Historical
+Claude marketplace rollback is not currently supported by the documented
+procedure. Never replace a published tag or assets; recover through the existing
+reconciler.
 
 ## Security, operations and recovery
 

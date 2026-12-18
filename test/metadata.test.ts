@@ -9,9 +9,10 @@ import { manifests } from "../src/layout";
 import { readProject } from "../src/manifest";
 
 const host = manifests.host;
+const codexPlugin = manifests.codexPlugin;
 const market = manifests.marketplace;
 const standard = manifests.standard;
-const files = ["package.json", "plugin.json", host, market, standard];
+const files = ["package.json", "plugin.json", host, codexPlugin, market, standard];
 
 test("Rill exposes only immutable metadata and resolves versions by unit", () => {
   expect(Object.isFrozen(APP_SCHEMA.features)).toBe(true);
@@ -77,7 +78,7 @@ test("metadata check never writes; sync removes manifest version fields", () => 
     for (const file of ["plugin.json", host])
       expect(JSON.parse(read(file)).description).toBe("Updated");
     expect(JSON.parse(read(market)).plugins[0].description).toBe("Updated");
-    for (const file of ["plugin.json", host, standard])
+    for (const file of ["plugin.json", host, codexPlugin, standard])
       expect(JSON.parse(read(file))).not.toHaveProperty("version");
     const plugin = JSON.parse(read("plugin.json"));
     plugin.version = "9.9.9";
@@ -91,10 +92,11 @@ test("metadata check never writes; sync removes manifest version fields", () => 
     writeFileSync(at("package.json"), JSON.stringify(config));
     expect(run("check").stderr).toContain("metadata drift");
     expect(run("sync").status).toBe(0);
-    for (const file of ["plugin.json", host])
+    for (const file of ["plugin.json", host, codexPlugin])
       expect(JSON.parse(read(file)).repository).toBe("https://github.com/example/other");
     expect(JSON.parse(read("plugin.json")).author.name).toBe("example");
     expect(JSON.parse(read(host)).author.name).toBe("example");
+    expect(JSON.parse(read(codexPlugin)).author.name).toBe("example");
     expect(JSON.parse(read(market)).owner.name).toBe("example");
     writeFileSync(at("package.json"), readFileSync("package.json", "utf8"));
     expect(run("sync").status).toBe(0);

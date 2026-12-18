@@ -85,13 +85,18 @@ function syncPlugin() {
 }
 
 function syncRepository() {
-  // The plugin manifests publish the project identity, so they derive it from
-  // the project manifest instead of carrying their own literal.
+  // Plugin manifests publish the project identity derived from the project manifest.
   if (features.claudePlugin) {
     const { url } = projectIdentity();
     for (const file of [manifests.plugin, manifests.host])
       derive(file, (current) => ({ ...current, repository: url }));
   }
+  const { url, owner } = projectIdentity();
+  derive(manifests.codexPlugin, (current) => ({
+    ...current,
+    author: { ...objectField(current, "author"), name: owner },
+    repository: url,
+  }));
 }
 
 syncPlugin();

@@ -1,34 +1,32 @@
 # Rill
 
-Install the GitHub Release marketplace in Claude Code, which supplies Rill's
-published plugin archive, then invoke the Skills from a consuming project. This
-is Rill's only plugin installation path on every supported harness. Rill provides
-engineering guidance and the `@rill/standard` toolchain declaration; it does not
-replace project instructions, checks or host permissions.
+Rill provides portable engineering Skills and the `@rill/standard` toolchain
+declaration. Install through the host's approved marketplace only: Claude Code
+uses the GitHub Release marketplace; Codex uses the OpenAI Workspace GitHub
+marketplace imported by a workspace administrator. Never install from a local
+checkout, local archive or development cache as a consumer.
 
 ## Table of Contents
 
-- [Install a verified release](#install-a-verified-release)
+- [Install in Claude Code](#install-in-claude-code)
+- [Install in Codex](#install-in-codex)
 - [Update or roll back](#update-or-roll-back)
 - [Use a skill](#use-a-skill)
 - [Configure Standard](#configure-standard)
 - [Security and limits](#security-and-limits)
 
-## Install a verified release
+## Install in Claude Code
 
-Consumers use the versioned plugin archive installed through the GitHub Release
-marketplace. This is the only Rill plugin installation path on every supported
-harness. A trusted installer must provision the marketplace catalog and published
-assets outside consumer agent sessions: Claude Code fetches and caches the public
-catalog from the Rill GitHub repository. Consumer agent sessions must never read,
-clone, search or depend on Rill's development repository or checkout/cache,
-including through MCP or semantic search. Verify actual native runtime controls;
-this install cache does not prove source access is isolated. Never use a local
-marketplace directory, local archive installation, or `--plugin-dir` as a consumer
-installation.
+Consumers install the versioned plugin archive through the GitHub Release
+marketplace. A trusted installer provisions the public catalog and immutable
+Release assets outside consumer agent sessions. Consumer agent sessions must
+never read, clone, search or depend on Rill's development repository or
+checkout/cache, including through MCP or semantic search. Verify actual native
+runtime controls; the install cache does not prove source access is isolated.
+Never use a local marketplace directory, local archive installation, or
+`--plugin-dir` as a consumer installation.
 
-From the trusted installer context, provision the GitHub marketplace and install
-the latest published release for the user:
+From the trusted installer context, install the latest published release:
 
 ```sh
 set -euo pipefail
@@ -62,6 +60,36 @@ by GitHub with `provenance.json` and `SHA256SUMS`. All three archives must pass.
 Keep release directories immutable. This maintainer diagnostic does not create a
 second consumer installation path.
 
+## Install in Codex
+
+Codex is distributed only through the OpenAI Workspace GitHub marketplace. The
+workspace importer recognizes the existing shared `.claude-plugin/marketplace.json`;
+there is no second Codex marketplace catalog. The same immutable Release ZIP
+contains Claude's plugin manifest and the dedicated Codex compatibility manifest
+at `.codex-plugin/plugin.json`, alongside the single maintained Skills tree.
+
+A workspace administrator imports the shared repository marketplace once:
+
+1. Open [OpenAI Admin Console](https://admin.openai.com/workspace), select the
+   intended workspace, then open **Plugins**.
+2. Select **Add → Import marketplace**.
+3. Set **Source** to `https://github.com/hughzadora/rill`.
+4. Set **Path** to `.claude-plugin` and **Branch** to `main`.
+5. Import the marketplace and authorize the GitHub connection.
+6. Review the import report, then configure Rill's installation policy for the
+   intended workspace roles in the workspace UI.
+
+After a new Rill release is merged and published, open **Admin → Plugins →
+Marketplaces**, select Rill, and choose **Sync now**. Review the sync report and
+confirm the imported plugin version. Automatic daily sync is also available.
+Members install or use Rill only through the workspace-managed plugin entry.
+Do not add a local Codex marketplace, run `codex plugin marketplace add`, install
+from a checkout, or copy plugin files into a Codex cache as a consumer route.
+
+Workspace import is an administrator action. A repository release does not
+itself prove that the workspace has imported or synced the plugin. Installation
+availability and installed-by-default policy are configured in the workspace UI.
+
 ## Update or roll back
 
 A trusted operator updates an existing user installation through the GitHub Release
@@ -87,7 +115,9 @@ marketplaces.
 
 ## Use a skill
 
-From the consuming project's root, invoke `/rill:rill` for engineering work.
+From the consuming project's root, invoke the Rill Skill using the current host's
+native skill interface. In Claude Code, use `/rill:rill`; in Codex, select the
+installed Rill Skill from the plugin's available Skills.
 Optional Skills are `/rill:brainstorming` for a material unresolved choice,
 `/rill:grilling` when a plan needs a requested stress test, `/rill:rebuild` for
 an approved subsystem replacement, `/rill:visual-companion` for an applicable
@@ -100,7 +130,8 @@ repository. They never require Rill source links or a Rill checkout/cache.
 ## Configure Standard
 
 There is no Rill-specific consumer settings file or required configuration.
-Claude Code owns native plugin scope, permissions and marketplace settings.
+Claude Code owns its plugin scope and permissions; OpenAI Workspace Admin owns
+Codex plugin availability, installation policy and role access.
 
 From a consuming Bun project, install the exact verified Standard package from
 the same immutable release. A portable `bun.lock` can use the versioned asset

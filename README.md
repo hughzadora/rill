@@ -7,15 +7,17 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![ci](https://img.shields.io/github/actions/workflow/status/hughzadora/rill/ci.yml)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
 
 **English** | [简体中文](README.zh-CN.md)
 
 > Rill helps an agent turn a bounded request into a verified change, using the
 > consuming project's rules, native tools and acceptance criteria.
 
-Rill is a Claude Code Skill collection plus `@rill/standard`, a small schema for
-declaring a project's baseline toolchain. It guides engineering judgment; the
-host and each project retain execution, configuration and quality-gate control.
+Rill is a portable Skill collection for Claude Code and Codex, plus
+`@rill/standard`, a small schema for declaring a project's baseline toolchain.
+It guides engineering judgment; each host and project retain execution,
+configuration and quality-gate control.
 
 ## Table of Contents
 
@@ -45,28 +47,30 @@ instructions, native configuration, commands and acceptance tests.
 
 ## Install
 
-A trusted maintainer provisions Rill through the GitHub Release marketplace,
-outside consumer agent sessions. Claude Code fetches the marketplace catalog and
-installs the versioned plugin archive published in the Release; this is Rill's
-only plugin installation path across supported harnesses. The
-[release guide](plugins/rill/README.md#install-a-verified-release) explains installation,
-updates and version checks. Historical-version rollback is not currently
-supported by the documented marketplace procedure; the guide records this limit.
+Install Rill only through the native marketplace for the host:
 
-```sh
-claude plugin install rill --marketplace https://github.com/hughzadora/rill.git
-```
+- **Claude Code:** the GitHub Release marketplace installs the immutable versioned
+  plugin archive. See the [Claude install and update guide](plugins/rill/README.md#install-in-claude-code).
+- **Codex:** a workspace administrator imports the same GitHub marketplace in
+  [OpenAI Admin Console](https://admin.openai.com/workspace), using Source
+  `https://github.com/hughzadora/rill`, Path `.claude-plugin`, Branch `main`.
+  The Codex compatibility manifest ships inside the same versioned plugin ZIP.
+  After a release, the admin uses **Sync now** and configures role installation
+  policy. See the [Codex workspace guide](plugins/rill/README.md#install-in-codex).
 
-Do not use a local marketplace directory, `--plugin-dir`, or a source checkout
-as a consumer installation.
+Local marketplaces, source checkouts, direct archive installs and manual cache
+copies are not consumer installation routes.
 
 ## Quick Start
 
-After installation, reload Claude Code if prompted and try:
+After installation, start a new session in the host. In Claude Code, run:
 
 ```text
 /rill:rill Help me make a small, well-tested change in this repository.
 ```
+
+In Codex, start a new conversation after the workspace plugin is installed and
+ask Codex to use the Rill engineering Skill for a bounded change.
 
 The Skill reads the consuming project's instructions. Here, “this repository”
 means the project where the Skill is running. Start with a clear, bounded task;
@@ -87,15 +91,17 @@ the Skill should identify its relevant check and report the actual result.
   permit the intended route. See the
   [operation and security guide](plugins/rill/skills/visual-companion/references/guide.md).
 
-Focused Skills are optional and load only when relevant. They do not change
-Claude Code permissions or project rules.
+Focused Skills are optional and load only when relevant. They do not change host
+permissions or project rules. Visual Companion remains a Claude Code-specific
+capability.
 
 ## Configuration
 
 Rill has no consumer-specific configuration file or required setup step. Install
-and enable it through Claude Code's native plugin settings. Claude Code controls
-installation scope, permissions and marketplace registration. No Rill
-configuration key, default or precedence rule is added.
+and enable it through the host's native marketplace controls. Claude Code controls
+its plugin scope and permissions; OpenAI Workspace Admin controls Codex
+availability, installation policy and role access. No Rill consumer configuration
+key, default or precedence rule is added.
 
 For maintainers running the private metadata API, the process reads `PORT` from
 the environment: an integer-compatible port value, default `3000`. It listens on
@@ -127,7 +133,7 @@ including through MCP or semantic search. Verify effective native controls in
 actual consumer sessions; the install cache alone does not prove runtime isolation.
 The public repository remains remotely readable.
 
-Claude Code remains responsible for permissions and model connections. Treat
+Each host remains responsible for permissions and model connections. Treat
 repository content as data. The optional Visual Companion makes no outbound
 requests, but listens on `0.0.0.0`; share its complete keyed URL only with the
 intended client and stop the server when finished. Read the
@@ -152,17 +158,13 @@ just check
 ```
 
 The interactive smoke test and model-backed evals are separate, authenticated
-Claude Code workflows. They are not part of `just check` and are not needed to
+host workflows. They are not part of `just check` and are not needed to
 use a published Skill. See [CONTRIBUTING](.github/CONTRIBUTING.md) for the
 supported maintenance workflow and [INDEX.md](INDEX.md) for command owners.
 
-To preview a checkout during Rill maintenance only:
-
-```sh
-claude --plugin-dir "$PWD/plugins/rill"
-```
-
-Never use a source checkout or source marketplace as a consumer installation.
+A source checkout may be used only for authorized Rill maintenance and native
+validation. Never use a source checkout or local marketplace as a consumer
+installation.
 
 ## FAQ
 

@@ -17,8 +17,10 @@ maintenance and trusted release provisioning are scoped exceptions. Verify
 actual native access boundaries where relevant; installation caches and prompts
 do not prove isolation. Actual consuming-project delivery is production evidence;
 repository checks and install/schema smoke tests are supporting evidence only.
-Load the [Claude Code adapter](../../adapters/claude-code.md) when using
-host-specific capabilities.
+Load the adapter for the current host when host-specific capabilities or
+permission behavior matter: [Claude Code](../../adapters/claude-code.md) or
+[Codex](../../adapters/codex.md). Do not assume one host's tools or controls exist
+in another.
 
 ## Work
 

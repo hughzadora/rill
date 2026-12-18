@@ -11,8 +11,13 @@ const BUN = process.execPath;
 // its test pointing at the same place.
 const standard = workspaces.standard;
 const host = manifests.host;
+const codex = manifests.codexPlugin;
 
-function fixture(rootVersion: string | undefined, hostVersion: string | undefined) {
+function fixture(
+  rootVersion: string | undefined,
+  hostVersion: string | undefined,
+  codexVersion = hostVersion,
+) {
   const root = mkdtempSync(join(tmpdir(), "rill-plugin-version-"));
   const hostDirectory = join(root, host, "..");
   mkdirSync(hostDirectory, { recursive: true });
@@ -26,6 +31,15 @@ function fixture(rootVersion: string | undefined, hostVersion: string | undefine
   };
   writeFileSync(join(root, "plugin.json"), JSON.stringify(rootManifest));
   writeFileSync(join(hostDirectory, "plugin.json"), JSON.stringify(hostManifest));
+  const codexDirectory = join(root, codex, "..");
+  mkdirSync(codexDirectory, { recursive: true });
+  writeFileSync(
+    join(codexDirectory, "plugin.json"),
+    JSON.stringify({
+      name: "rill",
+      ...(codexVersion === undefined ? {} : { version: codexVersion }),
+    }),
+  );
   mkdirSync(join(root, standard), { recursive: true });
   writeFileSync(join(root, standard, "package.json"), '{"version":"1.2.3"}');
   writeFileSync(join(root, "bun.lock"), `{workspaces:{"${standard}":{version:"1.2.3",}}}`);
@@ -81,6 +95,17 @@ test("plugin version gate rejects missing versions and names the affected manife
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  }
+});
+
+test("Codex plugin version must match the shared release identity", () => {
+  const root = fixture("1.2.3", "1.2.3", "1.2.4");
+  try {
+    const result = runCheck(root);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(`${codex} (1.2.4)`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 

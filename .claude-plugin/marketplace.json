@@ -3,7 +3,7 @@
   "owner": {
     "name": "hughzadora"
   },
-  "description": "Rill skills for Claude Code.",
+  "description": "Rill skills for Claude Code and Codex.",
   "plugins": [
     {
       "name": "rill",
@@ -11,7 +11,7 @@
         "source": "archive",
         "url": "https://github.com/hughzadora/rill/releases/latest/download/rill-plugin.zip"
       },
-      "description": "A practical Claude Code engineering workflow with skills for implementation, focused critique, and visual comparison.",
+      "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
       "category": "development"
     }
   ]
