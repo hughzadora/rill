@@ -202,6 +202,23 @@ Before pushing, fetch `origin/main`, commit the candidate and allow the native
 pre-push hook to run `just workflow-lint`. Hosted CI runs the complete check on
 the exact candidate; no local run substitutes for it.
 
+## Protected Release publisher credential
+
+The existing protected Release workflow remains the only publication path.
+The isolated `publish` job reads repository Actions secret
+`RILL_RELEASE_TOKEN` and passes it only to the release publisher. This is
+required when a historical candidate changes `.github/workflows` relative to
+the current default branch: GitHub requires `Contents: write` and
+`Workflows: write`, which the built-in Actions `GITHUB_TOKEN` cannot receive.
+
+The Owner must create a fine-grained personal access token restricted to
+`hughzadora/rill`, with only `Contents: read and write` and
+`Workflows: read and write`, then store it as the repository Actions secret
+`RILL_RELEASE_TOKEN`. Do not use a classic broad PAT, create a GitHub App,
+grant Ruleset bypass, broaden repository access, or publish manually. Agents
+must never create, read, print or write the credential. If the secret is
+missing, publication must fail closed.
+
 ## Pull requests and checks
 
 Open a focused pull request into `main`, linked to its Issue. Follow the PR

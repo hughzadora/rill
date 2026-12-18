@@ -111,9 +111,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Only the publisher gets write access. It does not build or run staged files.
+    # Only the isolated publisher receives the repository-scoped release token.
+    # It does not build or run staged files.
     permissions:
-      contents: write
+      contents: read
       actions: read
     steps:
       - name: Download versioned assets
@@ -148,7 +149,13 @@ jobs:
           git merge-base --is-ancestor "$TRIGGER_SHA" origin/main
           git switch --detach "$TRIGGER_SHA"
 
+      # GitHub requires the workflow scope for historical tags when the
+      # candidate's workflow files differ from the default branch. The
+      # built-in GITHUB_TOKEN cannot receive that scope.
       - name: Publish in plan order
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun scripts/release-publish.ts "$(git rev-parse origin/main)" "$RUNNER_TEMP/staged"
+          GH_TOKEN: ${{ secrets.RILL_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "Missing repository Actions secret RILL_RELEASE_TOKEN" >&2; exit 1; }
+          bun scripts/release-publish.ts "$(git rev-parse origin/main)" "$RUNNER_TEMP/staged"
