@@ -1,13 +1,16 @@
 # Rill
 
 <p align="center">
-  <img src="plugins/rill/.claude-plugin/icon.png" width="80" height="80" alt="Rill 标志" />
+  <img src="plugins/rill/.claude-plugin/icon.png" width="80" height="80"
+  alt="Rill 标志" />
 </p>
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![ci](https://img.shields.io/github/actions/workflow/status/hughzadora/rill/ci.yml)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
-[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
-[![Codex plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
+[![Claude Code
+plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
+[![Codex
+plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
 
 [English](README.md) | **简体中文**
 
@@ -42,11 +45,12 @@ Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级
 
 Rill 为 Claude Code 和 Codex 共用一个 GitHub 仓库 Marketplace Catalog。
 Catalog 指向仓库内的 `./plugins/rill` 目录；两个宿主从同一目录读取各自的
-原生 Manifest，并共用六个 Skills。
+原生 Manifest，并共用七个 Skills。
 
 - **Claude Code：** 添加 `https://github.com/hughzadora/rill` GitHub Marketplace，
   安装 `rill@rill`。
-- **Codex：** Workspace 管理员在 [OpenAI Admin Console](https://admin.openai.com/workspace)
+- **Codex：** Workspace 管理员在 [OpenAI Admin
+  Console](https://admin.openai.com/workspace)
   导入同一个仓库 Marketplace。Source 为 `https://github.com/hughzadora/rill`，
   Path 为 `.claude-plugin`，Branch 为 `main`。管理员审核导入结果、配置 Workspace
   访问策略，并在仓库更新后执行 **Sync now**。
@@ -73,6 +77,10 @@ Skill 会读取当前使用者项目的说明。这里的“本仓库”指 Skil
 - **重要决策 — `/rill:brainstorming`：** 当仍有重要选择未确定时澄清意图并比较方案。
 - **计划审视 — `/rill:grilling`：** 按需对计划进行压力测试。
 - **子系统替换 — `/rill:rebuild`：** 按已批准的重建方案设置恢复点并移除过时路径。
+- **GitHub Actions — `rill:github-actions`：** 设计、配置、加固、调试、优化和验证
+  Workflow、Reusable Workflow、自定义 Action、
+  Runner、Release、Artifact、Cache 与 CI 分钟预算。
+  本地 `gh act` 模拟严格采用选装模式，只有 Owner 明确要求时才运行。
 - **视觉比较 — `/rill:visual-companion`：** 向授权浏览器展示本地 mockup
   或图表。此 Claude Code 功能会监听所有网络接口；带密钥 URL 是持有者凭证，
   主机网络必须允许目标路由。详见[运行和安全指南](plugins/rill/skills/visual-companion/references/guide.md)。

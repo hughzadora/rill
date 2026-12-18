@@ -14,3 +14,7 @@ dist/
 plugins/rill/evals/results/
 
 .codesearch.db/
+
+# Python runtime and test caches
+__pycache__/
+*.py[cod]

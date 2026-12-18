@@ -27,6 +27,11 @@ if (!plugin) throw new Error("The Rill plugin feature is disabled in appMeta");
 const identity = repositoryIdentity(root);
 const version = sourceVersion(root);
 
+const iconPath = resolve(root, pluginRoot, plugin.icon.slice(2));
+const iconStat = lstatSync(iconPath, { throwIfNoEntry: false });
+if (!iconStat?.isFile() || iconStat.isSymbolicLink())
+  throw new Error("Codex icon must be a regular file inside the plugin directory");
+
 const skillsRoot = resolve(root, pluginRoot, "skills");
 const skillsRootStat = lstatSync(skillsRoot);
 if (!skillsRootStat.isDirectory() || skillsRootStat.isSymbolicLink())
@@ -86,7 +91,10 @@ derive(manifests.plugin, sourcePluginManifestInputSchema, sourcePluginManifestSc
     ...sourceMetadata,
     $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     ...identityFields,
-    author: mergeNamedRecord(current.author, identity.owner, "author"),
+    author: {
+      ...mergeNamedRecord(current.author, identity.owner, "author"),
+      url: `https://github.com/${identity.owner}`,
+    },
   };
 });
 
@@ -96,8 +104,17 @@ derive(manifests.host, claudePluginManifestInputSchema, claudePluginManifestSche
   return {
     ...current,
     ...identityFields,
+    displayName: app.displayName,
+    homepage: plugin.homepage,
+    keywords: plugin.keywords,
+    icon: plugin.icon,
+    documentationUrl: plugin.documentationUrl,
+    supportUrl: plugin.supportUrl,
     version,
-    author: mergeNamedRecord(current.author, identity.owner, "author"),
+    author: {
+      ...mergeNamedRecord(current.author, identity.owner, "author"),
+      url: `https://github.com/${identity.owner}`,
+    },
     skills: skillPaths,
   };
 });
@@ -112,8 +129,13 @@ derive(
     return {
       ...current,
       ...identityFields,
+      homepage: plugin.homepage,
+      keywords: plugin.keywords,
       version,
-      author: mergeNamedRecord(current.author, identity.owner, "author"),
+      author: {
+        ...mergeNamedRecord(current.author, identity.owner, "author"),
+        url: `https://github.com/${identity.owner}`,
+      },
       interface: {
         ...current.interface,
         displayName: app.displayName,
@@ -121,6 +143,12 @@ derive(
         longDescription: plugin.longDescription,
         developerName: identity.owner,
         category: plugin.codexCategory,
+        capabilities: plugin.capabilities,
+        websiteURL: plugin.homepage,
+        defaultPrompt: plugin.defaultPrompt,
+        brandColor: plugin.brandColor,
+        composerIcon: plugin.icon,
+        logo: plugin.icon,
       },
       skills: skillPaths,
     };

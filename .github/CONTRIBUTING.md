@@ -231,8 +231,26 @@ adds material evidence. Never put credentials, tokens, private paths, customer
 data or other people's personal details in an artifact.
 
 The first choice is native Pull Request Artifacts, a public preview enabled per
-account in **Feature Preview → Pull Request Artifacts**. Bind the artifact to the
-reviewed commit so it cannot describe a different candidate:
+account in **Feature Preview → Pull Request Artifacts**. Publish a Markdown or
+HTML artifact and bind it to the exact reviewed commit. The headless host uses
+the `gh-pr-artifact` extension:
+
+```sh
+gh pr-artifact publish "$pr" evidence.md --commit "$head"
+gh pr-artifact list "$pr" --json number,name,commit_oid
+# Read the returned numeric artifact number and verify its commit/body:
+artifact_number=$(gh pr-artifact list "$pr" --json number,name,commit_oid \
+  --jq '.[] | select(.name == "evidence.md") | .number')
+gh pr-artifact view "$pr" "$artifact_number" --json name,commit_oid,body
+```
+
+Publishing an artifact with the same name creates a new version. Verify the
+returned artifact's commit association and content; a successful publish alone
+does not prove that the report describes the current candidate. The extension
+supports Markdown attachments and self-contained HTML. An HTML artifact's type
+cannot later be changed to Markdown or vice versa.
+
+The equivalent REST write is available when the extension is unavailable:
 
 ```sh
 gh api -X PUT "repos/$repo/pulls/$pr/artifacts/acceptance" \
@@ -240,23 +258,13 @@ gh api -X PUT "repos/$repo/pulls/$pr/artifacts/acceptance" \
   -f body="$(cat evidence.md)" -f commit_oid="$head"
 ```
 
-`body` is Markdown by default. An HTML artifact also needs
-`-f type=embedded_html` on every write, and its type cannot change later. Read an
-artifact back with `GET .../artifacts/{number}`: the API accepts the number only,
-and a name returns 404, so a 404 on the name is not evidence the preview is off.
-Check the path, the number, and the preview setting before concluding anything.
-
-When the preview is unavailable, publish the same evidence as a Magpie artifact
-through the Magpie artifact tool as the second choice. Such an artifact is
-private to the machine that published it, so give its address to the Owner
-directly instead of committing the loopback URL here, and attach the same
-Markdown to the pull request for everyone else. This is a bridge, not a
-replacement service: no custom artifact infrastructure is built here. Switch
-back to native Pull Request Artifacts once the GitHub MCP server exposes
-`pull_request_artifacts` and the account preview is confirmed; record the switch
-on the owning issue. If both are unavailable, put the same Markdown in a pull
-request comment.
-
+Read artifacts back by their numeric artifact number, not by name. If the
+account preview is disabled, enable it in **Profile → Feature preview → Pull
+Request Artifacts → Enable**, then retry. If the preview or write capability is
+unavailable, put the same Markdown evidence in a PR conversation comment. Keep
+GitHub Actions workflow artifacts separate: those are temporary files passed
+between workflow jobs, not reviewer-facing PR evidence. Do not store secrets,
+private paths, customer data or credentials in either artifact type.
 Owner visibility from any of these does not create an approval gate.
 
 Write the squash body (`Why:` and `How:` sections) to a file and lint it as a

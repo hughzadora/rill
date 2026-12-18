@@ -17,3 +17,8 @@
 - Keep consumer sessions within the consuming project's own sources and native
   boundaries. Rill's Marketplace source is a public GitHub repository;
   installation does not prove source isolation.
+- For GitHub Actions work, invoke the installed `rill:github-actions` Skill.
+  It owns workflow architecture, security, runtime/action upgrades, CI-minute
+  conservation and recovery. Invoke local `gh act` only when the Owner
+  explicitly requests it; never run it automatically and never treat it as
+  hosted CI.

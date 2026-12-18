@@ -3,7 +3,8 @@
   "name": "rill",
   "description": "Evidence-led engineering workflow for Claude Code and Codex, with portable Skills and a toolchain contract.",
   "author": {
-    "name": "hughzadora"
+    "name": "hughzadora",
+    "url": "https://github.com/hughzadora"
   },
   "repository": "https://github.com/hughzadora/rill",
   "license": "MIT"

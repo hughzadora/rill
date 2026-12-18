@@ -50,8 +50,32 @@
         "marketplace": "rill",
         "category": "development",
         "codexCategory": "Productivity",
-        "shortDescription": "Evidence-led engineering workflow for Codex.",
-        "longDescription": "Portable engineering Skills for research-first delivery, material decisions, focused plan critique, approved subsystem rebuilds, and evidence-based phase acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks, and lifecycle control."
+        "shortDescription": "Agent-guided delivery workflow",
+        "longDescription": "Portable agent-first engineering Skills for research, planning, code review, secure implementation, GitHub delivery and evidence-based acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks and lifecycle control.",
+        "homepage": "https://github.com/hughzadora/rill",
+        "documentationUrl": "https://github.com/hughzadora/rill/blob/main/plugins/rill/README.md",
+        "supportUrl": "https://github.com/hughzadora/rill/issues",
+        "keywords": [
+          "agent-workflows",
+          "software-engineering",
+          "engineering-standards",
+          "code-review",
+          "delivery"
+        ],
+        "capabilities": [
+          "Research-first engineering",
+          "Plan and code review",
+          "Secure implementation guidance",
+          "GitHub delivery workflows",
+          "Evidence-based acceptance"
+        ],
+        "defaultPrompt": [
+          "Use Rill to plan and deliver this task within the project's requirements and permissions.",
+          "Review this change for security, reliability, accessibility and recovery gaps.",
+          "Assess this delivery against its explicit acceptance criteria."
+        ],
+        "brandColor": "#24324A",
+        "icon": "./.claude-plugin/icon.png"
       }
     }
   }
