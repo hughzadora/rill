@@ -246,7 +246,7 @@ test("escapes configured session keys before embedding them in a script", async 
     const body = await response.text();
     expect(body).toContain("\\u003c/script\\u003e\\u003cscript\\u003ealert(1)");
     expect(body).not.toContain("<script>alert(1)</script>");
-    expect(body.match(/<script>/g)).toHaveLength(1);
+    expect(body.match(/<script\b/gi)).toHaveLength(1);
   } finally {
     started.proc.kill("SIGTERM");
     await started.proc.exited;
