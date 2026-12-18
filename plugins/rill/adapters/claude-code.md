@@ -8,9 +8,13 @@
   invocation. Use upstream pstack Skills from their own installation when
   present; Rill does not bundle them.
 - Use Claude Code's native `AskUserQuestion` only when a material Owner decision
-  is genuinely required. Ask one decision at a time, give concise options and a
-  recommendation when the tradeoff is understood, and resume authorized work
-  after the answer. Routine implementation choices do not require questions.
+  is genuinely required: unresolved product intent, new/increased paid spend,
+  production deployment or migration, live external publication, purchases,
+  security/permission changes, protected settings, credential/secret writes or
+  rotations, and irreversible deletion. Ask
+  one decision at a time with the exact target, impact and budget. Routine
+  implementation, GitHub Issues/PRs, CI retries, PR merges and normal releases
+  are already authorized and do not require questions.
 - Read the full owning Issue body and comments, then the linked PR conversation,
   reviews and unresolved review threads before starting or resuming. Reconcile
   later Owner decisions. Issue = requirements/authorization; PR = implementation
@@ -22,14 +26,12 @@
   before classifying an operation as blocked. Distinguish observed native denial
   or GitHub rejection from advisory text. Never delegate around a genuine
   restriction or claim prompts/worktrees establish isolation.
-- Follow repository delivery authority: authorized foreground delivery agents
-  may complete routine child PR merges, release verification and cleanup after
-  required checks and issue-specific review pass. a background Delivery Agent
-  returns evidence and has no merge authority. Background implementers and
-  reviewers return PR number, exact full head SHA, review evidence, findings
-  and cleanup ownership; they do not merge. Preserve stale-head protection such
-  as `--match-head-commit`.
-- Use independent review when required by the owning issue or project gate.
+- Follow the [Multi-agent delivery boundary](#multi-agent-delivery-boundary)
+  below for PR merge, release and cleanup authority. Background implementers and
+  reviewers return the PR number, exact full head SHA, review evidence, findings
+  and cleanup ownership; they never merge.
+- Use independent review when required by the owning Issue or applicable host
+  risk policy.
   Review the actual candidate and evidence; never simulate a reviewer or
   substitute self-review. Architect parent review and Owner product acceptance
   remain separate.
@@ -41,13 +43,15 @@
 
 ## Multi-agent delivery boundary
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within its actual permissions. Background implementers
-and reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-moved branch cannot replace the reviewed candidate. If a genuine foreground
-permission denial blocks the merge, retain the reviewed PR and exact denial
-evidence; never delegate around it or transfer the merge to a background agent.
-Issue-specific independent review, when required, must pass on the exact candidate
-with no unresolved material findings. This delivery boundary does not require
-per-child Architect approval; the Architect reviews integrated parent outcomes.
+The foreground primary coordinator is authorized to complete routine child PR
+squash merges, release verification and cleanup under the Owner's standing
+authorization. Background implementers and reviewers return the PR number, exact
+full head SHA, review evidence, findings and cleanup ownership; they never merge.
+Preserve `--match-head-commit` and use `--auto` so GitHub waits for required checks.
+Do not ask for per-PR Owner confirmation. A background Delivery Agent returns
+evidence and has no merge authority. If GitHub rejects the merge, diagnose the
+actual gate and never bypass it or transfer the merge to a background agent.
+Independent review required by the owning Issue or applicable host risk policy
+must pass on the exact candidate with no unresolved material findings. This
+delivery boundary does not require per-child Architect approval; the Architect
+reviews integrated parent outcomes.

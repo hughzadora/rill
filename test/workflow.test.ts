@@ -109,10 +109,10 @@ test("documentation contracts assign protected squash merge to foreground coordi
     "gh pr merge <number> --squash --auto --match-head-commit <candidate sha>",
   );
   expect(deliveryContracts.contributing).toContain(
-    "independent review passes on the exact candidate with no unresolved material findings",
+    "any independent review required by the owning Issue or applicable host risk policy is complete with no unresolved material findings",
   );
   expect(deliveryContracts.agents).toContain("release verification");
-  expect(deliveryContracts.agents).toContain("owns cleanup");
+  expect(deliveryContracts.agents).toContain("task-owned cleanup");
   expect(deliveryContracts.handbook).toContain("release verification");
   expect(deliveryContracts.handbook).toContain("cleanup");
 });
@@ -124,22 +124,49 @@ test("background agents return candidate evidence without merge authority", () =
     expect(contract).toContain("cleanup ownership");
   }
   expect(deliveryContracts.agents).toContain("never merge");
-  expect(deliveryContracts.handbook).toContain("never transfer the merge to a background agent");
+  expect(deliveryContracts.handbook).toContain("they never merge");
   expect(deliveryContracts.adapter).toContain(
-    "a background Delivery Agent returns evidence and has no merge authority",
+    "Background implementers and reviewers return the PR number, exact full head SHA, review evidence, findings and cleanup ownership; they never merge",
   );
   expect(deliveryContracts.adapter).not.toContain(
     "Delivery Agent, who uses native protected PR merge and release",
   );
 });
 
-test("foreground denial retains the PR and stops without delegation", () => {
+test("Owner authorizes foreground PR merge after exact-candidate gates without per-PR approval", () => {
   for (const contract of Object.values(deliveryContracts)) {
-    expect(contract).toContain("retain the reviewed PR");
-    expect(contract).toMatch(/denial|denied/);
+    expect(contract).toContain("--auto");
+    expect(contract).toContain("--match-head-commit");
   }
-  expect(deliveryContracts.agents).toContain("never delegate");
-  expect(deliveryContracts.handbook).toContain("never transfer the merge");
+  expect(deliveryContracts.agents).toContain("per-PR, per-merge or routine release approval");
+  expect(deliveryContracts.contributing).toContain("without per-PR or per-merge confirmation");
+  expect(deliveryContracts.handbook).toContain(
+    "Do not request per-PR or per-merge Owner confirmation",
+  );
+  expect(deliveryContracts.adapter).toContain("Do not ask for per-PR Owner confirmation");
+  expect(deliveryContracts.agents.toLowerCase()).toContain(
+    "never bypass native permissions or branch protections",
+  );
+});
+
+test("Issue review gates remain distinct from GitHub approval rules", () => {
+  const reviewGuide = read(`${root}/REVIEW.md`).replace(/\s+/g, " ");
+  expect(reviewGuide).toContain("latest Owner-authored comments");
+  expect(reviewGuide).toContain(
+    "GitHub rulesets govern hosted required checks and formal approval counts",
+  );
+  expect(reviewGuide).toContain(
+    "zero required approval count means no formal GitHub approval is required, not that independent review is unnecessary",
+  );
+  expect(reviewGuide).toContain(
+    "If the sources conflict or the review requirement is unclear, stop and resolve it before merge",
+  );
+  for (const contract of Object.values(deliveryContracts)) {
+    expect(contract).toContain("applicable host risk policy");
+  }
+  const isolation = read(`${root}/docs/native-isolation.md`);
+  expect(isolation).toContain("`2.1.352`");
+  expect(isolation).toContain("GH_TOKEN` and `GITHUB_TOKEN` are masked and");
 });
 
 test("stale-head protection binds the merge to the reviewed candidate", () => {

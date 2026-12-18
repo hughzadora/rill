@@ -38,8 +38,9 @@ project does not transfer.
 
 Local hooks provide staged feedback only. Hosted verification is authoritative
 for the complete exact candidate; no local run replaces it. Hosted CI is not
-independent review. Complete independent review when the owning contract requires
-it, and bind that review to the final candidate.
+independent review. Complete independent review when the owning Issue or
+applicable host risk policy requires it, and bind that review to the final
+candidate.
 
 Inspect the actual integrated behavior and the relevant failure cases. Include
 positive, invalid-input, permission, interruption, recovery, compatibility,
@@ -53,13 +54,14 @@ missing recovery, compatibility failures, duplicate mechanisms or claims that
 rely only on prompts. Do not start speculative rewrites or cosmetic refactoring.
 Return material product/architecture decisions to the owning technical authority.
 
-Arrange genuinely independent review when the owning Issue or project gate
-requires it. The reviewer must not have implemented the candidate and must
-review the exact full SHA, relevant contracts and material risk. Hosted CI,
-self-review, Advisor review, Owner comments and restricted fixtures do not
-substitute. If required review cannot be obtained, report the actual missing
-capability or denial and mark dependent acceptance BLOCKED. If independent review
-is not required by the owning contract, its absence alone does not block PASS.
+Arrange genuinely independent review when the owning Issue or applicable host
+risk policy requires it. The reviewer must not have implemented the candidate
+and must review the exact full SHA, relevant contracts and material risk.
+Hosted CI, self-review, Advisor review, Owner comments and restricted fixtures
+are not substitutes. If required review cannot be obtained, report the actual missing
+capability or denial and mark dependent acceptance BLOCKED. If independent
+review is not required by the owning Issue or applicable host risk policy, its
+absence alone does not block PASS.
 
 Classify outcomes:
 
@@ -101,11 +103,13 @@ PASS is the assessor's evidence-based result; it does not replace Architect
 parent review or Owner product acceptance. Keep parent and baseline Issues open
 until their authorized closure conditions are met.
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within actual permissions. Background implementers and
-reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-moved branch cannot replace the reviewed candidate. If a genuine foreground
-denial blocks the merge, retain the reviewed PR and exact evidence; never
-delegate around it. The Architect reviews integrated parent
-outcomes; no per-child Architect approval is added.
+The foreground primary coordinator is authorized to complete routine child PR
+squash merges, release verification and cleanup under the Owner's standing
+authorization. Do not request per-PR or per-merge Owner confirmation. Background
+implementers and reviewers return the PR number, exact full head SHA, review
+evidence, findings and cleanup ownership; they never merge. Preserve
+`--match-head-commit` so a moved branch cannot replace the reviewed candidate.
+Use `--auto` so GitHub waits for required checks. If
+GitHub rejects the merge, diagnose the actual gate and never bypass it or transfer
+the merge to a background agent. The Architect reviews integrated parent outcomes;
+no per-child Architect approval is added.

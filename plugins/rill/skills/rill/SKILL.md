@@ -44,7 +44,8 @@ host-specific capabilities.
   authorization.
 - Preserve correctness, security, privacy, reliability, recovery, applicable
   accessibility and mandatory gates. Use deterministic checks for objective
-  requirements and independent review where required. Never simulate approval.
+  requirements and independent review required by the owning Issue or applicable
+  host risk policy. Never simulate approval.
 - Verify actual behavior against acceptance criteria and the exact candidate or
   version. Fix material defects, disclose skipped checks and limitations, and
   stop when acceptance is met. Do not pursue nonblocking perfection.
@@ -68,7 +69,8 @@ host-specific capabilities.
 Local hooks provide fast feedback on staged inputs. Hosted verification is the
 authoritative complete check on the exact candidate. Independent review assesses
 semantics and risk that deterministic checks cannot prove; use it when required
-by the owning contract. Hosted CI is not independent review. Scale local checks
+by the owning Issue or applicable host risk policy. Hosted CI is not independent
+review. Scale local checks
 to affected inputs, but retain a full local gate for gate, toolchain and release
 changes and integrated phase acceptance. Never weaken hosted coverage.
 
@@ -97,13 +99,16 @@ unverified.
 
 ## Multi-agent delivery boundary
 
-The foreground primary coordinator owns routine child PR squash merges, release
-verification and cleanup within its actual permissions. Background implementers
-and reviewers return the PR number, exact full head SHA, review evidence, findings
-and cleanup ownership; they never merge. Preserve `--match-head-commit` so a
-moved branch cannot replace the reviewed candidate. If a genuine foreground
-permission denial blocks the merge, retain the reviewed PR and exact denial
-evidence; never delegate around it or transfer the merge to a background agent.
-Issue-specific independent review, when required, must pass on the exact candidate
-with no unresolved material findings. This delivery boundary does not require
-per-child Architect approval; the Architect reviews integrated parent outcomes.
+The foreground primary coordinator is authorized to complete routine child PR
+squash merges, release verification and cleanup under the Owner's standing
+authorization. Do not request per-PR or per-merge Owner confirmation. Background
+implementers and reviewers return the PR number, exact full head SHA, review
+evidence, findings and cleanup ownership; they never merge. Preserve
+`--match-head-commit` and use `--auto` so GitHub waits for required checks. If
+GitHub rejects the merge, diagnose the actual gate and never bypass it or transfer
+the merge to a background agent.
+
+Independent review required by the owning Issue or applicable host risk
+policy must pass on the exact candidate with no unresolved material findings.
+This delivery boundary does not require per-child Architect approval; the Architect
+reviews integrated parent outcomes.
