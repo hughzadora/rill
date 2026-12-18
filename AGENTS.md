@@ -96,9 +96,22 @@ background sessions must not be used to route around native denials.
 
 ## Unattended solo-agent execution
 
-Rill is designed for pure-agent and solo-agent delivery. The foreground agent completes the normal development lifecycle autonomously within the current Owner-assigned repository and task scope. Do not introduce enterprise-style per-command, per-PR, per-merge, routine progress or mandatory Advisor approval gates. Parent-level Architect review is an integrated outcome gate, not a synchronous dependency for every child PR. Independent review is conditional on the owning Issue or material risk.
+Rill is designed for pure-agent and solo-agent delivery. The foreground agent
+completes the normal development lifecycle autonomously within the current
+Owner-assigned repository and task scope. Do not introduce enterprise-style
+per-command, per-PR, per-merge, routine progress or mandatory Advisor approval
+gates. Parent-level Architect review is an integrated outcome gate, not a
+synchronous dependency for every child PR. Independent review is conditional
+on the owning Issue or material risk.
 
-When native authorization is genuinely required, use the host's interactive authorization mechanism. In Claude Code, use `AskUserQuestion` to request a precise Owner decision containing the operation and target, reason, expected impact, reversibility and budget effect, with approve/decline choices. After approval, resume the same task. Never ask the Owner to debug PATH, install routine project dependencies or execute normal commands manually. Diagnose and repair the execution environment first. A conversational answer never bypasses native permissions.
+When native authorization is genuinely required, use the host's interactive
+authorization mechanism. In Claude Code, use `AskUserQuestion` to request a
+precise Owner decision containing the operation and target, reason, expected
+impact, reversibility and budget effect, with approve/decline choices. After
+approval, resume the same task. Never ask the Owner to debug PATH, install
+routine project dependencies or execute normal commands manually. Diagnose
+and repair the execution environment first. A conversational answer never
+bypasses native permissions.
 
 ## Collaboration and safety
 
