@@ -104,3 +104,39 @@ export type DocumentationContract = z.infer<typeof DocumentationContractSchema>;
 export type CommitPolicy = z.infer<typeof CommitPolicySchema>;
 export type DeliveryMetrics = z.infer<typeof DeliveryMetricsSchema>;
 export type StandardContract = z.infer<typeof StandardContractSchema>;
+
+/** Draft transport may await external evidence. Acceptance always fails closed. */
+export function checkDeliveryGate(
+  input: unknown,
+  required: readonly string[],
+  stage: "draft" | "acceptance" = "acceptance",
+) {
+  const report = StandardEvidenceSchema.parse(input);
+  if (!required.length || required.some((key) => !Object.hasOwn(report.outcomes, key)))
+    throw new Error("Missing required outcomes");
+  const rows = Object.entries(report.outcomes);
+  const pending = rows.filter(([, row]) => row.status !== "PASS").map(([key]) => key);
+  const totals = report.contract.metrics.qualityChecks;
+  if (
+    totals.required !== rows.length ||
+    totals.passed !== rows.length - pending.length ||
+    totals.skipped !== pending.length ||
+    totals.failed !== 0
+  )
+    throw new Error("Invalid gate totals");
+  validateRows(rows, stage);
+  return { pending, accepted: stage === "acceptance" && pending.length === 0 };
+}
+
+function validateRows(rows: [string, OutcomeEvidence][], stage: string) {
+  for (const [key, row] of rows) {
+    if (!row.evidence.length) throw new Error("Missing evidence: " + key);
+    if (row.status === "PASS") continue;
+    if (
+      stage !== "draft" ||
+      row.status !== "UNVERIFIED" ||
+      !["external-plugin-delivery", "independent-review", "hosted-ci"].includes(key)
+    )
+      throw new Error("Unverified or blocked: " + key);
+  }
+}
