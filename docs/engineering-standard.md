@@ -83,3 +83,57 @@ outcome set for a consumer, install tools, execute commands, enforce CI or
 prove
 evidence authenticity. The owning project's native gates and hosted CI remain
 authoritative.
+
+## Project presentation and documentation contract
+
+The first visible product surface is part of the quality floor. Every
+Rill-driven repository must declare and verify a documentation contract.
+
+| Surface           | Required result                                                                                                                                   | Native enforcement                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Product README    | Explains audience, product boundary, benefit, supported limits, install, quick start, capabilities, configuration, examples, recovery and license | Markdown formatter/linter, link checks and review |
+| Repository portal | Root `INDEX.md` maps important paths to responsibility and use when the repository has multiple apps, packages, contracts or substantial docs     | Path/link check and review                        |
+| Authority map     | Product, configuration, API, release and recovery claims have one authoritative source each                                                       | Documentation contract and stale-reference checks |
+| Language mirrors  | Alternate-language README or docs preserve semantic content and runnable commands                                                                 | Mirror review and command parity checks           |
+| Navigation        | Table of contents and headings match the document structure when complexity warrants it                                                           | Markdown lint and link validation                 |
+| Format            | Markdown, code and data files pass the project's native format checks                                                                             | Formatter/linter hooks and hosted CI              |
+
+The README is the user entry point. The repository index is the maintainer
+source map. They serve different purposes and must not become duplicate
+authority documents. Templates are adaptable examples. The consumer declares
+the actual paths and commands through `DocumentationContractSchema`.
+
+## Commit policy contract
+
+Every Rill-driven repository must distribute and enforce one commit policy.
+The default Rill policy is Conventional Commits with non-empty `Why:` and
+`How:` body sections. Consumers may extend the policy only through a
+documented project contract.
+
+The policy must be available from the installed Standard release through
+`commitlintConfig`, then connected to the consumer's native commit hook and
+hosted CI. Standard distributes the policy and validation shape. Lefthook,
+GitHub Actions or another native runner remains the execution mechanism.
+
+## Delivery metrics
+
+Metrics are evidence, not a performance quota. Record them for each integrated
+phase, rebuild or release candidate when the host can observe them.
+
+| Metric                | Definition                                                              | Rill requirement                         |
+| --------------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
+| Usable delivery time  | Authorization start to first verified usable candidate                  | Record when available                    |
+| Accepted feature cost | Actual model/compute spend attributable to accepted scope               | Record when available, otherwise unknown |
+| Owner interventions   | Material corrective or supervisory interventions after authorization    | Record count                             |
+| Rework count          | Material implementation cycles caused by defects or changed assumptions | Record count                             |
+| Retry count           | Retries after classified failures                                       | Record count and changed hypothesis      |
+| Quality check ratio   | Passed, failed and skipped required checks                              | Skipped checks cannot support acceptance |
+| Review rework         | Material findings fixed after review                                    | Record findings and candidate SHA        |
+| Acceptance coverage   | Applicable outcomes with PASS evidence / applicable outcomes            | All applicable outcomes require PASS     |
+| Release recovery      | Time and result for rollback, restore or compensation where relevant    | Verify for stateful or released products |
+| Maintenance burden    | Current low/medium/high/unknown assessment with evidence                | Record rationale                         |
+
+Rill does not impose a universal numeric target for speed or cost. It imposes
+honest measurement, exact-candidate binding and hard quality gates. Agents may
+optimize the measurements only when correctness, security, privacy, reliability,
+recovery and presentation requirements remain satisfied.

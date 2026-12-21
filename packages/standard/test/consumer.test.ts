@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { getVersion } from "../../../src/app";
@@ -17,6 +25,8 @@ function pack(root: string, name: string) {
   manifest.version = getVersion("standard");
   writeFileSync(join(stage, "package.json"), JSON.stringify(manifest, null, 2));
   copyFileSync(join(workspace, "LICENSE"), join(stage, "LICENSE"));
+  copyFileSync(join(workspace, "documentation.md"), join(stage, "documentation.md"));
+  cpSync(join(workspace, "templates"), join(stage, "templates"), { recursive: true });
   bun(workspace, "run", "build", "--out-dir", join(stage, "dist"));
   for (const file of ["index.mjs", "index.d.mts"]) {
     expect(readFileSync(join(stage, "dist", file))).toEqual(
@@ -48,7 +58,10 @@ test("clean builds produce identical archives and work outside the workspace", (
       "type",
       "version",
     ]);
-    expect(Object.keys(manifest.dependencies)).toEqual(["zod"]);
+    expect(Object.keys(manifest.dependencies).sort()).toEqual([
+      "@commitlint/config-conventional",
+      "zod",
+    ]);
     expect(Object.keys(manifest.scripts).sort()).toEqual(["build", "test", "typecheck"]);
     console.log(
       "Standard SHA256",
@@ -60,7 +73,10 @@ test("clean builds produce identical archives and work outside the workspace", (
       "package/LICENSE",
       "package/dist/index.d.mts",
       "package/dist/index.mjs",
+      "package/documentation.md",
       "package/package.json",
+      "package/templates/readme.md",
+      "package/templates/repository-index.md",
     ]);
     writeFileSync(
       join(root, "package.json"),
@@ -74,6 +90,35 @@ test("clean builds produce identical archives and work outside the workspace", (
       import type { StandardEvidence } from "@rill/standard";
       const report: StandardEvidence = standard.StandardEvidenceSchema.parse({
         candidate: "consumer-sha",
+        contract: {
+          commitPolicy: {
+            style: "conventional-commits",
+            configPath: "commitlint.config.mjs",
+            requiredBodySections: ["Why", "How"],
+            hookEnforcement: "lefthook commit-msg",
+            hostedEnforcement: "GitHub CI",
+          },
+          documentation: {
+            readme: "README.md",
+            repositoryIndex: "INDEX.md",
+            authoritativeDocs: ["docs/design.md"],
+            languageMirrors: [],
+            tableOfContents: "required",
+            formatChecks: ["rumdl"],
+            linkChecks: ["rumdl"],
+          },
+          metrics: {
+            startedAt: "2026-12-21T00:00:00.000Z",
+            completedAt: null,
+            elapsedMinutes: null,
+            ownerInterventions: 0,
+            retryCount: 0,
+            reworkCount: 0,
+            qualityChecks: { required: 1, passed: 1, failed: 0, skipped: 0 },
+            acceptedFeatures: 1,
+            maintenanceBurden: "unknown",
+          },
+        },
         outcomes: {
           correctness: {
             status: "verified",
@@ -83,7 +128,7 @@ test("clean builds produce identical archives and work outside the workspace", (
           },
         },
       });
-      if (Object.keys(standard).sort().join() !== "OutcomeEvidenceSchema,StandardEvidenceSchema") throw Error("unexpected exports");
+      if (!standard.StandardEvidenceSchema || !standard.DocumentationContractSchema || !standard.commitlintConfig) throw Error("missing Standard exports");
       if (report.outcomes.correctness.status !== "verified") throw Error("invalid evidence");
     `,
     );

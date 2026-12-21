@@ -16,6 +16,7 @@ the linked authoritative documents and GitHub issues.
 | [plugins/rill/README.md](plugins/rill/README.md)                                                             | Self-contained plugin release installation, rollback and Standard consumption      | Provision, install or recover a consumer release             |
 | [plugins/rill/skills/rill/references/documentation.md](plugins/rill/skills/rill/references/documentation.md) | Authoritative portable documentation quality guidance                              | Create or materially update product documentation            |
 | [docs/agent-development.md](docs/agent-development.md)                                                       | Repository architecture notes and engineering workflow context                     | Understand maintained implementation and delivery boundaries |
+| [docs/production-control-metrics.md](docs/production-control-metrics.md)                                     | Full development-chain metrics, control ownership and agent freedom boundary       | Design or audit the Rill production line                     |
 | [docs/native-isolation.md](docs/native-isolation.md)                                                         | Evidence and limits for native host isolation                                      | Assess scoped native permission claims                       |
 
 ## Applications, packages and plugin

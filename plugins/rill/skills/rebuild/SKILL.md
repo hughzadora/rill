@@ -21,9 +21,11 @@ restore data. Do not infer authorization from this Skill.
 ## Mandatory Standard gate
 
 Before creating the fallback checkpoint, write a rebuild evidence matrix with
-one row for every applicable Standard outcome. Each row must identify the
-required result, the consumer-native enforcement mechanism, the exact evidence
-source and one of `PASS`, `BLOCKED` or `UNVERIFIED`. `BLOCKED` and `UNVERIFIED`
+one row for every applicable Standard outcome. The matrix must also include the
+distributed commit policy, documentation contract, format and link checks, and
+delivery metrics record. Each row must identify the required result, the
+consumer-native enforcement mechanism, the exact evidence source and one of
+`PASS`, `BLOCKED` or `UNVERIFIED`. `BLOCKED` and `UNVERIFIED`
 are not acceptance. Do not continue to landing or publication while either
 status remains for an applicable outcome. The `@rill/standard` package may
 record report shape, but it does not replace the consumer's gates or prove

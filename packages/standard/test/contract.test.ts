@@ -1,8 +1,44 @@
 import { expect, test } from "bun:test";
-import { OutcomeEvidenceSchema, StandardEvidenceSchema } from "../src/index";
+import {
+  CommitPolicySchema,
+  commitlintConfig,
+  DocumentationContractSchema,
+  OutcomeEvidenceSchema,
+  StandardEvidenceSchema,
+  type StandardEvidence,
+} from "../src/index";
 
-const evidence = {
+const evidence: StandardEvidence = {
   candidate: "a1b2c3d4",
+  contract: {
+    commitPolicy: {
+      style: "conventional-commits",
+      configPath: "commitlint.config.mjs",
+      requiredBodySections: ["Why", "How"],
+      hookEnforcement: "lefthook commit-msg",
+      hostedEnforcement: "GitHub CI",
+    },
+    documentation: {
+      readme: "README.md",
+      repositoryIndex: "INDEX.md",
+      authoritativeDocs: ["docs/design.md"],
+      languageMirrors: [],
+      tableOfContents: "required",
+      formatChecks: ["rumdl", "oxfmt"],
+      linkChecks: ["rumdl"],
+    },
+    metrics: {
+      startedAt: "2026-12-21T00:00:00.000Z",
+      completedAt: "2026-12-21T01:00:00.000Z",
+      elapsedMinutes: 60,
+      ownerInterventions: 0,
+      retryCount: 1,
+      reworkCount: 0,
+      qualityChecks: { required: 10, passed: 10, failed: 0, skipped: 0 },
+      acceptedFeatures: 1,
+      maintenanceBurden: "low",
+    },
+  },
   outcomes: {
     correctness: {
       status: "enforced",
@@ -33,8 +69,9 @@ test("Standard validates generic evidence without prescribing tools or outcome n
 });
 
 test("Standard accepts consumer-native implementations and arbitrary outcome keys", () => {
-  const consumer = {
+  const consumer: StandardEvidence = {
     candidate: "release-2026.12",
+    contract: evidence.contract,
     outcomes: {
       "privacy-boundary": {
         status: "verified",
@@ -48,10 +85,13 @@ test("Standard accepts consumer-native implementations and arbitrary outcome key
 });
 
 test("Standard rejects incomplete evidence and malformed reports", () => {
-  expect(() => StandardEvidenceSchema.parse({ candidate: "", outcomes: {} })).toThrow();
+  expect(() =>
+    StandardEvidenceSchema.parse({ candidate: "", contract: evidence.contract, outcomes: {} }),
+  ).toThrow();
   expect(() =>
     StandardEvidenceSchema.parse({
       candidate: "sha",
+      contract: evidence.contract,
       outcomes: { security: { status: "pass", implementation: "", verification: "done" } },
     }),
   ).toThrow();
@@ -59,7 +99,39 @@ test("Standard rejects incomplete evidence and malformed reports", () => {
   expect(() =>
     StandardEvidenceSchema.parse({
       candidate: "sha",
+      contract: evidence.contract,
       outcomes: { " ": evidence.outcomes.correctness },
     }),
   ).toThrow();
+});
+
+test("Standard validates the distributed commit and documentation contracts", () => {
+  expect(
+    CommitPolicySchema.parse({
+      style: "conventional-commits",
+      configPath: "commitlint.config.mjs",
+      requiredBodySections: ["Why", "How"],
+      hookEnforcement: "lefthook commit-msg",
+      hostedEnforcement: "GitHub CI",
+    }),
+  ).toBeTruthy();
+  expect(
+    DocumentationContractSchema.parse({
+      readme: "README.md",
+      repositoryIndex: "INDEX.md",
+      authoritativeDocs: ["docs/design.md"],
+      languageMirrors: ["README.zh-CN.md"],
+      tableOfContents: "required",
+      formatChecks: ["rumdl", "oxfmt"],
+      linkChecks: ["rumdl"],
+    }),
+  ).toBeTruthy();
+});
+
+test("distributed commitlint policy rejects missing sections", () => {
+  type Rule = (commit: { raw: string }) => [boolean, string];
+  const plugins = commitlintConfig.plugins as Array<{ rules: Record<string, Rule> }>;
+  const rule = plugins[0].rules["body-sections"];
+  expect(rule({ raw: "feat: invalid\n\nNo sections\n" })[0]).toBe(false);
+  expect(rule({ raw: "feat: valid\n\nWhy: reason\n\nHow: change\n" })[0]).toBe(true);
 });
