@@ -216,7 +216,7 @@ instructions and issue define any required planning or review.
 
 ### Does `@rill/standard` run my checks?
 
-No. It validates a toolchain declaration. Your project owns and runs its real
+No. It defines an outcome evidence contract. Your project owns and runs its real
 commands, negative tests, recovery checks and CI.
 
 ### Where should maintainers look?

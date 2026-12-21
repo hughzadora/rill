@@ -24,7 +24,7 @@ the linked authoritative documents and GitHub issues.
 | ---------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | [src/](src/)                             | Project manifest parsing, API metadata and shared app behavior                  | Change project identity or API contract derivation   |
 | [apps/api/](apps/api/)                   | Private Bun API for public project metadata and OpenAPI discovery               | Change API routes, response behavior or port startup |
-| [packages/standard/](packages/standard/) | `@rill/standard` toolchain declaration schema and required tool list            | Change or consume the portable toolchain contract    |
+| [packages/standard/](packages/standard/) | `@rill/standard` outcome evidence schema and portable contract                  | Change or consume the portable outcome contract      |
 | [plugins/rill/](plugins/rill/)           | Claude Code and Codex plugin manifests, host adapters, Skills and eval fixtures | Change plugin guidance or host integration           |
 | [scripts/](scripts/)                     | Metadata sync, packaging, release reconciliation and verification               | Diagnose a repository automation or release defect   |
 | [test/](test/)                           | Root contract, release, workflow and visual companion tests                     | Extend root behavior coverage                        |
@@ -37,7 +37,7 @@ the linked authoritative documents and GitHub issues.
 | [src/manifest.ts](src/manifest.ts)                               | Zod validation and derived application/release metadata                              | Change accepted project manifest contracts       |
 | [toolchain/versions.json](toolchain/versions.json)               | Authoritative external tool pins and local minimums                                  | Change managed tool versions                     |
 | [.bun-version](.bun-version)                                     | Exact Bun runtime version                                                            | Change or diagnose the Bun runtime contract      |
-| [packages/standard/src/index.ts](packages/standard/src/index.ts) | Authoritative Standard schema and mandatory tool list                                | Change the public Standard API                   |
+| [packages/standard/src/index.ts](packages/standard/src/index.ts) | Authoritative Standard outcome evidence schema                                       | Change the public Standard API                   |
 | [apps/api/src/server.ts](apps/api/src/server.ts)                 | API port input (`PORT`, default `3000`) and network listener                         | Configure or diagnose the local API process      |
 | [apps/api/src/network.ts](apps/api/src/network.ts)               | Private client URL address selection                                                 | Change or diagnose advertised local network URLs |
 | [turbo.json](turbo.json), [bun.lock](bun.lock)                   | Build graph and frozen dependency resolution                                         | Diagnose workspace build or dependency state     |
