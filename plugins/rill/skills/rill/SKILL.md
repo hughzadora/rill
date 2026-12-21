@@ -5,15 +5,16 @@ description: Run Rill's complete, native-first workflow from authorized intake t
 
 # Rill
 
-Read the consuming project's instructions and the
+Read the consuming project's instructions and the mandatory
 [engineering standard](references/engineering.md). The toolchain and command
 examples in Rill's maintainer documentation describe Rill itself, not a
 mandatory consumer stack. Load the current host adapter
 when host-specific capabilities or permission behavior matter:
 [Claude Code](../../adapters/claude-code.md) or
-[Codex](../../adapters/codex.md). The consuming project's repository,
-contracts, tools, permissions and lifecycle
-are authoritative. Discover the actual host tools/MCPs and project-native
+[Codex](../../adapters/codex.md). The consuming project's repository, contracts, tools, permissions and
+lifecycle are authoritative, while the Rill Standard outcome floor is
+mandatory for every Rill-driven task and rebuild. Discover the actual host
+tools/MCPs and project-native
 commands from the current session and repository; do not prescribe a fixed
 consumer tool list or require Rill's own stack. Never require a Rill source
 checkout or development cache in a consumer session.
@@ -21,8 +22,8 @@ checkout or development cache in a consumer session.
 ## Action Workflow
 
 Use this decision loop for every task. Scale the depth to the outcome and
-risk;
-do not turn it into a mandatory ceremony.
+risk, but never omit the mandatory Standard outcome mapping and evidence
+for a rebuild or integrated delivery.
 
 ### 1. Establish the authorized outcome
 

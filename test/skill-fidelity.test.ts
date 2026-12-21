@@ -78,6 +78,15 @@ test("Matt Pocock grilling retains design tree, rounds and dependency frontier",
   expect(source).not.toContain("dispatch a sub-agent");
 });
 
+test("rebuild requires the mandatory Standard evidence gate", () => {
+  const source = skill("rebuild");
+  expect(source).toContain("Rill Standard is a");
+  expect(source).toContain("mandatory rebuild contract");
+  expect(source).toContain("PASS`, `BLOCKED` or `UNVERIFIED");
+  expect(source).toContain("BLOCKED` and `UNVERIFIED`\nare not acceptance");
+  expect(source).toContain("completed Standard evidence matrix");
+});
+
 test("Rill operational Skills retain complete workflow and recovery structure", () => {
   includesAll(skill("rill"), [
     "### 1. Establish the authorized outcome",
@@ -86,7 +95,7 @@ test("Rill operational Skills retain complete workflow and recovery structure", 
     "### 4. Prove the result",
     "### 5. Deliver and close out",
     "Architect is optional, not a prerequisite",
-    "Discover the actual host tools/MCPs",
+    "Discover the actual host",
   ]);
   includesAll(skill("phase-acceptance"), [
     "## Assessment",

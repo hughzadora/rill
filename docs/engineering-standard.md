@@ -1,6 +1,7 @@
 # Rill Engineering Standard
 
-Rill Standard defines mandatory engineering outcomes. It does not mandate one
+Rill Standard defines mandatory engineering outcomes for every Rill-driven
+consumer and rebuild. It does not mandate one
 language, framework, runtime, package manager, CLI, test runner, schema
 library,
 CI provider or fixed list of binaries.
@@ -26,8 +27,9 @@ required outcomes.
 | Delivery integrity          | Exact candidate identity, version, provenance, artifacts, release checks and task records are accurate and recoverable.                  | Every GitHub-backed or versioned delivery; adapt to local-only repositories.   |
 
 A project may mark an outcome not applicable only with a reason grounded in
-its
-actual scope. A blocked or unverified outcome is not a pass. Cosmetic defects
+its actual scope. Every applicable outcome must be mapped to a native
+enforcement mechanism and evidence source. A blocked or unverified outcome is
+not a pass and cannot be used for acceptance or publication. Cosmetic defects
 that do not violate a required outcome are nonblocking.
 
 ## Environment and tool discovery
@@ -75,7 +77,8 @@ Rill's own pinned toolchain is authoritative only inside the Rill repository.
   do not prove enforcement.
 
 Rill's `@rill/standard` package provides a generic schema for recording outcome
-evidence. It validates report shape only. It does not choose the mandatory
+evidence. The Standard contract itself is mandatory for every Rill-driven
+consumer and rebuild. It validates report shape only. It does not choose the mandatory
 outcome set for a consumer, install tools, execute commands, enforce CI or
 prove
 evidence authenticity. The owning project's native gates and hosted CI remain
