@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   CommitPolicySchema,
+  checkDeliveryGate,
   commitlintConfig,
   DocumentationContractSchema,
   OutcomeEvidenceSchema,
@@ -134,4 +135,36 @@ test("distributed commitlint policy rejects missing sections", () => {
   const rule = plugins[0].rules["body-sections"];
   expect(rule({ raw: "feat: invalid\n\nNo sections\n" })[0]).toBe(false);
   expect(rule({ raw: "feat: valid\n\nWhy: reason\n\nHow: change\n" })[0]).toBe(true);
+});
+
+test("draft transport cannot certify acceptance or defer local failures", () => {
+  const row = { ...evidence.outcomes.correctness, status: "PASS" };
+  const report = {
+    ...evidence,
+    outcomes: { local: row, "independent-review": { ...row, status: "UNVERIFIED" } },
+  };
+  report.contract = structuredClone(evidence.contract);
+  const totals = (report.contract.metrics.qualityChecks = {
+    required: 2,
+    passed: 1,
+    failed: 0,
+    skipped: 1,
+  });
+  const required = Object.keys(report.outcomes);
+  expect(checkDeliveryGate(report, required, "draft").accepted).toBe(false);
+  expect(() => checkDeliveryGate(report, required)).toThrow();
+  expect(() => checkDeliveryGate(report, [...required, "missing"], "draft")).toThrow();
+  const review = report.outcomes["independent-review"];
+  review.status = "BLOCKED";
+  expect(() => checkDeliveryGate(report, required, "draft")).toThrow();
+  review.status = "PASS";
+  row.status = "UNVERIFIED";
+  expect(() => checkDeliveryGate(report, required, "draft")).toThrow();
+  row.status = "PASS";
+  expect(() => checkDeliveryGate(report, required)).toThrow();
+  totals.passed = 2;
+  totals.skipped = 0;
+  expect(checkDeliveryGate(report, required).accepted).toBe(true);
+  row.evidence = [];
+  expect(() => checkDeliveryGate(report, required)).toThrow();
 });

@@ -87,3 +87,14 @@ Before landing, stop the candidate and use the verified recovery path if
 needed. Preserve unrelated work. After landing, branch from current `main` and
 use the fallback as a reference for a normal protected corrective PR with
 required checks and review. Never reset `main`. Record the reason and outcome.
+
+## Draft transport and acceptance
+
+Use checkDeliveryGate with the full project outcome list. A draft push must
+pass local gates and may carry evidenced UNVERIFIED external-plugin-delivery,
+independent-review or hosted-ci rows only. Require the hosted acceptance job
+before enabling draft transport. Run all tests before final evaluation.
+Keep hosted CI and independent review separate. Bind native checks and review
+to the exact PR head outside the committed report to avoid self-reference.
+Use the default acceptance gate for landing and release. Fail on missing,
+blocked, skipped or stale evidence. Never pass draft mode to a release.
