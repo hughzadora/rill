@@ -44,14 +44,14 @@ Before you start implementing, you must, in order:
 
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
-Message), with any material approval captured through AskUserQuestion.
+Message). Use AskUserQuestion only when a material unresolved decision
+changes the outcome.
 
 If the whole change fits in a message (the actual lines you'd add or
 edit, a fix or a tweak), showing it is the design. Show the change, say why
-this way, and present the design choice through
-AskUserQuestion. With approval, make it, test-first where there's behavior
-to test. There's no design doc and no plan for a
-change you showed whole.
+this way, and continue without a confirmation round. Use AskUserQuestion
+only if a material unresolved choice changes the outcome. There's no design
+doc and no plan for a change you showed whole.
 
 Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
@@ -111,10 +111,9 @@ Move the work forward, with one of these:
   interface supports it; do not ask dependent questions before prerequisites
   are settled. If nothing like that is open, there's one
   sensible way: end with the short design itself (the approach, a line on
-  why the others don't fit, and the design in a few lines) and present an
-  approval choice through the native structured interface. Their approval
-  covers the approach and the design: write
-  the short design doc as approved and go on to the plan.
+  why the others don't fit, and the design in a few lines) and continue to
+  the plan. AskUserQuestion is reserved for a material unresolved choice
+  that changes the outcome.
   Specs are often incomplete, so confirm before you build on one.
 - **They haven't:** if there's a project to read, what you find usually
   turns a loose request into specific decisions: say what you found and

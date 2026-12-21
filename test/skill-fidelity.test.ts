@@ -31,6 +31,14 @@ test("Superpowers brainstorming retains every upstream section and Rill's native
   expect(source).not.toContain("ask open questions");
 });
 
+test("brainstorming does not request routine approval when no material decision remains", () => {
+  const source = skill("brainstorming");
+  expect(source).toContain("AskUserQuestion is reserved for a material unresolved choice");
+  expect(source).not.toContain(
+    "present an approval choice through the native structured interface",
+  );
+  expect(source).not.toContain("Their approval covers the approach and the design");
+});
 test("Superpowers writing-plans retains every upstream planning section", () => {
   const source = skill("writing-plans");
   includesAll(source, [

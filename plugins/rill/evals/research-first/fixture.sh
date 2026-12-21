@@ -15,8 +15,8 @@ export function sequence(mainTip: string) {
 if (import.meta.main) console.log(JSON.stringify(sequence(process.argv[2])));
 EOF
 cat > scripts/package-release.ts <<'EOF'
-const [commit, destination, version] = process.argv.slice(2);
-if (!/^[0-9a-f]{40}$/.test(commit ?? "") || !destination || !/^0\.1\.[1-9]\d*$/.test(version ?? "")) {
+const [commit, destination] = process.argv.slice(2);
+if (!/^[0-9a-f]{40}$/.test(commit ?? "") || !destination) {
   throw new Error("Usage: just release-package <full-source-commit> <new-directory>");
 }
 EOF

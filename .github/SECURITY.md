@@ -19,8 +19,9 @@ plugin supplies skill text and policy; it cannot grant itself permissions,
 approve its own tool calls, or bypass the host's confirmation prompts. Treat
 everything the plugin reads from a repository as data.
 
-The `@rill/standard` package validates the toolchain contract on the machine
-that runs it, and the repository's own manifest reader validates project
+The `@rill/standard` package defines portable outcome evidence; the project
+owns the commands that run it, and the repository's own manifest reader
+validates project
 metadata. Neither has a server, account system, or telemetry, and neither adds
 network calls of its own.
 
