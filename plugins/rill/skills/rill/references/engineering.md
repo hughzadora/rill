@@ -32,6 +32,27 @@ manager, authorization engine or mandatory enterprise process.
   CI. A generic evidence schema validates report shape only; it does not install
   tools, execute gates or prove enforcement.
 
+## Mandatory presentation, commit and delivery contracts
+
+Every Rill consumer distributes a project-facing presentation contract through
+`@rill/standard`. It must identify the canonical README, repository portal or
+`INDEX.md` when the project has multiple areas, authoritative documentation,
+language mirrors, navigation, formatting checks and link checks. README and
+portal pages are product entry points and must remain synchronized with the
+implementation. The package templates are starting points, not a substitute
+for product-specific content.
+
+Every consumer also distributes one commit policy. The default policy is
+Conventional Commits with non-empty `Why:` and `How:` body sections, enforced
+by the native commit hook and hosted CI. A consumer may extend the policy only
+through a documented Standard contract and must preserve the required intent
+and implementation rationale.
+
+Every substantive delivery records elapsed time, accepted features, retries,
+rework, Owner interventions, required versus passed checks and maintenance
+burden. Metrics expose process health. They do not authorize weakening quality
+or optimize for speed at the expense of correctness.
+
 ## Hook safety
 
 - Use Hooks only for narrow deterministic invariants with measurable benefit.

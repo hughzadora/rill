@@ -1,0 +1,126 @@
+# Documentation quality
+
+This is the authoritative Rill guidance for creating or materially changing
+product documentation. Keep documentation part of the product: a reader should
+be able to understand, evaluate, install, configure and use the product without
+reading its source. A maintainer should be able to find the relevant modules,
+configuration authorities and engineering entry points without rebuilding the
+repository map.
+
+The templates beside this document are adaptable examples, not policy sources:
+[README template](templates/readme.md) and
+[repository index template](templates/repository-index.md).
+
+## Before writing
+
+- Identify the audience, their task, supported hosts/platforms, product boundary,
+  and the observable result they need.
+- Inspect the implementation and native host contract. Use one authoritative
+  source for every public configuration and contract; link to it rather than
+  copying a schema or maintaining duplicate values.
+- Reuse current project decisions and documentation. Update affected instructions
+  in the same change when behavior, installation, configuration, module ownership,
+  security, recovery, or engineering entry points change.
+- Separate verified behavior from goals, examples, maintainer-only operations,
+  and unverified support. Never present aspirations or a green test as proven
+  product quality.
+
+## Product README
+
+Lead with the product name, what it does, who it helps, its central benefit and
+any material compatibility or trust limitation. Put the recommended installation
+and first successful use near the top. Give the smallest working example, state
+its expected result, and link to relevant help and recovery.
+
+Explain capabilities through user outcomes. Group them by task and distinguish
+supported, experimental, limited, and unavailable behavior. Place warnings next
+to the instructions they affect. Use concise tables for real platform or option
+comparisons. Keep advanced setup, architecture and contributor procedures later
+in the document, using links or expandable sections for detail.
+
+Add an explicit Table of Contents when the document's length or complexity makes
+navigation useful. Keep product navigation distinct from a repository source
+map. For a small repository, a concise Repository Structure section may be enough;
+repositories with multiple applications, packages, substantial configuration or
+nontrivial documentation need a root `INDEX.md`.
+
+## Installation and recovery
+
+Document the supported distribution and exact commands. Explain prerequisites,
+version selection, scope, expected output, integrity checks, update behavior,
+conflicts and rollback. Commands must match the host's current native interface
+and published artifacts. Treat downloads and archives as untrusted until their
+provenance and digests pass. Use isolated configuration for verification; never
+alter a real installation when a disposable one suffices.
+
+For agent plugins, distinguish the published release archive from any source
+checkout used by maintainers. Document the actual marketplace/catalog fetch
+behavior and cache paths: a marketplace may require access to a public source
+repository even when its plugin archive comes from a release. Do not claim source
+access isolation unless native controls enforce it. Preserve data during supported
+replacement and describe historical rollback only when the documented distribution
+path supports it; state recovery gaps plainly.
+
+## Configuration contract
+
+Document only configuration that exists in implementation or a supported native
+host contract. For each applicable setting, state:
+
+- its purpose and exact file or native settings entry point;
+- supported host/platform and scope;
+- required or optional status, type, accepted values and actual default;
+- precedence, merge behavior and reload/restart requirements;
+- a minimal working example and expected behavior;
+- common invalid-value, version and conflict failures with recovery; and
+- security and privacy implications.
+
+Present the minimum working configuration first. Separate alternative hosts and
+advanced settings into focused sections or guides. If the product needs no
+configuration, say so. Do not invent keys, expose credentials, or duplicate an
+authoritative schema. Link to its source and describe user-visible consequences.
+
+## Usage and technical depth
+
+Show practical examples that reflect supported behavior. Cover errors and
+recovery where they affect the user journey. Explain architecture only to the
+depth needed for a user's decision; keep module ownership, build internals and
+maintainer commands in the repository index or development guide.
+
+Support GUI and web applications, CLIs, SDKs, libraries, MCP servers, plugins
+and agent Skills. Choose examples and acceptance evidence appropriate to the
+product rather than forcing one format on every project.
+
+## Repository index
+
+A root `INDEX.md` is the canonical human-readable map when a repository has
+multiple apps/packages, meaningful configuration authorities or substantial
+documentation. For each important entry, show its path, responsibility and when
+to use it. Include product/docs entry points, major modules, configuration
+contracts, agent instructions, verification/build/release commands, security and
+recovery, contribution guidance and issue tracking where applicable.
+
+Link real paths and explain ownership boundaries. Keep the map selective; do not
+inventory every file, duplicate architecture documents, or create a parallel
+metadata registry. Link `INDEX.md` from both language READMEs and agent
+instructions. For smaller repositories, keep a concise Repository Structure
+section in the README instead.
+
+## Review and verification
+
+- Verify statements against implementation, native host behavior and the
+  published release selected by the task.
+- Check headings, anchors, relative links, images, code fences, tables and
+  expandable sections. Render on the target host when appearance or navigation
+  matters; inspect light and dark modes where applicable.
+- Execute documented commands in a disposable consumer environment, including
+  invalid configuration, version mismatch, installation conflict and recovery
+  cases relevant to the supported contract.
+- Check language mirrors for semantic equivalence and aligned runnable commands.
+- Verify index paths and responsibilities against the current repository.
+- Inspect the exact release package to ensure referenced static Skill resources
+  are included and resolvable without development-source access.
+- Report what the evidence proves, what remains unverified, and any skipped
+  checks. Do not claim product acceptance from source inspection or smoke tests.
+
+Keep scope proportional. Fix material inaccuracies and broken required journeys;
+leave confirmed nonblocking polish alone under the portable engineering policy.

@@ -123,14 +123,17 @@ path:
 bun add /absolute/path/rill-standard-<version>.tgz
 ```
 
-Import `StandardEvidenceSchema` and `OutcomeEvidenceSchema` from
-`@rill/standard`. They validate a generic candidate/evidence report with
-consumer-defined outcome names and project-native implementation details.
+Import `StandardEvidenceSchema`, `OutcomeEvidenceSchema`,
+`DocumentationContractSchema`, `CommitPolicySchema`, `DeliveryMetricsSchema` and
+`StandardContractSchema` from `@rill/standard`. The release also exports
+`commitlintConfig`, the default Conventional Commits policy with required
+non-empty `Why:` and `How:` body sections. Consumers connect it to their native
+commit hook and hosted CI.
 
-The package deliberately does not export a required tool inventory, language
-switches, package-manager constraints or fixed consumer schema constants. A
-consumer agent discovers the repository's actual stack and configured tools,
-then maps the mandatory outcomes in
+The package does not prescribe one language, package manager, formatter or CI
+provider. It does distribute the commit policy, documentation contract and
+delivery metrics shape. A consumer agent discovers the repository's actual stack
+and configured tools, then maps the mandatory outcomes in
 [Engineering Standard](../../docs/engineering-standard.md) to native project
 commands, hooks and hosted CI. Rill's own toolchain pins apply only to the
 Rill
