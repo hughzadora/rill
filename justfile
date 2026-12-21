@@ -23,7 +23,7 @@ pins: build
     bun toolchain/check-pins.ts
 
 [positional-arguments]
-commits base head:
+commits base head: build
     bun --bun run commitlint --from "$1" --to "$2" --verbose
 
 check: toolchain workflow-lint action-pins build pins metadata-check release-versions lint shell secrets editorconfig format-check typecheck architecture deadcode markdown spelling toml python test semgrep plugin-validate
