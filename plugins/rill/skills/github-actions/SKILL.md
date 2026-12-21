@@ -10,6 +10,8 @@ description: >-
   non-GitHub CI providers.
 ---
 
+# GitHub Actions Engineering
+
 ## Environment discovery
 
 Before choosing commands, inspect the current session's available native tools,
@@ -24,8 +26,6 @@ configured capability already exists. Discover once and reuse the findings.
 Rill maintainer-only runtime, version and release credential constraints live
 in the Rill repository's root project instructions. Never transfer them into a
 consumer project.
-
-# GitHub Actions Engineering
 
 Follow the global Rill Core Principles: concise structured Owner
 communication, native structured decision UI, autonomous execution, bounded
