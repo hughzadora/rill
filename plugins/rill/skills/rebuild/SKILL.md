@@ -5,8 +5,11 @@ description: Replace a subsystem only when approved, with a verified fallback ta
 
 # Rebuild
 
-Use only for a replacement approved in the owning issue. Clear, rewrite,
-migrate callers and remove obsolete references in **one isolated candidate**.
+Use only for a replacement approved in the owning issue. Rill Standard is a
+mandatory rebuild contract, not an optional add-on. Before Phase 1, load the
+consumer project's Engineering Standard and map every applicable outcome to an
+actual mechanism and evidence record. Clear, rewrite, migrate callers and
+remove obsolete references in **one isolated candidate**.
 These phases are local checkpoints, not separate deliveries. Never publish a
 broken intermediate `main`. Consumers use only their own project and installed
 release artifacts, never Rill development sources or marketplace caches.
@@ -14,6 +17,18 @@ release artifacts, never Rill development sources or marketplace caches.
 Preserve public compatibility unless a breaking change, migration and recovery
 are explicitly approved. Stop for destructive migration; a code tag cannot
 restore data. Do not infer authorization from this Skill.
+
+## Mandatory Standard gate
+
+Before creating the fallback checkpoint, write a rebuild evidence matrix with
+one row for every applicable Standard outcome. Each row must identify the
+required result, the consumer-native enforcement mechanism, the exact evidence
+source and one of `PASS`, `BLOCKED` or `UNVERIFIED`. `BLOCKED` and `UNVERIFIED`
+are not acceptance. Do not continue to landing or publication while either
+status remains for an applicable outcome. The `@rill/standard` package may
+record report shape, but it does not replace the consumer's gates or prove
+enforcement. A solo agent owns this gate without requiring Architect
+availability or routine Owner confirmation.
 
 ## Phase 1: pin the fallback
 
@@ -58,9 +73,9 @@ selecting old behavior. Retain a temporary compatibility mechanism only if the
 owning issue explicitly requires it and records its removal condition. If the
 plan conflicts with a required contract, stop and report the conflict.
 
-Verify the final search, required gates and independent review on the exact
-candidate before landing. Record retired paths, caller migration, candidate
-SHA,
+Verify the final search, the completed Standard evidence matrix, required
+gates and independent review on the exact candidate before landing. Record
+retired paths, caller migration, candidate SHA,
 results and limitations in the owning issue or PR. Skipped checks are not
 passes.
 
