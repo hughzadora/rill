@@ -1,34 +1,72 @@
 ---
 name: rebuild
-description: Replace an approved subsystem with verified recovery.
+description: Replace a subsystem only when approved, with a verified fallback tag, rewrite and caller migration in one isolated candidate.
 ---
 
 # Rebuild
 
-Use only when the owning Issue authorizes replacement. Read its complete
-body/comments and linked PR evidence. Preserve data and unrelated work. Define
-observable behavior, migration, recovery and compatibility before destructive
-code removal.
+Use only for a replacement approved in the owning issue. Clear, rewrite,
+migrate callers and remove obsolete references in **one isolated candidate**.
+These phases are local checkpoints, not separate deliveries. Never publish a
+broken intermediate `main`. Consumers use only their own project and installed
+release artifacts, never Rill development sources or marketplace caches.
 
-1. Verify repository, branch, exact fallback commit/tag and recovery
-   procedure. A Git tag cannot restore migrated data.
-2. Inventory callers, public contracts, tests, configuration and obsolete
-   references.
-3. Replace the subsystem and migrate callers in one isolated candidate; do not
-   land broken intermediate states.
-4. Remove obsolete implementation/configuration/references unless the owning
-   contract explicitly requires temporary compatibility.
-5. Run all mandatory quality gates and relevant end-to-end/failure/recovery
-   tests. Inspect final diff and exact SHA.
-6. Deliver through a PR; do not push directly to default. Merge method follows
-   actual repository capability and authorization. Rulesets/Auto-merge are
-   optional.
+Preserve public compatibility unless a breaking change, migration and recovery
+are explicitly approved. Stop for destructive migration; a code tag cannot
+restore data. Do not infer authorization from this Skill.
 
-Failure discipline: each retry must test a new hypothesis. After two
-unsuccessful same-cause attempts, stop that path, reassess and choose another
-approach or document the blocker. Continue independent work. Never bypass data
-safeguards or mandatory gates.
+## Phase 1: pin the fallback
 
-Report exact fallback, candidate SHA, caller migration, verification,
-limitations and recovery instructions. Do not declare rebuild complete until
-the accepted replacement is actually delivered.
+Before deleting anything, confirm the owning project's tag and recovery
+policy,
+remote and authorization. For example, with an approved name and remote:
+
+- Create an annotated tag on the exact commit being replaced:
+  `git tag -a fallback/<area>-<YYYY-MM-DD> <sha> -m "<what it preserves>"`,
+  then push it with `git push origin <tag>`.
+  Verify from a fresh clone of that project that `git rev-parse <tag>^{commit}`
+  resolves to the old SHA. Record the tag, SHA and recovery command in the
+  owning issue, for example `git switch -c recovery/<area> <tag>`.
+
+Stop on missing authorization, denied push or failed recovery checkpoint.
+Never move an existing tag or bypass a denial.
+
+## Phase 2: clear the old state
+
+Identify and record all callers before removal. Delete the old
+implementation,
+tests tied to its internals, obsolete configuration and documentation.
+Retain
+behavioral requirements and coverage.
+
+- Do not keep a reference copy in the tree. Consult the verified fallback with
+  `git show <tag>:<path>` when needed.
+
+## Phase 3: rewrite against the plan
+
+- Implement the approved architecture and acceptance criteria. The old code
+  constrains behavior, threats and outcomes, not internal structure or names.
+- Migrate every caller and test observable contracts, including failure and
+  recovery. Verify the tests detect broken behavior.
+
+## Phase 4: remove every obsolete reference
+
+Search the project for retired paths, symbols, flags, configuration keys and
+references in documentation. Remove them in the same candidate. No duplicate
+implementations, wrappers, shims, aliases, deprecated entry points or flags
+selecting old behavior. Retain a temporary compatibility mechanism only if the
+owning issue explicitly requires it and records its removal condition. If the
+plan conflicts with a required contract, stop and report the conflict.
+
+Verify the final search, required gates and independent review on the exact
+candidate before landing. Record retired paths, caller migration, candidate
+SHA,
+results and limitations in the owning issue or PR. Skipped checks are not
+passes.
+
+## Recovery
+
+Before landing, stop the candidate and use the verified recovery path if
+needed. Preserve unrelated work. After landing, branch from current `main` and
+use the fallback as a reference for a normal protected corrective PR with
+required checks and review. Never reset `main`. Record the reason and outcome.

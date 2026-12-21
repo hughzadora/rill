@@ -12,6 +12,21 @@ description: >-
 
 # GitHub Actions Engineering
 
+## Environment discovery
+
+Before choosing commands, inspect the current session's available native tools,
+MCPs and permissions, then inspect the repository's manifests, lockfiles,
+scripts, workflow files, installed validators and existing CI gates. Use the
+most efficient project-native capabilities that are actually available and
+correctly scoped. Tool names and commands in examples are not a universal
+consumer toolchain. Do not require a fixed binary/MCP list, package manager,
+runner or CI provider, and do not install a replacement when an adequate
+configured capability already exists. Discover once and reuse the findings.
+
+Rill maintainer-only runtime, version and release credential constraints live
+in the Rill repository's root project instructions. Never transfer them into a
+consumer project.
+
 Follow the global Rill Core Principles: concise structured Owner
 communication, native structured decision UI, autonomous execution, bounded
 failure recovery and verified delivery. Never interrupt routine work with

@@ -30,7 +30,7 @@
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Adapted as plugins/rill/skills/brainstorming from the pinned upstream workflow. Rill preserves intent discovery, project reconnaissance, viable approach comparison, design capture when warranted, builder check, and visual support, while using Claude Code's native Owner decision interface only for unresolved material decisions. Routine choices proceed autonomously; no fixed option count or mandatory builder-check stage is imposed.",
+      "purpose": "Adapted as plugins/rill/skills/brainstorming from the pinned upstream workflow. The full upstream section structure and method are retained; only Owner interaction is routed through AskUserQuestion, design output follows Rill's Issue/PR and project documentation ownership, and builder review is optional under Rill's solo-agent policy.",
       "source": {
         "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
         "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
@@ -70,7 +70,7 @@
       "category": "skill",
       "relation": "adapted",
       "status": "active",
-      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested plan stress-testing. It preserves the upstream design tree, rounds, dependency-aware frontier, and fact-finding; only unresolved material Owner decisions use Claude Code's native selection interface, with viable alternatives and consequences. Routine branches are resolved by the agent without confirmation.",
+      "purpose": "Adapted as plugins/rill/skills/grilling for user-requested stress-testing. The full upstream design tree, rounds, dependency-aware frontier, recommendation and fact/decision separation are retained; Owner decisions use AskUserQuestion and facts are discovered by the primary agent, with subagents optional.",
       "source": {
         "url": "https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity",
         "revision": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
@@ -83,6 +83,26 @@
       "integration": ["plugins/rill/skills/grilling"],
       "version_source": "The reviewed source.revision in this register; Rill does not install or select a mattpocock/skills version.",
       "follow_up": "Update this entry and the notice when the adopted source, license, or integration changes. The skill is adapted; review upstream changes against Rill's user-requested invocation and native interaction policy before adopting them."
+    },
+    {
+      "id": "superpowers-writing-plans",
+      "name": "superpowers writing-plans",
+      "category": "skill",
+      "relation": "adapted",
+      "status": "active",
+      "purpose": "Adapted as plugins/rill/skills/writing-plans. Retains the complete upstream plan structure, file decomposition, task sizing, step granularity, test/verification steps and self-review. Durable output follows the consumer's existing docs conventions and Rill Issue/PR ownership; execution uses the Rill main Skill and native host capabilities.",
+      "source": {
+        "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans",
+        "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "retrieved": "2026-12-18"
+      },
+      "license": {
+        "spdx": "MIT",
+        "notice": "plugins/rill/skills/rill-heritage/references/superpowers-LICENSE"
+      },
+      "integration": ["plugins/rill/skills/writing-plans"],
+      "version_source": "The reviewed source.revision in this register; Rill does not install or select a superpowers version.",
+      "follow_up": "Review upstream changes against Rill's native structured interaction, solo-agent completeness and Issue/PR record ownership before adopting them."
     }
   ]
 }

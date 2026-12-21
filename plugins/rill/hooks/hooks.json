@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/await-agent-work.sh\"",
+            "timeout": 1,
+            "onFailure": "continue",
+            "shell": "bash"
+          }
+        ]
+      }
+    ]
+  }
+}

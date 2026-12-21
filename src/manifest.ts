@@ -83,11 +83,7 @@ export function readProject(root: string) {
   function apiPins() {
     if (!app.features.api) return;
     const deps = apiPackageManifestSchema.parse(readJson(root, manifests.api)).dependencies;
-    const standardDeps = standardPackageManifestSchema.parse(
-      readJson(root, manifests.standard),
-    ).dependencies;
     return {
-      standardZod: standardDeps.zod,
       zod: deps.zod,
       hono: deps.hono,
       openapi: deps["@hono/zod-openapi"],

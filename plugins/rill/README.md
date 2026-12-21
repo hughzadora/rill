@@ -1,6 +1,7 @@
 # Rill plugin
 
-Rill provides portable engineering Skills for Claude Code and Codex. Both hosts
+Rill provides portable engineering Skills for Claude Code and Codex. Both
+hosts
 use one GitHub repository Marketplace catalog and one maintained Skills tree:
 `.claude-plugin/marketplace.json` points to `./plugins/rill`. Claude resolves
 `.claude-plugin/plugin.json`; Codex resolves `.codex-plugin/plugin.json` from
@@ -10,7 +11,8 @@ The root `package.json` and its Zod schema own product identity, publisher,
 descriptions, homepage, repository, license, discovery keywords, icon and
 shared capabilities. Claude Code's directory listing fields and Codex's
 `interface` presentation fields are generated from that source where each host
-supports them. Host manifests and Marketplace entries are generated projections.
+supports them. Host manifests and Marketplace entries are generated
+projections.
 Both Claude and Codex require the same manifest version,
 derived from the immutable first-parent release sequence. Workspace Admin
 requires the Codex version even though the local Codex CLI accepts it as
@@ -26,7 +28,8 @@ isolation.
 
 ## Install in Claude Code
 
-From the trusted installer context, add the shared GitHub repository Marketplace
+From the trusted installer context, add the shared GitHub repository
+Marketplace
 and install Rill:
 
 ```sh
@@ -68,8 +71,9 @@ administrator imports the shared catalog once:
 After a repository update is merged, open **Admin → Plugins → Marketplaces**,
 select Rill and choose **Sync now**. Review the sync report and confirm the
 imported version. Automatic daily sync may also be available in the workspace.
-Members use Rill only through the workspace-managed plugin entry. Do not create
-a second Codex Marketplace catalog, use `codex plugin marketplace add`, install
+Members use Rill only through the workspace-managed plugin entry. Do not
+create
+a second Codex Marketplace catalog, use `codex plugin marketplace add`, install
 from a checkout or copy files into a Codex cache as a consumer route.
 
 A repository merge does not prove that the workspace imported or synced Rill.
@@ -98,8 +102,10 @@ permissions, run a project's CI or replace the project's own acceptance rules.
 
 ## Configure Standard
 
-There is no Rill-specific consumer settings file or required setup step. Claude
-Code controls its plugin scope and permissions; OpenAI Workspace Admin controls
+There is no Rill-specific consumer settings file or required setup step.
+Claude
+Code controls its plugin scope and permissions; OpenAI Workspace Admin
+controls
 Codex availability and role access.
 
 For a consuming Bun project, install the exact Standard package from an
@@ -110,20 +116,30 @@ version:
 https://github.com/hughzadora/rill/releases/download/<release-tag>/rill-standard-<version>.tgz
 ```
 
-For a disposable or offline check, use the downloaded archive by absolute path:
+For a disposable or offline check, use the downloaded archive by absolute
+path:
 
 ```sh
 bun add /absolute/path/rill-standard-<version>.tgz
 ```
 
-Import `mandatoryTools` and `ToolchainSchema` from `@rill/standard`. The schema
-accepts `tools` (string array), `compiledDistribution` (boolean) and
-`pythonSource` (boolean). It requires all mandatory tools, plus `tsdown` for
-compiled distributions and `ruff` when Python sources exist; `mise` and unknown
-fields are rejected. `safeParse` validates a declaration only. It does not
-inspect installed executables or prove that commands and CI gates are effective.
-Each project owns native configuration, real commands and positive, negative,
-recovery and CI checks. Standard adds no templates or gate runner.
+Import `StandardEvidenceSchema` and `OutcomeEvidenceSchema` from
+`@rill/standard`. They validate a generic candidate/evidence report with
+consumer-defined outcome names and project-native implementation details.
+
+The package deliberately does not export a required tool inventory, language
+switches, package-manager constraints or fixed consumer schema constants. A
+consumer agent discovers the repository's actual stack and configured tools,
+then maps the mandatory outcomes in
+[Engineering Standard](../../docs/engineering-standard.md) to native project
+commands, hooks and hosted CI. Rill's own toolchain pins apply only to the
+Rill
+repository.
+
+The evidence schema validates report shape only. It does not install tools,
+run
+checks, enforce CI or prove that evidence is genuine. The owning project's
+native gates and hosted CI remain the enforcement source.
 
 ## Release integrity and recovery
 
@@ -149,7 +165,9 @@ consumer session and report limits; never claim source isolation from prompts
 or installation caches.
 
 The optional Visual Companion is supported on Claude Code. It listens on
-`0.0.0.0`, makes no outbound requests and protects HTTP/WebSocket access with a
-per-session key in the URL. That URL is a bearer credential: share it only with
+`0.0.0.0`, makes no outbound requests and protects HTTP/WebSocket access with
+a
+per-session key in the URL. That URL is a bearer credential: share it only
+with
 an authorized viewer. See the
 [operation and security guide](skills/visual-companion/references/guide.md).

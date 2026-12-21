@@ -231,7 +231,6 @@ export const apiPackageManifestSchema = z.strictObject({
   scripts: z.record(z.string(), z.string()),
   dependencies: z.strictObject({
     "@hono/zod-openapi": text,
-    "@rill/standard": z.literal("workspace:*"),
     hono: text,
     zod: text,
   }),

@@ -1,30 +1,43 @@
 # Claude Code adapter
 
 Use the installed Rill plugin and Claude Code native Skills, tools, MCP,
-subagents, hooks, tasks and session controls. Do not create a parallel
+tasks,
+sessions, compaction, hooks and permission controls. Do not create a
+parallel
 runtime or orchestration layer.
-Treat Claude Code as an autonomous agentic development environment. Execute
-authorized work end-to-end; do not ask the Owner to supervise routine shell,
-Git, tests, commits, task-branch pushes, Issue/PR updates or CI recovery.
-Use `AskUserQuestion` for material Owner decisions. Never interrupt an active
-task with conversational Q&A, broad questionnaires or repeated
-confirmations. Pause only dependent work.
-Inspect the actual session's tools and permissions. Prefer scoped CodeSearch
-MCP for code retrieval when available; use `rg`/`fd` for precise local
-searches, `jq`/`yq` for structured data and `gh` for GitHub-native
-operations. Do not claim a tool was used unless the transcript/evidence
-shows it.
-Use native Hooks only for deterministic checks/reminders with low overhead. Do
-not add model-backed hooks to every tool call, custom loop monitors or
-session daemons.
-For repeated same-cause failure, classify and inspect evidence, change the
-hypothesis, and after two unsuccessful repair attempts stop that path and
-switch strategy/report a concrete blocker. Do not repeat unchanged commands
-or edits.
-Use PRs as the normal integration boundary; never push development directly to
-default. Auto-merge and Rulesets are optional; follow actual repository
-controls. Never bypass native permissions or required checks.
-Use independent review only when required by the owning Issue or material
-risk. Bind review and checks to the exact SHA.
-Keep local `gh act` Owner-opt-in. Use hosted CI as the hosted verification
-source.
+Execute authorized work autonomously through verified delivery. Do not ask
+the
+Owner to supervise routine commands, inspect logs, approve ordinary edits or
+confirm progress.
+
+- Use `AskUserQuestion` for material Owner decisions. Never interrupt active
+  work with conversational Q&A, open-ended questionnaires or repeated
+  confirmation. Bundle independent decisions and pause only dependent work.
+  Discover the current session's actual tools/MCPs and permissions. Inspect
+  the
+  consumer repository's manifests, lockfiles, scripts, CI, Git hooks and local
+  configuration to identify its existing capabilities. Choose tools based on
+  fit, speed, reliability and actual availability. Do not prescribe a fixed
+  binary/MCP list, assume a package manager, or force Rill's own stack on a
+  consumer. Discover once and reuse the findings.
+- Prefer Claude Code native task/session/compaction behavior. Use Hooks only
+  for narrow deterministic invariants with a material benefit. Never install a
+  broad PreToolUse hook, a blocking startup/prompt hook, a per-tool model
+  judge,
+  or a custom retry/workflow runtime. Generic bootstrap/reminder hooks must
+  fail open; only a precisely scoped safety invariant may block.
+- Classify failures and inspect evidence. Every retry must add evidence or
+  change a material hypothesis. After two unsuccessful same-cause repair
+  attempts, stop that path and switch strategy or report a concrete blocker.
+  Continue independent work and never weaken mandatory gates.
+- Use task branches and PRs as the normal integration boundary; never push
+  development directly to default. Auto-merge and Rulesets are optional.
+  Follow
+  actual repository controls and supported merge methods.
+- Apply the same mandatory engineering outcome floor in solo-agent and
+  multi-agent modes. Architect is optional. Independent review applies only
+  when required by the owning contract or material risk and must inspect the
+  exact SHA.
+- Never bypass native permissions, required checks or review. Do not claim
+  completion until actual deliverables, mandatory checks, acceptance evidence
+  and authoritative records are complete.

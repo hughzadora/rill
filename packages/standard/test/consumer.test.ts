@@ -71,14 +71,20 @@ test("clean builds produce identical archives and work outside the workspace", (
       join(root, "probe.ts"),
       `
       import * as standard from "@rill/standard";
-      import type { Toolchain } from "@rill/standard";
-      const toolchain: Toolchain = standard.ToolchainSchema.parse({
-        tools: [...standard.mandatoryTools],
-        compiledDistribution: false,
-        pythonSource: false,
+      import type { StandardEvidence } from "@rill/standard";
+      const report: StandardEvidence = standard.StandardEvidenceSchema.parse({
+        candidate: "consumer-sha",
+        outcomes: {
+          correctness: {
+            status: "verified",
+            implementation: "Consumer-native test suite",
+            verification: "Hosted CI",
+            evidence: ["run-123"],
+          },
+        },
       });
-      if (Object.keys(standard).sort().join() !== "ToolchainSchema,mandatoryTools") throw Error("unexpected exports");
-      if (toolchain.tools.length !== standard.mandatoryTools.length) throw Error("invalid toolchain");
+      if (Object.keys(standard).sort().join() !== "OutcomeEvidenceSchema,StandardEvidenceSchema") throw Error("unexpected exports");
+      if (report.outcomes.correctness.status !== "verified") throw Error("invalid evidence");
     `,
     );
     bun(root, "probe.ts");

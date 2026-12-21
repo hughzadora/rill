@@ -53,6 +53,37 @@ Preserve product quality, clear UX, accessibility, security, privacy,
 reliability and recoverability. Prefer the simplest maintainable design and
 mature upstream capabilities.
 
+## Upstream Skill fidelity
+
+- Preserve the complete structure and method of pinned upstream Skills. Do not
+  shrink them into summaries or remove decision sequences, examples, red flags
+  or hard gates to reduce line count.
+- Adapt only the Owner interaction channel, Rill Issue/PR and documentation
+  output ownership, and explicit Rill policy conflicts. Record intentional
+  deviations with source revision and reason in the heritage register and
+  Skill adaptation record. Restore accidental omissions.
+
+## Hooks
+
+- Hooks are narrow deterministic control points, not a runtime. Avoid blocking
+  startup/prompt hooks, broad per-tool hooks and model-backed judges.
+- Bootstrap/reminder hooks fail open. Block only explicit safety or native
+  lifecycle invariants with objectively available state. Use short timeouts and
+  test allow/block paths, malformed input and missing dependencies.
+- Project-native Git hooks and hosted CI enforce project-specific quality
+  outcomes; Claude Code Hooks do not prove product correctness or acceptance.
+
+## Standard and environment discovery
+
+- Rill Standard defines mandatory engineering outcomes, not a fixed consumer
+  toolchain. Consumers map outcomes to their own native tools, scripts, hooks
+  and hosted CI. Never force Rill's repository toolchain on a consumer.
+- Discover current host tools/MCPs and permissions, then inspect the assigned
+  repository's manifests, lockfiles, scripts, CI and Git hooks. Use configured
+  capabilities when they materially improve speed or reliability. Do not
+  prescribe a fixed binary/MCP/language/package-manager list or schema of
+  approved consumer technologies. Discover once and reuse findings.
+
 ## Execution
 
 Read the complete authoritative task and relevant current state before acting.
@@ -65,12 +96,15 @@ when authorized; do not assume every repository/plan exposes every feature.
 Pure-agent, solo-agent and multi-agent modes must all complete the same
 lifecycle and meet the same mandatory quality floor. Use Architect only when
 its decision value exceeds coordination/model cost.
-Use available tools deliberately. Prefer CodeSearch MCP for repository-wide
-semantic/code retrieval when available and correctly scoped; use `rg`/`fd`
-for exact local searches, structured tools for structured data,
-project-native commands for checks, and `gh` for GitHub-native operations.
-Discover actual tool availability once; do not repeatedly rediscover it or
-silently ignore useful configured tools.
+Discover the current session's actual tools/MCPs and permissions, then inspect
+the consumer repository's manifests, lockfiles, scripts, CI, Git hooks and
+local
+configuration to identify its existing capabilities. Choose tools based on
+fit, speed, reliability and actual availability. Use configured capabilities
+when they materially improve the work. Do not prescribe a fixed binary/MCP
+list, assume a package manager, or force Rill's own stack on a consumer.
+Discover once and reuse the findings; do not repeatedly inventory the same
+environment or ignore useful configured tools.
 Plan proportionally. Resolve routine technical choices independently. Ask only
 for product intent, material contract changes, exceptional risk, paid spend,
 protected settings, credentials, production/live operations, destructive

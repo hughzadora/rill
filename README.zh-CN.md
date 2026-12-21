@@ -94,12 +94,16 @@ Rill 不需要消费者专用配置文件或额外初始化。通过宿主原生
 Claude Code 控制自身插件范围和权限；Codex 的可用性、安装策略及角色访问由
 OpenAI Workspace Admin 控制。
 
-`@rill/standard` 导出 `mandatoryTools` 和 `ToolchainSchema`。Schema 检查包含
-`tools`（非空字符串数组）、`compiledDistribution`（布尔值）和 `pythonSource`
-（布尔值）的声明。它要求已发布的必需工具名；编译分发需要 `tsdown`，Python
-源码需要 `ruff`；并拒绝 `mise` 和未知字段。但这只验证声明，不会安装可执行文件，
-也不能证明项目命令和 CI 实际执行了这些门禁。详见[发布指南](plugins/rill/README.md#configure-standard)
-和权威的 [Standard 实现](packages/standard/src/index.ts)。
+Rill Standard 强制的是工程质量结果，不是统一工具链。每个消费者都必须保持相同的
+质量底线，但应主动发现自己的语言、运行时、包管理器、已配置工具、脚本、Hooks 和
+Hosted CI，并优先使用项目已有的成熟原生能力。不得强制安装 Rill 的固定工具清单，
+也不得把 Rill 自身技术栈复制到其他产品。
+
+`@rill/standard` 导出 `StandardEvidenceSchema` 和 `OutcomeEvidenceSchema`，用于验证候选
+版本的通用质量结果与证据记录结构。它不决定哪些结果适用、不安装工具、不运行门禁，
+也不证明 CI 实际执行。权威质量要求见 [Engineering Standard](docs/engineering-standard.md)，
+Schema 实现见 [packages/standard](packages/standard/src/index.ts)。发布方式见
+[Standard 发布指南](plugins/rill/README.md#configure-standard)。
 
 维护者运行私有 metadata API 时，进程从环境变量 `PORT` 读取端口，默认值为
 `3000`。端口必须可解析为整数。服务监听 `0.0.0.0`，并使用选定的私有网络地址
@@ -158,5 +162,6 @@ Skill 可以使用宿主提供的工具。哪些操作需要审批，由 Claude 
 
 Rill 采用 [MIT 许可证](LICENSE)分发；插件有自己的[许可证](plugins/rill/LICENSE)。
 改编的上游指导及其许可证声明列于[出处登记表](plugins/rill/skills/rill-heritage/references/register.json)。
-请通过 [GitHub 私密漏洞报告](https://github.com/hughzadora/rill/security/advisories/new)
+请通过 [GitHub
+私密漏洞报告](https://github.com/hughzadora/rill/security/advisories/new)
 提交漏洞。

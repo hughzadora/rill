@@ -1,13 +1,16 @@
 # Rill
 
 <p align="center">
-  <img src="plugins/rill/.claude-plugin/icon.png" width="80" height="80" alt="Rill logo" />
+  <img src="plugins/rill/.claude-plugin/icon.png" width="80" height="80"
+  alt="Rill logo" />
 </p>
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![ci](https://img.shields.io/github/actions/workflow/status/hughzadora/rill/ci.yml)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
-[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
-[![Codex plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
+[![Claude Code
+plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
+[![Codex
+plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -56,12 +59,14 @@ load their native manifest and the same seven Skills from that source.
 - **Codex:** a workspace administrator imports the same repository Marketplace
   in [OpenAI Admin Console](https://admin.openai.com/workspace), using Source
   `https://github.com/hughzadora/rill`, Path `.claude-plugin`, Branch `main`.
-  The admin reviews the import, configures workspace access and uses **Sync now**
+  The admin reviews the import, configures workspace access and uses **Sync
+  now**
   after repository updates.
 
 The immutable GitHub Release remains the versioned snapshot, provenance record
 and Standard package distribution; it is not the Marketplace plugin source.
-A repository merge alone does not prove workspace import or member availability.
+A repository merge alone does not prove workspace import or member
+availability.
 Local Marketplace directories, source checkouts, direct archive installs and
 manual cache copies are not consumer installation routes. See the
 [plugin install guide](plugins/rill/README.md).
@@ -78,7 +83,8 @@ In Codex, start a new conversation after the workspace plugin is installed and
 ask Codex to use the Rill engineering Skill for a bounded change.
 
 The Skill reads the consuming project's instructions. Here, “this repository”
-means the project where the Skill is running. Start with a clear, bounded task;
+means the project where the Skill is running. Start with a clear, bounded
+task;
 the Skill should identify its relevant check and report the actual result.
 
 ## Capabilities
@@ -90,7 +96,7 @@ the Skill should identify its relevant check and report the actual result.
 - **Plan critique — `/rill:grilling`:** stress-test a plan when requested.
 - **Subsystem replacement — `/rill:rebuild`:** follow an approved rebuild with
   a recovery point and removal of obsolete paths.
-- **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
+  **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
   optimize and verify workflows, reusable workflows, custom actions, runners,
   releases, artifacts, caches and CI-minute budgets. Local `gh act` simulation
   is strictly opt-in and runs only when the Owner explicitly requests it.
@@ -98,48 +104,69 @@ the Skill should identify its relevant check and report the actual result.
   diagrams to an authorized browser. This Claude Code feature binds to all
   interfaces; its keyed URL is a bearer credential and the host network must
   permit the intended route. See the
-  [operation and security guide](plugins/rill/skills/visual-companion/references/guide.md).
+  [operation and security
+  guide](plugins/rill/skills/visual-companion/references/guide.md).
 
-Focused Skills are optional and load only when relevant. They do not change host
+Focused Skills are optional and load only when relevant. They do not change
+host
 permissions or project rules. Visual Companion remains a Claude Code-specific
 capability.
 
 ## Configuration
 
-Rill has no consumer-specific configuration file or required setup step. Install
-and enable it through the host's native marketplace controls. Claude Code controls
+Rill has no consumer-specific configuration file or required setup step.
+Install
+and enable it through the host's native marketplace controls. Claude Code
+controls
 its plugin scope and permissions; OpenAI Workspace Admin controls Codex
-availability, installation policy and role access. No Rill consumer configuration
+availability, installation policy and role access. No Rill consumer
+configuration
 key, default or precedence rule is added.
 
-For maintainers running the private metadata API, the process reads `PORT` from
-the environment: an integer-compatible port value, default `3000`. It listens on
+For maintainers running the private metadata API, the process reads `PORT`
+from
+the environment: an integer-compatible port value, default `3000`. It
+listens on
 `0.0.0.0` and prints a client URL using the selected private network address.
-The host firewall and route must permit the intended client. Stop the process and
-correct `PORT` or network access before retrying if startup or reachability fails.
+The host firewall and route must permit the intended client. Stop the process
+and
+correct `PORT` or network access before retrying if startup or reachability
+fails.
 This is a maintainer operation, not consumer plugin configuration.
 
-`@rill/standard` exports `mandatoryTools` and `ToolchainSchema`. The schema
-checks a declaration with `tools` (an array of non-empty strings),
-`compiledDistribution` (boolean), and `pythonSource` (boolean). It requires the
-published mandatory tool names, `tsdown` for compiled distributions, and `ruff`
-for Python sources; it rejects `mise` and unknown fields. This validates a
-declaration only. It does not install executables or prove that a project's
-commands and CI enforce the contract. See the
-[release guide](plugins/rill/README.md#configure-standard) and the authoritative
-[Standard implementation](packages/standard/src/index.ts).
+Rill Standard defines mandatory engineering outcomes, not a universal
+toolchain.
+Every consumer preserves the required quality floor while discovering its own
+language, runtime, package manager, configured tools, scripts, hooks and
+hosted
+CI. Use mature native capabilities already available in that project; do not
+install a fixed Rill binary list or copy Rill's own stack into another
+product.
+
+`@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
+They validate the generic shape of a candidate's outcome/evidence report. They
+do not decide which outcomes apply, install tools, run gates or prove CI
+execution. The authoritative outcome contract is
+[Engineering Standard](docs/engineering-standard.md); the schema
+implementation
+is [Standard evidence schema](packages/standard/src/index.ts). See the
+[release guide](plugins/rill/README.md#configure-standard).
 
 Projects own their configuration, actual commands, gates and recovery tests.
-Rill does not prescribe one CI provider or introduce duplicate policy settings.
+Rill does not prescribe one CI provider or introduce duplicate policy
+settings.
 
 ## Security and limits
 
 A trusted maintainer provisions the GitHub marketplace catalog and published
-assets outside consumer agent sessions. Claude Code fetches and caches the public
-catalog from Rill's GitHub repository. Consumer agent sessions must never read,
+assets outside consumer agent sessions. Claude Code fetches and caches the
+public
+catalog from Rill's GitHub repository. Consumer agent sessions must never
+read,
 clone, search or depend on Rill's development repository or checkout/cache,
 including through MCP or semantic search. Verify effective native controls in
-actual consumer sessions; the install cache alone does not prove runtime isolation.
+actual consumer sessions; the install cache alone does not prove runtime
+isolation.
 The public repository remains remotely readable.
 
 Each host remains responsible for permissions and model connections. Treat
@@ -194,7 +221,8 @@ commands, negative tests, recovery checks and CI.
 
 ### Where should maintainers look?
 
-Use the canonical [repository index](INDEX.md) for module ownership, configuration
+Use the canonical [repository index](INDEX.md) for module ownership,
+configuration
 authorities, verification and release entry points.
 
 ## License and attribution
@@ -202,6 +230,8 @@ authorities, verification and release entry points.
 Rill is distributed under the [MIT License](LICENSE); the plugin has its own
 [license](plugins/rill/LICENSE). Adapted upstream guidance and license notices
 are listed in the
-[attribution register](plugins/rill/skills/rill-heritage/references/register.json).
+[attribution
+register](plugins/rill/skills/rill-heritage/references/register.json).
 Report vulnerabilities through
-[GitHub private vulnerability reporting](https://github.com/hughzadora/rill/security/advisories/new).
+[GitHub private vulnerability
+reporting](https://github.com/hughzadora/rill/security/advisories/new).
