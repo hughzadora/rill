@@ -1,16 +1,14 @@
 # Rill Engineering Standard
 
-Rill Standard defines mandatory engineering outcomes for every Rill-driven
-consumer and rebuild. It does not mandate one
-language, framework, runtime, package manager, CLI, test runner, schema
-library,
-CI provider or fixed list of binaries.
+Rill Standard defines mandatory engineering outcomes and the inherited
+Owner-selected core toolchain for every Rill-driven consumer and rebuild.
+Product technology and additional tools remain project-specific; applicable
+core tool identities cannot be substituted.
 
 Every Rill-driven consumer must preserve the same quality floor. The consumer
-owns its architecture, UX, configuration, toolchain and lifecycle. The agent
-must discover the actual project and host environment, then select mature,
-maintained and already-configured capabilities that efficiently enforce the
-required outcomes.
+owns its architecture, UX, configuration, additional tools and
+lifecycle. Discover its actual environment and inherit the applicable Rill
+core, then extend it with mature native capabilities for additional outcomes.
 
 ## Mandatory outcomes
 
@@ -37,12 +35,11 @@ that do not violate a required outcome are nonblocking.
 Before choosing tools, the agent inspects only the evidence relevant to the
 task:
 
-Current host capabilities and permissions, including available native
-tools,
-MCPs, shell commands and browser/desktop capabilities.
-Project manifests, lockfiles, language/build configuration, package
-scripts,
-existing tests, lint/type/security configuration and Git hooks.
+1. Current host capabilities and permissions, including available native
+   tools, MCPs, shell commands and browser/desktop capabilities.
+
+2. Project manifests, lockfiles, language/build configuration, package
+   scripts, existing tests, lint/type/security configuration and Git hooks.
 
 3. CI workflows, release configuration, repository protections and existing
    quality gates.
@@ -53,14 +50,52 @@ existing tests, lint/type/security configuration and Git hooks.
 The agent then maps each applicable outcome to the project's actual
 mechanisms.
 Use configured capabilities when they materially improve speed, precision or
-reliability. Prefer existing native and upstream solutions. Do not install a
-second tool that duplicates an adequate existing capability. Do not repeat a
+reliability. Prefer existing native and upstream solutions. Do not add
+redundant tools beyond the applicable inherited core. Do not repeat a
 full environment inventory once the relevant facts are known.
 
-No fixed binary/MCP/package-manager list is required by Rill. A tool name in
-an
-example, maintainer repository, Skill or report is not a consumer requirement.
-Rill's own pinned toolchain is authoritative only inside the Rill repository.
+## Inherited core toolchain
+
+The Owner-selected core is mandatory; a consumer must not replace an
+applicable selected tool with an equivalent alternative. The installed release
+ships the exact native-source-derived
+[core contract](../packages/standard/core-toolchain.json). Common tools are
+required in every Rill-driven repository. Applicable profiles add the tools
+used by Rill for JavaScript, TypeScript, JavaScript packages and workspaces,
+Python, Shell, TOML and GitHub Actions. Derive profile applicability from
+actual manifests, tracked files, build and release contracts; do not omit a
+profile to avoid a gate. TypeScript and JavaScript package/workspace profiles
+also inherit JavaScript.
+
+Bun is the required default JavaScript/TypeScript runtime, package manager
+and script runner: pin Bun, maintain its lockfile and use Bun scripts in
+local hooks and CI. Node.js/npm/pnpm/Yarn are not replacements. A product
+target or upstream action may require a Node runtime as an extension. Rill's
+own product libraries, host-specific validation and test fixtures are not
+universal consumer framework dependencies. A required upstream engineering
+tool may
+use its supported runtime as a narrow, explicitly documented compatibility
+extension, never as the consumer default. Rill currently uses Node only to
+host dependency-cruiser because Bun 1.5.0 does not exit after its report.
+Additional tools are allowed when they cover project needs without displacing
+applicable core roles.
+
+Default versions come from the installed release and its native pin sources.
+At release preparation, audit authoritative upstream stable versions; update
+actual Rill pins and locked dependencies together. Do not publish prerelease
+core pins or hand-edit the generated contract.
+A compatible same-tool version override must be explicitly recorded and
+authorized in the owning contract with verification; never silently switch
+tools or relax checks. The installed Standard's `checkCoreToolchain` validates
+declared pins and applicable profiles; an independent native check verifies
+actual executable versions, frozen dependencies, hooks, CI and enforcement.
+JavaScript profiles declare the `javascript` roles (runtime, package manager,
+script runner) as Bun; verify these in manifests, lockfiles, scripts and CI.
+Pass independently discovered applicable profiles and externally approved
+same-tool version overrides separately to the gate.
+Record a local PASS `core-toolchain` outcome with observed native evidence;
+draft transport may not defer it. A declaration cannot prove installation,
+execution or applicability. Preserve the same core in local and hosted gates.
 
 ## Enforcement and evidence
 
@@ -78,10 +113,11 @@ Rill's own pinned toolchain is authoritative only inside the Rill repository.
 
 Rill's `@rill/standard` package provides a generic schema for recording outcome
 evidence. The Standard contract itself is mandatory for every Rill-driven
-consumer and rebuild. It validates report shape only. It does not choose the mandatory
-outcome set for a consumer, install tools, execute commands, enforce CI or
-prove
-evidence authenticity. The owning project's native gates and hosted CI remain
+consumer and rebuild. It validates report shape, selected core pin coverage
+and deterministic
+comparisons only. It does not choose product-specific outcomes, install tools,
+execute commands, enforce CI or prove evidence authenticity. The owning
+project's native gates and hosted CI remain
 authoritative.
 
 ## Project presentation and documentation contract

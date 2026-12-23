@@ -12,7 +12,20 @@ const host = manifests.host;
 const codexPlugin = manifests.codexPlugin;
 const market = manifests.marketplace;
 const standard = manifests.standard;
-const files = ["package.json", "plugin.json", host, codexPlugin, market, standard, "oxfmt.json"];
+const standardCore = "packages/standard/core-toolchain.json";
+const pluginCore = "plugins/rill/skills/rill/references/core-toolchain.json";
+const files = [
+  "package.json",
+  "plugin.json",
+  host,
+  codexPlugin,
+  market,
+  standard,
+  "oxfmt.json",
+  ".bun-version",
+  "toolchain/versions.json",
+  standardCore,
+];
 
 test("Rill exposes only immutable metadata and resolves versions by unit", () => {
   expect(Object.isFrozen(APP_SCHEMA.features)).toBe(true);
@@ -54,7 +67,7 @@ test("metadata sync derives every host manifest from the project schema and Git 
   const root = mkdtempSync(join(tmpdir(), "metadata-"));
   const at = (file: string) => join(root, file);
   const read = (file: string) => readFileSync(at(file), "utf8");
-  const snapshot = () => files.map(read);
+  const snapshot = () => [...files, pluginCore].map(read);
   const run = (mode: string) =>
     spawnSync(process.execPath, [resolve("scripts/metadata.ts"), mode], {
       cwd: root,
@@ -102,6 +115,20 @@ test("metadata sync derives every host manifest from the project schema and Git 
     expect(JSON.parse(read("plugin.json")).version).toBeUndefined();
     expect(JSON.parse(read(codexPlugin)).version).toBe("0.1.1");
     expect(JSON.parse(read(standard))).not.toHaveProperty("version");
+    expect(read(standardCore)).toBe(read(pluginCore));
+    const versions = JSON.parse(read("toolchain/versions.json"));
+    writeFileSync(at("toolchain/versions.json"), JSON.stringify({ ...versions, just: "99.0.0" }));
+    expect(run("check").stderr).toContain("metadata drift");
+    expect(run("sync").status).toBe(0);
+    expect(JSON.parse(read(standardCore)).common.just).toBe("99.0.0");
+    expect(read(standardCore)).toBe(read(pluginCore));
+    writeFileSync(
+      at("toolchain/versions.json"),
+      JSON.stringify({ ...versions, just: "99.0.0-rc.1" }),
+    );
+    expect(run("sync").stderr).toContain("Missing stable exact core tool pin: just");
+    writeFileSync(at("toolchain/versions.json"), JSON.stringify(versions));
+    expect(run("sync").status).toBe(0);
     const claude = JSON.parse(read(host));
     claude.version = "9.9.9";
     writeFileSync(at(host), JSON.stringify(claude));
@@ -156,7 +183,7 @@ test("metadata sync derives every host manifest from the project schema and Git 
   }
 });
 
-test("Rill's internal tool pins are independent of the consumer Standard", () => {
+test("Rill native pin verification does not depend on the exported consumer contract", () => {
   const source = readFileSync("toolchain/check-pins.ts", "utf8");
   expect(source).not.toContain("@rill/standard");
   expect(source).toContain("project.toolPins()");

@@ -6,17 +6,19 @@ description: Run Rill's complete, native-first workflow from authorized intake t
 # Rill
 
 Read the consuming project's instructions and the mandatory
-[engineering standard](references/engineering.md). The toolchain and command
-examples in Rill's maintainer documentation describe Rill itself, not a
-mandatory consumer stack. Load the current host adapter
+[engineering standard](references/engineering.md). Read the installed [core toolchain contract](references/core-toolchain.json).
+Inherit its common and applicable core tools; product frameworks and
+additional tools remain consumer-owned. Load the current host adapter
 when host-specific capabilities or permission behavior matter:
 [Claude Code](../../adapters/claude-code.md) or
 [Codex](../../adapters/codex.md). The consuming project's repository, contracts, tools, permissions and
 lifecycle are authoritative, while the Rill Standard outcome floor is
 mandatory for every Rill-driven task and rebuild. Discover the actual host
 tools/MCPs and project-native
-commands from the current session and repository; do not prescribe a fixed
-consumer tool list or require Rill's own stack. Never require a Rill source
+commands from the current session and repository; derive applicable core
+profiles and preserve tool identity, versions and native checks. Never
+substitute a selected core tool or force Rill's product libraries. Never
+require a Rill source
 checkout or development cache in a consumer session.
 
 ## Action Workflow

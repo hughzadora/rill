@@ -3,6 +3,7 @@ import {
   CommitPolicySchema,
   checkDeliveryGate,
   commitlintConfig,
+  coreToolchainContract,
   DocumentationContractSchema,
   OutcomeEvidenceSchema,
   StandardEvidenceSchema,
@@ -12,6 +13,7 @@ import {
 const evidence: StandardEvidence = {
   candidate: "a1b2c3d4",
   contract: {
+    coreToolchain: { profiles: [], pins: { ...coreToolchainContract.common } },
     commitPolicy: {
       style: "conventional-commits",
       configPath: "commitlint.config.mjs",
@@ -145,12 +147,16 @@ test("draft transport cannot certify acceptance or defer local failures", () => 
   const row = { ...evidence.outcomes.correctness, status: "PASS" };
   const report = {
     ...evidence,
-    outcomes: { local: row, "independent-review": { ...row, status: "UNVERIFIED" } },
+    outcomes: {
+      "core-toolchain": { ...row },
+      local: row,
+      "independent-review": { ...row, status: "UNVERIFIED" },
+    },
   };
   report.contract = structuredClone(evidence.contract);
   const totals = (report.contract.metrics.qualityChecks = {
-    required: 2,
-    passed: 1,
+    required: 3,
+    passed: 2,
     failed: 0,
     skipped: 1,
   });
@@ -166,9 +172,22 @@ test("draft transport cannot certify acceptance or defer local failures", () => 
   expect(() => checkDeliveryGate(report, required, "draft")).toThrow();
   row.status = "PASS";
   expect(() => checkDeliveryGate(report, required)).toThrow();
-  totals.passed = 2;
+  totals.passed = 3;
   totals.skipped = 0;
   expect(checkDeliveryGate(report, required).accepted).toBe(true);
+  expect(() => checkDeliveryGate(report, required, "acceptance", {}, ["typescript"])).toThrow(
+    "Missing inherited core tool",
+  );
+  const missingCoreOutcome = structuredClone(report);
+  delete (missingCoreOutcome.outcomes as Record<string, unknown>)["core-toolchain"];
+  expect(() => checkDeliveryGate(missingCoreOutcome, ["local"])).toThrow(
+    "Missing required outcomes",
+  );
+  const missingTool = structuredClone(report);
+  delete missingTool.contract.coreToolchain.pins.bun;
+  expect(() => checkDeliveryGate(missingTool, required, "draft")).toThrow(
+    "Missing inherited core tool",
+  );
   row.evidence = [];
   expect(() => checkDeliveryGate(report, required)).toThrow();
 });

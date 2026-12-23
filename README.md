@@ -18,7 +18,7 @@ plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hu
 > consuming project's rules, native tools and acceptance criteria.
 
 Rill is a portable Skill collection for Claude Code and Codex, plus
-`@rill/standard`, an outcome evidence and documentation contract, not a fixed toolchain.
+`@rill/standard`, an engineering outcome, core-toolchain and documentation contract.
 It guides engineering judgment; each host and project retain execution,
 configuration and quality-gate control.
 
@@ -139,18 +139,18 @@ correct `PORT` or network access before retrying if startup or reachability
 fails.
 This is a maintainer operation, not consumer plugin configuration.
 
-Rill Standard defines mandatory engineering outcomes, not a universal
-toolchain.
-Every consumer preserves the required quality floor while discovering its own
-language, runtime, package manager, configured tools, scripts, hooks and
-hosted
-CI. Use mature native capabilities already available in that project; do not
-install a fixed Rill binary list or copy Rill's own stack into another
-product.
+Rill Standard defines mandatory engineering outcomes and a released
+[core toolchain](packages/standard/core-toolchain.json). Every Rill-driven
+consumer inherits the common tools and profiles applicable to its actual
+project. Bun is the default JS/TS runtime and package manager. Additional
+project-native tools may extend, but not replace, selected core tools.
+Versions derive from Rill's native pins; local and hosted checks prove actual
+installation and enforcement. Rill's product frameworks are not mandatory.
 
 `@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
-They validate the generic shape of a candidate's outcome/evidence report. They
-do not decide which outcomes apply, install tools, run gates or prove CI
+They validate the generic shape of a candidate's outcome/evidence report.
+`checkCoreToolchain` also verifies selected core pin coverage. The package does
+not install tools, run gates, choose product-specific outcomes or prove CI
 execution. The authoritative outcome contract is
 [Engineering Standard](docs/engineering-standard.md); the schema
 implementation
@@ -191,7 +191,9 @@ delivery.
 ## Development
 
 This section is for Rill maintainers. On Linux x86-64, install the pinned
-workspace dependencies and run the required repository checks:
+workspace dependencies and run the required repository checks. Use the Bun,
+just and uv pins and the dependency-cruiser-only Node compatibility pin in
+[toolchain versions](toolchain/versions.json):
 
 ```sh
 just install

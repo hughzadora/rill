@@ -52,13 +52,11 @@ provenance record, not the Marketplace source.
 `@rill/standard` exports `StandardEvidenceSchema` and
 `OutcomeEvidenceSchema`. The schema validates a generic candidate/evidence
 record with open-ended outcome names and consumer-defined implementation and
-verification descriptions. It does not prescribe tools, languages, package
-managers, CI providers or project schemas; it does not install executables or
-prove that a gate actually ran. The normative Standard is the set of mandatory
-engineering outcomes documented in `docs/engineering-standard.md`. Each
-consumer discovers its actual environment and maps those outcomes to its own
-native tools, scripts, hooks and hosted CI. Rill's pinned toolchain remains a
-Rill-repository implementation choice only.
+verification descriptions. The Standard also ships the Owner-selected core
+toolchain derived from Rill's actual pins. Consumers inherit common and
+applicable tools, verify the declared pins and actual native execution, and
+extend rather than substitute. Product-specific frameworks and additional
+tools remain consumer-owned. It does not install executables or prove CI ran.
 
 The root `package.json` owns `appMeta` and the product description. The exact
 workspace Standard comes from the same commit and its checked lockfile entry.
@@ -77,8 +75,9 @@ in
 host manifests is a generated projection of the Git release sequence, not an
 independent authority. The Standard source package and lock entry remain
 unversioned; release staging injects the candidate version.
-`just pins` checks Rill's own configured and pinned tool inventory; it does not
-define a universal consumer toolchain.
+`just pins` verifies Rill's actual pins. Metadata sync/check derive and
+validate the two portable core projections from those pins and reject
+unclassified new native tools. Rill dogfoods the same core.
 
 `just api` binds the private Bun API to `0.0.0.0` (default port 3000; set
 `PORT` to override) and prints a direct client URL using a Tailscale IPv4 when

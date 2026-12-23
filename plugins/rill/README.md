@@ -132,23 +132,25 @@ Import `StandardEvidenceSchema`, `OutcomeEvidenceSchema`,
 non-empty `Why:` and `How:` body sections. Consumers connect it to their native
 commit hook and hosted CI.
 
-The package does not prescribe one language, package manager, formatter or CI
-provider. It does distribute the commit policy, documentation contract and
-delivery metrics shape. A consumer agent discovers the repository's actual stack
-and configured tools, then maps the mandatory outcomes in
-[Engineering Standard](../../docs/engineering-standard.md) to native project
-commands, hooks and hosted CI. Rill's own toolchain pins apply only to the
-Rill
-repository.
+The package distributes the [inherited core toolchain](skills/rill/references/core-toolchain.json),
+commit policy, documentation contract and delivery metrics shape. Every
+consumer inherits common tools (including Bun) and applicable profiles;
+additional native tools extend them without substitution. Select actual
+applicability from consumer manifests, tracked files and build contracts.
+`checkCoreToolchain` validates declared pins, and native local/hosted checks
+verify actual versions and enforcement. Same-tool compatible version
+overrides require an explicit authorized contract. Product frameworks remain
+consumer-owned.
 
-For v0.1.41, documentation evidence declares About and Acknowledgments headings
+Documentation evidence declares About and Acknowledgments headings
 and nonempty link checks. An approved rebuild also uses
 `RebuildEvidenceSchema` and `checkRebuildGate` with independently captured
 native Git baseline/candidate inventories, approved scope and retentions.
 See the [installed Rebuild Skill](skills/rebuild/SKILL.md) for the structural
 acceptance procedure; native gates still prove behavior and evidence.
 
-The evidence schema validates report shape only. It does not install tools,
+The evidence schema validates report shape and inherited pin coverage only.
+It does not install tools,
 run
 checks, enforce CI or prove that evidence is genuine. The owning project's
 native gates and hosted CI remain the enforcement source.

@@ -37,7 +37,8 @@ commands and contracts are known.
   **No state:** the script reads only the current native event payload. No
   files,
   database, network, transcript parser, polling loop or custom task registry.
-- **No fixed consumer tools:** `jq` is an optional parser. If unavailable, the
+- **No extra mandatory hook dependency:** `jq` is an optional parser. If
+  unavailable, the
   hook exits successfully and the session proceeds. The hook is not a consumer
   dependency or a required toolchain item.
   **Fail-open:** malformed input, missing parser, command error or timeout
@@ -60,7 +61,7 @@ consumer's
 native pre-commit/local gates and hosted CI, and verified against the exact
 candidate. A universal TaskCompleted test hook was rejected because consumers
 have different stacks and acceptance commands; inventing a shared command or
-hard-coded project schema would recreate the fixed-toolchain problem.
+hard-coded product schema would incorrectly constrain consumer architecture.
 
 ## Verification
 
