@@ -75,14 +75,16 @@ mature upstream capabilities.
 
 ## Standard and environment discovery
 
-- Rill Standard defines mandatory engineering outcomes, not a fixed consumer
-  toolchain. Consumers map outcomes to their own native tools, scripts, hooks
-  and hosted CI. Never force Rill's repository toolchain on a consumer.
+- Rill Standard mandates outcomes and the released Owner-selected core
+  toolchain. Consumers inherit its common tools and applicable profiles,
+  verify them in native local/hosted checks and extend them for project needs;
+  never replace an applicable core tool.
 - Discover current host tools/MCPs and permissions, then inspect the assigned
   repository's manifests, lockfiles, scripts, CI and Git hooks. Use configured
   capabilities when they materially improve speed or reliability. Do not
-  prescribe a fixed binary/MCP/language/package-manager list or schema of
-  approved consumer technologies. Discover once and reuse findings.
+  invent a fixed MCP list or prescribe product frameworks;
+  discover actual applicability without substituting selected core tools.
+  Discover once and reuse findings.
 
 ## Execution
 
@@ -101,8 +103,9 @@ the consumer repository's manifests, lockfiles, scripts, CI, Git hooks and
 local
 configuration to identify its existing capabilities. Choose tools based on
 fit, speed, reliability and actual availability. Use configured capabilities
-when they materially improve the work. Do not prescribe a fixed binary/MCP
-list, assume a package manager, or force Rill's own stack on a consumer.
+when they materially improve the work. Do not prescribe a fixed MCP list or
+force Rill's product libraries onto a
+consumer; retain the applicable core toolchain, including Bun.
 Discover once and reuse the findings; do not repeatedly inventory the same
 environment or ignore useful configured tools.
 Plan proportionally. Resolve routine technical choices independently. Ask only

@@ -33,6 +33,10 @@ behavior, release artifacts and real user/consumer evidence where required.
 Documentation, architecture claims, counts, unrun tests and green CI alone do
 not establish product acceptance.
 
+Verify common and applicable inherited core tools against the installed
+Standard, pinned native commands, hooks and CI. A missing or substituted
+core tool is a material gap; project-specific extensions are permitted.
+
 Use the evidence needed by the owning acceptance criteria. State the exact
 candidate SHA, source/release identity, command or native record, observed
 result and remaining unknowns. Evidence labels or maturity scales are optional

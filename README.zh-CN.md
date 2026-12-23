@@ -98,13 +98,14 @@ Rill 不需要消费者专用配置文件或额外初始化。通过宿主原生
 Claude Code 控制自身插件范围和权限；Codex 的可用性、安装策略及角色访问由
 OpenAI Workspace Admin 控制。
 
-Rill Standard 强制的是工程质量结果，不是统一工具链。每个消费者都必须保持相同的
-质量底线，但应主动发现自己的语言、运行时、包管理器、已配置工具、脚本、Hooks 和
-Hosted CI，并优先使用项目已有的成熟原生能力。不得强制安装 Rill 的固定工具清单，
-也不得把 Rill 自身技术栈复制到其他产品。
+Rill Standard 强制工程质量结果及[核心工具链](packages/standard/core-toolchain.json)。
+每个消费者必须继承通用工具及实际项目适用的工具组；JS/TS 默认使用 Bun。
+可按项目需求补充工具，但不得替换适用的核心工具。版本来自 Rill 的原生 pin，
+实际安装与门禁由本地及 Hosted CI 验证；Rill 自身产品框架并非消费者强制依赖。
 
 `@rill/standard` 导出 `StandardEvidenceSchema` 和 `OutcomeEvidenceSchema`，用于验证候选
-版本的通用质量结果与证据记录结构。它不决定哪些结果适用、不安装工具、不运行门禁，
+版本的通用质量结果与证据记录结构。`checkCoreToolchain` 校验核心工具版本声明。
+它不安装工具、不运行门禁，也不决定产品专项结果，
 也不证明 CI 实际执行。权威质量要求见 [Engineering Standard](docs/engineering-standard.md)，
 Schema 实现见 [packages/standard](packages/standard/src/index.ts)。发布方式见
 [Standard 发布指南](plugins/rill/README.md#configure-standard)。
@@ -134,7 +135,9 @@ Companion 不会发起出站请求，但会监听 `0.0.0.0`；只向目标客户
 
 ## 开发
 
-本节仅供 Rill 维护者使用。在 Linux x86-64 上安装固定版本的工作区依赖并运行必需检查：
+本节仅供 Rill 维护者使用。在 Linux x86-64 上安装固定版本的工作区依赖并运行必需检查。
+使用[工具链版本](toolchain/versions.json)中固定的 Bun、just、uv，以及仅供
+dependency-cruiser 使用的 Node 兼容运行时：
 
 ```sh
 just install

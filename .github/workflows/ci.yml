@@ -47,7 +47,7 @@ jobs:
         id: pins
         run: |
           set -euo pipefail
-          jq -er '. as $pins | ("uv", "just") as $tool |
+          jq -er '. as $pins | ("uv", "just", "node") as $tool |
             $pins[$tool] | if test("^[0-9]+[.][0-9]+[.][0-9]+$") then
               "\($tool)=\(.)" else error("invalid bootstrap pin") end' toolchain/versions.json >> "$GITHUB_OUTPUT"
 
@@ -55,6 +55,13 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
+
+      # Dependency-cruiser uses its supported host; the product uses Bun.
+      - name: Install dependency-cruiser compatibility runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.pins.outputs.node }}
+          package-manager-cache: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10
@@ -64,7 +71,7 @@ jobs:
           cache-suffix: ci
 
       - name: Install just
-        uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: just@${{ steps.pins.outputs.just }}
 

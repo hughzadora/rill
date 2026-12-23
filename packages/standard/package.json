@@ -5,6 +5,7 @@
     "dist/index.mjs",
     "dist/index.d.mts",
     "documentation.md",
+    "core-toolchain.json",
     "templates"
   ],
   "type": "module",

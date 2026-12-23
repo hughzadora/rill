@@ -12,7 +12,7 @@
         "scripts/release-sequence.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "toolchain/**/*.ts"],
-      "ignoreDependencies": ["dependency-cruiser", "oxfmt", "turbo"]
+      "ignoreDependencies": ["dependency-cruiser", "oxfmt", "turbo", "@swc/core"]
     },
     "packages/standard": {
       "entry": ["src/index.ts", "test/**/*.test.ts"],

@@ -14,6 +14,7 @@ module.exports = {
     },
   ],
   options: {
+    parser: "swc",
     doNotFollow: { path: "node_modules" },
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: { exportsFields: ["exports"] },

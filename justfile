@@ -55,7 +55,7 @@ test: build
     #!/usr/bin/env bash
     set -euo pipefail
     bun test ./test ./scripts
-    python3 plugins/rill/skills/github-actions/references/upstream/actions-speedup/scripts/test_scripts.py
+    uv run --no-project --python "$UV_PYTHON" python plugins/rill/skills/github-actions/references/upstream/actions-speedup/scripts/test_scripts.py
     bun --bun run turbo run test
 
 lint:
@@ -83,8 +83,11 @@ typecheck: build
     bun --bun run tsrs --noEmit
     bun --bun run turbo run typecheck
 
+# The upstream dependency-cruiser CLI hangs after reporting under Bun 1.5.0.
+# Use its supported Node host only for this gate; the workspace uses Bun.
 architecture:
-    bun --bun run depcruise --validate .dependency-cruiser.cjs .
+    test "$(node --version)" = "v$(jq -r .node toolchain/versions.json)"
+    node node_modules/.bin/depcruise --validate .dependency-cruiser.cjs .
 
 deadcode:
     bun --bun run knip

@@ -36,7 +36,10 @@ availability or routine Owner confirmation.
 
 Pin the exact installed Standard release and verified artifact integrity in
 the consumer using its native dependency/lock metadata. Record the digest and
-release identity before choosing or validating the target.
+release identity before choosing or validating the target. Inherit the
+released common and applicable core tools; derive applicability from the
+target, never from legacy preferences. Extend the toolchain without
+substitution, and require native `core-toolchain` PASS before transport.
 
 Treat the authorized baseline as legacy reference, not as the starting
 architecture. Read the relevant source and behavior at the baseline, capture

@@ -13,8 +13,9 @@
   consumer repository's manifests, lockfiles, scripts, CI, Git hooks and local
   configuration to identify its existing capabilities. Choose tools based on
   fit, speed, reliability and actual availability. Do not prescribe a fixed
-  binary/MCP list, assume a package manager, or force Rill's own stack on a
-  consumer. Discover once and reuse the findings.
+  MCP list or force Rill's product frameworks onto a consumer. Inherit
+  the installed Standard's common and applicable core tools; extend, never
+  substitute. Discover once and reuse the findings.
 - Apply the same mandatory engineering outcome floor as every other execution
   mode. Architect is optional. Use native project gates and hosted CI; do not
   build a parallel runtime, retry engine, permission engine or CI/CD platform.

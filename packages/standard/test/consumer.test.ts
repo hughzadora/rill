@@ -26,6 +26,7 @@ function pack(root: string, name: string) {
   writeFileSync(join(stage, "package.json"), JSON.stringify(manifest, null, 2));
   copyFileSync(join(workspace, "LICENSE"), join(stage, "LICENSE"));
   copyFileSync(join(workspace, "documentation.md"), join(stage, "documentation.md"));
+  copyFileSync(join(workspace, "core-toolchain.json"), join(stage, "core-toolchain.json"));
   cpSync(join(workspace, "templates"), join(stage, "templates"), { recursive: true });
   bun(workspace, "run", "build", "--out-dir", join(stage, "dist"));
   for (const file of ["index.mjs", "index.d.mts"]) {
@@ -71,6 +72,7 @@ test("clean builds produce identical archives and work outside the workspace", (
       execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split("\n").sort(),
     ).toEqual([
       "package/LICENSE",
+      "package/core-toolchain.json",
       "package/dist/index.d.mts",
       "package/dist/index.mjs",
       "package/documentation.md",
@@ -91,6 +93,7 @@ test("clean builds produce identical archives and work outside the workspace", (
       const report: StandardEvidence = standard.StandardEvidenceSchema.parse({
         candidate: "consumer-sha",
         contract: {
+          coreToolchain: { profiles: [], pins: standard.coreToolchainContract.common },
           commitPolicy: {
             style: "conventional-commits",
             configPath: "commitlint.config.mjs",
@@ -132,6 +135,12 @@ test("clean builds produce identical archives and work outside the workspace", (
       });
       if (!standard.StandardEvidenceSchema || !standard.DocumentationContractSchema || !standard.commitlintConfig || !standard.checkRebuildGate || !standard.RebuildEvidenceSchema) throw Error("missing Standard exports");
       if (report.outcomes.correctness.status !== "verified") throw Error("invalid evidence");
+      if (!standard.checkCoreToolchain(report.contract.coreToolchain).required.includes("bun"))
+        throw Error("missing inherited Bun");
+      let missingCore = false;
+      try { standard.checkCoreToolchain({ profiles: [], pins: { node: "24.0.0" } }); }
+      catch { missingCore = true; }
+      if (!missingCore) throw Error("substitute runtime accepted");
       const old = { commit: "a".repeat(40), files: { "legacy": "b".repeat(40) } };
       const next = { commit: "c".repeat(40), files: {} };
       const structure = {

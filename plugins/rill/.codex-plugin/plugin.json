@@ -15,7 +15,7 @@
     "code-review",
     "delivery"
   ],
-  "version": "0.1.41",
+  "version": "0.1.42",
   "interface": {
     "displayName": "Rill",
     "shortDescription": "Agent-guided delivery workflow",

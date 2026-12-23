@@ -18,10 +18,10 @@
     "metadata": "https://raw.githubusercontent.com/astral-sh/setup-uv/36300bab3f61b84e19f32b6bd26b7897f3c7e951/action.yml"
   },
   "taiki-e/install-action": {
-    "version": "v2.90.5",
-    "sha": "ab49d3c64680143e184118bed66a46419fc15519",
+    "version": "v2.91.7",
+    "sha": "4fead11d320dd82fe0017341561c0da863a5896b",
     "runtime": "composite",
-    "metadata": "https://raw.githubusercontent.com/taiki-e/install-action/ab49d3c64680143e184118bed66a46419fc15519/action.yml"
+    "metadata": "https://raw.githubusercontent.com/taiki-e/install-action/4fead11d320dd82fe0017341561c0da863a5896b/action.yml"
   },
   "actions/upload-artifact": {
     "version": "v7.0.2",
@@ -46,5 +46,11 @@
     "sha": "e274593ecfcbcdc39c8f034978d84614cebcb71d",
     "runtime": "node24",
     "metadata": "https://raw.githubusercontent.com/github/codeql-action/e274593ecfcbcdc39c8f034978d84614cebcb71d/analyze/action.yml"
+  },
+  "actions/setup-node": {
+    "version": "v7.2.0",
+    "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    "runtime": "node24",
+    "metadata": "https://raw.githubusercontent.com/actions/setup-node/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/action.yml"
   }
 }

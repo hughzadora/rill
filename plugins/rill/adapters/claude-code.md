@@ -18,8 +18,9 @@ confirm progress.
   consumer repository's manifests, lockfiles, scripts, CI, Git hooks and local
   configuration to identify its existing capabilities. Choose tools based on
   fit, speed, reliability and actual availability. Do not prescribe a fixed
-  binary/MCP list, assume a package manager, or force Rill's own stack on a
-  consumer. Discover once and reuse the findings.
+  MCP list or force Rill's product frameworks onto a consumer. Inherit
+  the installed Standard's common and applicable core tools; extend, never
+  substitute. Discover once and reuse the findings.
 - Prefer Claude Code native task/session/compaction behavior. Use Hooks only
   for narrow deterministic invariants with a material benefit. Never install a
   broad PreToolUse hook, a blocking startup/prompt hook, a per-tool model

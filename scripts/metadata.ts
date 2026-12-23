@@ -12,8 +12,9 @@ import {
   marketplaceManifestSchema,
   sourcePluginManifestInputSchema,
   sourcePluginManifestSchema,
+  standardPackageManifestSchema,
 } from "../src/project-schema";
-import { manifests, pluginRoot } from "../src/layout";
+import { bunVersion, manifests, pluginRoot, workspaces } from "../src/layout";
 import { readProject, repositoryIdentity } from "../src/manifest";
 import { sourceVersion } from "../src/release-sequence";
 
@@ -192,6 +193,91 @@ derive(
     };
   },
 );
+
+function selectPins(source: Record<string, unknown>, names: readonly string[]) {
+  return Object.fromEntries(
+    names.map((name) => {
+      const pin = source[name];
+      if (typeof pin !== "string" || !/^\d+\.\d+\.\d+$/.test(pin))
+        throw new Error("Missing stable exact core tool pin: " + name);
+      return [name, pin];
+    }),
+  );
+}
+
+// The roles are Owner-selected; versions and binary integrity always derive
+// from Rill's actual enforced sources, not a second hand-maintained pin list.
+function coreProjection() {
+  const pins = JSON.parse(readFileSync(resolve(root, "toolchain/versions.json"), "utf8"));
+  const standard = standardPackageManifestSchema.parse(
+    JSON.parse(readFileSync(resolve(root, manifests.standard), "utf8")),
+  );
+  const packages = Object.fromEntries(project.toolPins().packages);
+  const all = {
+    ...pins,
+    ...packages,
+    ...standard.dependencies,
+    bun: readFileSync(resolve(root, bunVersion), "utf8").trim(),
+  };
+  const projection = {
+    common: selectPins(all, [
+      "bun",
+      "just",
+      "uv",
+      "python",
+      "lefthook",
+      "@commitlint/cli",
+      "@commitlint/config-conventional",
+      "oxfmt",
+      "editorconfig-checker",
+      "gitleaks",
+      "semgrep",
+      "rumdl",
+      "typos",
+    ]),
+    profiles: {
+      javascript: selectPins(all, ["oxlint", "dependency-cruiser", "knip"]),
+      typescript: selectPins(all, ["typescript", "tsrs", "bun-types", "@swc/core"]),
+      "javascript-package": selectPins(all, ["tsdown"]),
+      "javascript-workspaces": selectPins(all, ["turbo"]),
+      python: selectPins(all, ["ruff"]),
+      shell: selectPins(all, ["shellcheck"]),
+      toml: selectPins(all, ["tombi"]),
+      "github-actions": selectPins(all, ["actionlint"]),
+    },
+    integrity: Object.fromEntries(
+      Object.entries(pins).filter(([name]) => name.endsWith("-sha256")),
+    ),
+  };
+  verifyCoreCoverage(all, projection.common, Object.values(projection.profiles));
+  return projection;
+}
+
+function verifyCoreCoverage(
+  native: Record<string, unknown>,
+  common: Record<string, unknown>,
+  profiles: Record<string, unknown>[],
+) {
+  const selected = Object.assign({}, common, ...profiles);
+  // These are dependencies of Rill's implementation or host validation, not
+  // consumer engineering tools. Node is a narrow dependency-cruiser host
+  // compatibility extension. Any future native tool must be classified.
+  const nonCore = new Set(["strip-json-comments", "zod", "claude-code", "node"]);
+  const missing = Object.keys(native).filter(
+    (name) => !name.endsWith("-sha256") && !nonCore.has(name) && !Object.hasOwn(selected, name),
+  );
+  if (missing.length) throw new Error("Unclassified native core tool: " + missing.join(", "));
+}
+
+const core = coreProjection();
+for (const file of [
+  `${workspaces.standard}/core-toolchain.json`,
+  `${pluginRoot}/skills/rill/references/core-toolchain.json`,
+]) {
+  const original = JSON.parse(readFileSync(resolve(root, file), "utf8"));
+  pending.set(file, core);
+  if (!isDeepStrictEqual(original, core)) changed.add(file);
+}
 
 if (mode === "check") {
   if (changed.size) throw new Error(`${app.appCode} metadata drift: ${[...changed].join(", ")}`);

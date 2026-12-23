@@ -67,7 +67,7 @@ test("the protected CI and release workflow use exact candidate identity", () =>
 test("all GitHub Actions are SHA-pinned and match the verified runtime registry", () => {
   const result = checkActionPins(root);
   expect(result.workflows).toBeGreaterThan(0);
-  expect(result.actions).toBe(8);
+  expect(result.actions).toBe(9);
   const registry = JSON.parse(read(`${root}/toolchain/actions.json`)) as Record<
     string,
     { sha: string; runtime: string; metadata: string }

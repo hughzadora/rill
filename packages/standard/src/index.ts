@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { checkCoreToolchain, CoreToolchainEvidenceSchema } from "./core-toolchain";
+
+export {
+  checkCoreToolchain,
+  coreToolchainContract,
+  CoreToolchainContractSchema,
+  CoreToolchainEvidenceSchema,
+  type CoreToolchainEvidence,
+} from "./core-toolchain";
 
 export {
   checkRebuildGate,
@@ -57,6 +66,7 @@ export const DeliveryMetricsSchema = z.strictObject({
 });
 
 export const StandardContractSchema = z.strictObject({
+  coreToolchain: CoreToolchainEvidenceSchema,
   commitPolicy: CommitPolicySchema,
   documentation: DocumentationContractSchema,
   metrics: DeliveryMetricsSchema,
@@ -124,10 +134,11 @@ export function checkDeliveryGate(
   input: unknown,
   required: readonly string[],
   stage: "draft" | "acceptance" = "acceptance",
+  approvedCoreVersionOverrides: unknown = {},
+  nativeCoreProfiles: readonly string[] = [],
 ) {
   const report = StandardEvidenceSchema.parse(input);
-  if (!required.length || required.some((key) => !Object.hasOwn(report.outcomes, key)))
-    throw new Error("Missing required outcomes");
+  validateGateRequirements(report, required, approvedCoreVersionOverrides, nativeCoreProfiles);
   const rows = Object.entries(report.outcomes);
   const pending = rows.filter(([, row]) => row.status !== "PASS").map(([key]) => key);
   const totals = report.contract.metrics.qualityChecks;
@@ -140,6 +151,20 @@ export function checkDeliveryGate(
     throw new Error("Invalid gate totals");
   validateRows(rows, stage);
   return { pending, accepted: stage === "acceptance" && pending.length === 0 };
+}
+
+function validateGateRequirements(
+  report: StandardEvidence,
+  required: readonly string[],
+  overrides: unknown,
+  nativeProfiles: readonly string[],
+) {
+  checkCoreToolchain(report.contract.coreToolchain, overrides, nativeProfiles);
+  if (
+    !required.length ||
+    [...required, "core-toolchain"].some((key) => !Object.hasOwn(report.outcomes, key))
+  )
+    throw new Error("Missing required outcomes");
 }
 
 function validateRows(rows: [string, OutcomeEvidence][], stage: string) {

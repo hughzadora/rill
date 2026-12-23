@@ -35,7 +35,7 @@ compared at their pinned revision before adoption.
 | `docs/superpowers/*` output directories          | Use the consumer's existing documentation conventions; GitHub Issue remains requirements/authorization, PR remains implementation/evidence.           | Avoid hard-coded output paths and parallel trackers.                                            |
 | Mandatory fresh subagent for builder/fact checks | Primary agent performs the work; fresh-context review/subagents are optional when available and justified.                                            | Pure-agent/solo-agent workflows must complete at the same quality floor; Architect is optional. |
 | User chooses subagent versus native execution    | Primary agent selects solo or optional native parallel execution based on independence, risk and coordination cost.                                   | Routine execution mode is agent-owned; no extra Owner questionnaire.                            |
-| Fixed example commands/tool names in planning    | Commands are discovered from the consumer's manifests, scripts, lockfiles, CI and installed capabilities.                                             | No universal consumer toolchain.                                                                |
+| Fixed example commands/tool names in planning    | Commands are discovered from consumer manifests, scripts, lockfiles and CI while preserving applicable core tools.                                    | Examples remain project-specific; the released applicable core is inherited.                    |
 
 No upstream workflow section was removed to reduce length. Changes above are
 interface/output/role compatibility adaptations; the original method remains

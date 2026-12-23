@@ -25,12 +25,16 @@ manager, authorization engine or mandatory enterprise process.
 
 - Inspect the current session's actual tools/MCPs and permissions, then inspect
   the consumer repository's manifests, lockfiles, scripts, CI and Git hooks.
-  Select the most efficient supported capabilities. Do not assume or prescribe
-  a fixed binary, MCP, language, package manager or consumer schema.
-- Rill Standard mandates engineering outcomes, not a universal tool inventory.
-  Each consumer maps the required outcomes to its own mature native tools and
-  CI. A generic evidence schema validates report shape only; it does not install
-  tools, execute gates or prove enforcement.
+  Select the most efficient supported capabilities while preserving the
+  [released core toolchain](core-toolchain.json). Common core tools are
+  required; derive applicable profiles from the actual product, and extend
+  rather than replace them. Bun is the default JS/TS runner and package
+  manager; Node is not a substitute. Product frameworks and MCPs remain
+  project-specific.
+- Verify inherited identities, pins, native execution and enforcement with
+  `checkCoreToolchain` and local/hosted checks. The package validates
+  declarations only; native evidence proves actual use. Same-tool compatible
+  version overrides require an explicit authorized contract.
 
 ## Mandatory presentation, commit and delivery contracts
 

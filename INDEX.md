@@ -32,17 +32,19 @@ the linked authoritative documents and GitHub issues.
 
 ## Configuration authorities and contracts
 
-| Path                                                                 | Responsibility                                                                       | When to use                                      |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| [package.json](package.json)                                         | Root `appMeta`, workspace declarations and exact JavaScript development dependencies | Change product metadata or root dependency pins  |
-| [src/manifest.ts](src/manifest.ts)                                   | Zod validation and derived application/release metadata                              | Change accepted project manifest contracts       |
-| [toolchain/versions.json](toolchain/versions.json)                   | Authoritative external tool pins and local minimums                                  | Change managed tool versions                     |
-| [.bun-version](.bun-version)                                         | Exact Bun runtime version                                                            | Change or diagnose the Bun runtime contract      |
-| [packages/standard/src/index.ts](packages/standard/src/index.ts)     | Authoritative Standard outcome evidence schema                                       | Change the public Standard API                   |
-| [packages/standard/src/rebuild.ts](packages/standard/src/rebuild.ts) | Rebuild inventory and exact-blob comparison                                          | Verify native baseline and candidate scope       |
-| [apps/api/src/server.ts](apps/api/src/server.ts)                     | API port input (`PORT`, default `3000`) and network listener                         | Configure or diagnose the local API process      |
-| [apps/api/src/network.ts](apps/api/src/network.ts)                   | Private client URL address selection                                                 | Change or diagnose advertised local network URLs |
-| [turbo.json](turbo.json), [bun.lock](bun.lock)                       | Build graph and frozen dependency resolution                                         | Diagnose workspace build or dependency state     |
+| Path                                                                               | Responsibility                                                                       | When to use                                      |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| [package.json](package.json)                                                       | Root `appMeta`, workspace declarations and exact JavaScript development dependencies | Change product metadata or root dependency pins  |
+| [src/manifest.ts](src/manifest.ts)                                                 | Zod validation and derived application/release metadata                              | Change accepted project manifest contracts       |
+| [toolchain/versions.json](toolchain/versions.json)                                 | Authoritative external tool pins and local minimums                                  | Change managed tool versions                     |
+| [.bun-version](.bun-version)                                                       | Exact Bun runtime version                                                            | Change or diagnose the Bun runtime contract      |
+| [packages/standard/src/index.ts](packages/standard/src/index.ts)                   | Authoritative Standard outcome evidence schema                                       | Change the public Standard API                   |
+| [packages/standard/src/rebuild.ts](packages/standard/src/rebuild.ts)               | Rebuild inventory and exact-blob comparison                                          | Verify native baseline and candidate scope       |
+| [packages/standard/core-toolchain.json](packages/standard/core-toolchain.json)     | Derived released core tool identities and pins                                       | Inherit applicable tools in consumers            |
+| [packages/standard/src/core-toolchain.ts](packages/standard/src/core-toolchain.ts) | Core declaration and pin comparison                                                  | Validate inherited core and extensions           |
+| [apps/api/src/server.ts](apps/api/src/server.ts)                                   | API port input (`PORT`, default `3000`) and network listener                         | Configure or diagnose the local API process      |
+| [apps/api/src/network.ts](apps/api/src/network.ts)                                 | Private client URL address selection                                                 | Change or diagnose advertised local network URLs |
+| [turbo.json](turbo.json), [bun.lock](bun.lock)                                     | Build graph and frozen dependency resolution                                         | Diagnose workspace build or dependency state     |
 
 Rill has no consumer-specific plugin settings to configure. Claude Code controls
 its plugin scope and permissions; OpenAI Workspace Admin controls Codex plugin
