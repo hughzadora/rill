@@ -44,6 +44,21 @@ map. For a small repository, a concise Repository Structure section may be enoug
 repositories with multiple applications, packages, substantial configuration or
 nontrivial documentation need a root `INDEX.md`.
 
+Every product README includes substantive **About** and **Acknowledgments**
+sections (localized equivalents are allowed). About explains the product's
+origin, purpose, maintainership or project boundary without repeating the
+feature list or inventing claims. Acknowledgments credits material direct
+third-party or upstream influences, what is reused or adapted, and links to
+the authoritative source and required license notices. Where no material
+upstream contribution exists, state that fact rather than inventing one.
+
+Consolidate human-facing attribution into a canonical README section, not
+a separate manually maintained registry. Link dependency manifests, lockfiles
+and pinned source references instead of duplicating their versions. Keep
+mandatory legal notices, license files and specific upstream adaptation
+evidence; mirror reader-facing credit and headings in translated READMEs.
+Verify nonempty sections and valid links using native project checks.
+
 ## Installation and recovery
 
 Document the supported distribution and exact commands. Explain prerequisites,

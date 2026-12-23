@@ -89,19 +89,58 @@ authoritative.
 The first visible product surface is part of the quality floor. Every
 Rill-driven repository must declare and verify a documentation contract.
 
-| Surface           | Required result                                                                                                                                   | Native enforcement                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Product README    | Explains audience, product boundary, benefit, supported limits, install, quick start, capabilities, configuration, examples, recovery and license | Markdown formatter/linter, link checks and review |
-| Repository portal | Root `INDEX.md` maps important paths to responsibility and use when the repository has multiple apps, packages, contracts or substantial docs     | Path/link check and review                        |
-| Authority map     | Product, configuration, API, release and recovery claims have one authoritative source each                                                       | Documentation contract and stale-reference checks |
-| Language mirrors  | Alternate-language README or docs preserve semantic content and runnable commands                                                                 | Mirror review and command parity checks           |
-| Navigation        | Table of contents and headings match the document structure when complexity warrants it                                                           | Markdown lint and link validation                 |
-| Format            | Markdown, code and data files pass the project's native format checks                                                                             | Formatter/linter hooks and hosted CI              |
+| Surface           | Required result                                                                                                                                                           | Native enforcement                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Product README    | Explains audience, product boundary, benefit, supported limits, install, quick start, capabilities, configuration, examples, recovery, About, Acknowledgments and license | Markdown formatter/linter, link checks and review |
+| Repository portal | Root `INDEX.md` maps important paths to responsibility and use when the repository has multiple apps, packages, contracts or substantial docs                             | Path/link check and review                        |
+| Authority map     | Product, configuration, API, release and recovery claims have one authoritative source each                                                                               | Documentation contract and stale-reference checks |
+| Language mirrors  | Alternate-language README or docs preserve semantic content and runnable commands                                                                                         | Mirror review and command parity checks           |
+| Navigation        | Table of contents and headings match the document structure when complexity warrants it                                                                                   | Markdown lint and link validation                 |
+| Format            | Markdown, code and data files pass the project's native format checks                                                                                                     | Formatter/linter hooks and hosted CI              |
 
 The README is the user entry point. The repository index is the maintainer
 source map. They serve different purposes and must not become duplicate
 authority documents. Templates are adaptable examples. The consumer declares
-the actual paths and commands through `DocumentationContractSchema`.
+the actual paths, About and Acknowledgments headings, formatting and link checks
+through `DocumentationContractSchema`. The canonical README credits upstream
+contributions; retain required legal notices and specific adaptation records.
+Do not maintain a second general attribution registry.
+
+## Rebuild structural acceptance
+
+A rebuild is replacement, not repair-in-place or directory renaming. The
+approved target structure determines code, repository portal, user and
+developer entry points, configuration authorities, dependencies, toolchain,
+hooks, CI, packaging and release boundaries. Inventory the complete scoped
+baseline from native Git before implementation; a whole-product rebuild
+covers every tracked baseline artifact. Record disposition (remove, replace
+with actual targets, or explicitly retained) in the owning contract. Preserve
+public behavior and authorized data/compatibility, not the legacy implementation.
+
+Use the installed Standard's `checkRebuildGate` with the independent native
+Git baseline and exact candidate inventories, approved scope and permitted
+retentions. Whole-product scope
+(`{ kind: "whole-product" }`) derives every baseline path automatically;
+subsystem scope (`{ kind: "subsystem", paths }`) uses the externally approved
+paths. Its snapshot shape is `{ commit, files }`, where files
+maps tracked paths to Git object IDs. Its report shape is
+`{ baseline, candidate, artifacts }`; each artifact has an action and rationale,
+and replacement rows have nonempty targets. Bind the report to native commit
+identities outside the committed report where necessary. A missing disposition,
+unchanged replacement, surviving retired path or copied retired blob fails.
+Use complete candidate inventories, not a curated file subset. The comparator
+validates supplied data only, not semantic architecture or actual Git reads.
+
+Project-native local and hosted CI must run the structural check and
+negative tests against independently captured inventories. Where using a
+non-JS stack, implement the same deterministic checks with native Git and the
+existing test tooling instead of adding a JS runtime. Inspect residual flags,
+configuration keys, callers, generated artifacts and dependencies; exercise
+actual clean install/build/use and retired entry point rejection. Record the
+observed result as an applicable Standard outcome (`rebuild-structure`);
+do not defer it as external evidence. Textual diffs, report shape, renamed
+files and green legacy tests are insufficient. Preserve approved upstream
+notices and unaffected out-of-scope artifacts.
 
 ## Commit policy contract
 

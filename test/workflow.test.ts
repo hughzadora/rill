@@ -99,7 +99,7 @@ test("GitHub Actions Skill preserves upstream diagnostics and explicit local-act
   expect(read(`${upstream}/LICENSE`)).toContain("MIT License");
   expect(read(`${upstream}/references/checklist.md`)).toContain("Items 1–10");
   expect(read(`${upstream}/references/checklist.md`)).toContain("| 16  |");
-  expect(read(`${upstream}/PROVENANCE.md`)).toContain("58ff99879eb3644566889831caf056f016bb3888");
+  expect(read(`${upstream}/PROVENANCE.md`)).toContain("README.md#acknowledgments");
   expect(read(`${upstream}/evals/results.md`).length).toBeGreaterThan(1000);
   expect(read(`${upstream}/references/code-layer.md`)).toContain("test");
   expect(profile).toContain('os.environ.get("RILL_GH_API_CALL_LIMIT", "100")');
@@ -115,21 +115,31 @@ test("GitHub Actions Skill preserves upstream diagnostics and explicit local-act
   expect(read(`${root}/justfile`)).not.toContain("gh act");
 });
 
-test("upstream-derived Skills retain their registered license notices", () => {
-  const skillRoot = `${root}/plugins/rill/skills`;
-  const registerPath = `${skillRoot}/rill-heritage/references/register.json`;
-  const register = JSON.parse(read(registerPath)) as {
-    entries: Array<{ id: string; license: { notice: string }; integration: string[] }>;
-  };
-  const entries = [
-    ["superpowers-visual-companion", "plugins/rill/skills/visual-companion"],
-    ["superpowers-brainstorming", "plugins/rill/skills/brainstorming"],
-    ["mattpocock-grilling", "plugins/rill/skills/grilling"],
-  ];
-  for (const [id, path] of entries) {
-    const entry = register.entries.find((candidate) => candidate.id === id);
-    expect(entry).toBeDefined();
-    expect(entry!.integration).toContain(path);
-    expect(existsSync(`${root}/${entry!.license.notice}`)).toBe(true);
+test("READMEs provide substantive About and Acknowledgments and upstream notices remain", () => {
+  for (const [file, about, acknowledgments] of [
+    ["README.md", "About", "Acknowledgments"],
+    ["README.zh-CN.md", "关于", "感谢"],
+    ["plugins/rill/README.md", "About", "Acknowledgments"],
+    ["packages/standard/templates/readme.md", "About", "Acknowledgments"],
+    ["plugins/rill/skills/rill/references/readme-template.md", "About", "Acknowledgments"],
+  ]) {
+    const source = read(`${root}/${file}`);
+    for (const heading of [about, acknowledgments]) {
+      const section = source.split(`## ${heading}\n`)[1]?.split("\n## ")[0].trim();
+      expect(section?.length).toBeGreaterThan(20);
+    }
   }
+  const plugin = read(`${root}/plugins/rill/README.md`);
+  for (const notice of [
+    "skills/rill-heritage/references/superpowers-LICENSE",
+    "skills/rill-heritage/references/mattpocock-skills-LICENSE",
+    "skills/rill-heritage/references/pstack-LICENSE",
+    "skills/github-actions/references/upstream/actions-speedup/LICENSE",
+  ]) {
+    expect(plugin).toContain(notice);
+    expect(existsSync(`${root}/plugins/rill/${notice}`)).toBe(true);
+  }
+  expect(existsSync(`${root}/plugins/rill/skills/rill-heritage/references/register.json`)).toBe(
+    false,
+  );
 });

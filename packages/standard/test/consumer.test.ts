@@ -100,6 +100,8 @@ test("clean builds produce identical archives and work outside the workspace", (
           },
           documentation: {
             readme: "README.md",
+            aboutHeading: "About",
+            acknowledgmentsHeading: "Acknowledgments",
             repositoryIndex: "INDEX.md",
             authoritativeDocs: ["docs/design.md"],
             languageMirrors: [],
@@ -128,8 +130,19 @@ test("clean builds produce identical archives and work outside the workspace", (
           },
         },
       });
-      if (!standard.StandardEvidenceSchema || !standard.DocumentationContractSchema || !standard.commitlintConfig) throw Error("missing Standard exports");
+      if (!standard.StandardEvidenceSchema || !standard.DocumentationContractSchema || !standard.commitlintConfig || !standard.checkRebuildGate || !standard.RebuildEvidenceSchema) throw Error("missing Standard exports");
       if (report.outcomes.correctness.status !== "verified") throw Error("invalid evidence");
+      const old = { commit: "a".repeat(40), files: { "legacy": "b".repeat(40) } };
+      const next = { commit: "c".repeat(40), files: {} };
+      const structure = {
+        baseline: old.commit, candidate: next.commit,
+        artifacts: { legacy: { action: "remove", rationale: "retired command" } },
+      };
+      if (standard.checkRebuildGate(structure, old, next, { kind: "whole-product" }).covered !== 1) throw Error("invalid rebuild gate");
+      let rejected = false;
+      try { standard.checkRebuildGate(structure, old, { ...next, files: { copy: old.files.legacy } }, { kind: "whole-product" }); }
+      catch { rejected = true; }
+      if (!rejected) throw Error("legacy copy was accepted");
     `,
     );
     bun(root, "probe.ts");

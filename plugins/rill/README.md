@@ -88,7 +88,9 @@ engineering Skill. Focused Skills are optional and load only when relevant:
 
 - `rill:brainstorming` for a material unresolved product decision.
 - `/rill:grilling` only when the user requests a plan stress test.
-- `rill:rebuild` for an explicitly approved subsystem replacement.
+- `rill:writing-plans` for a substantive implementation plan.
+- `rill:rebuild` for an explicitly approved subsystem or whole-product
+  replacement.
 - `rill:github-actions` for GitHub Actions workflow/action design,
   configuration,
   security, maintenance, debugging, performance or CI budget work. `gh act` is
@@ -139,6 +141,13 @@ commands, hooks and hosted CI. Rill's own toolchain pins apply only to the
 Rill
 repository.
 
+For v0.1.41, documentation evidence declares About and Acknowledgments headings
+and nonempty link checks. An approved rebuild also uses
+`RebuildEvidenceSchema` and `checkRebuildGate` with independently captured
+native Git baseline/candidate inventories, approved scope and retentions.
+See the [installed Rebuild Skill](skills/rebuild/SKILL.md) for the structural
+acceptance procedure; native gates still prove behavior and evidence.
+
 The evidence schema validates report shape only. It does not install tools,
 run
 checks, enforce CI or prove that evidence is genuine. The owning project's
@@ -174,3 +183,36 @@ per-session key in the URL. That URL is a bearer credential: share it only
 with
 an authorized viewer. See the
 [operation and security guide](skills/visual-companion/references/guide.md).
+
+## About
+
+Rill's portable plugin brings engineering Standards and focused Skills to
+native agent hosts. The consumer project owns implementation and acceptance;
+the plugin does not replace the host runtime.
+
+## Acknowledgments
+
+This section is the canonical human-facing credit for upstream work used by
+Rill, included in the distributed plugin. Required license notices remain
+with the plugin; adoption changes must preserve the full upstream method.
+
+| Upstream                                                                                                       | Pinned source                              | Integration and contribution                                                                                                                                                                                                                                   | Notice                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)               | `522986dabe61efd8bee711a6ffe30df679cf6195` | [Brainstorming](skills/brainstorming/SKILL.md), [writing plans](skills/writing-plans/SKILL.md) and [visual companion](skills/visual-companion/SKILL.md); adapted Owner interaction, record ownership, solo-agent workflow and keyed network/security controls. | [MIT](skills/rill-heritage/references/superpowers-LICENSE)               |
+| [Matt Pocock's Skills](https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf)     | `dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf` | [Grilling](skills/grilling/SKILL.md); design tree, rounds and decision frontier with native Owner interaction.                                                                                                                                                 | [MIT](skills/rill-heritage/references/mattpocock-skills-LICENSE)         |
+| [pstack](https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack)               | `ab87fbc2134ca71833bfb23e44ac4cb398960053` | Execution principles in the [Claude adapter](adapters/claude-code.md) and [engineering guidance](skills/rill/references/engineering.md); separately installed upstream Skills are not redistributed.                                                           | [MIT](skills/rill-heritage/references/pstack-LICENSE)                    |
+| [actions-speedup](https://github.com/yuwen-cool/actions-speedup/tree/58ff99879eb3644566889831caf056f016bb3888) | `58ff99879eb3644566889831caf056f016bb3888` | [GitHub Actions diagnostics](skills/github-actions/SKILL.md); [specific adaptations](skills/github-actions/references/upstream/actions-speedup/PROVENANCE.md).                                                                                                 | [MIT](skills/github-actions/references/upstream/actions-speedup/LICENSE) |
+
+Reviewed Superpowers sources: upstream
+[brainstorming and companion](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming)
+(2026-12-14/16) and
+[writing plans](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans)
+(2026-12-18); Matt Pocock's
+[productivity Skills](https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf/skills/productivity)
+(2026-12-14); pstack (2026-12-07).
+
+The source pins identify reviewed upstream revisions, not additional versions
+installed by Rill. Review adoption changes against the original method and
+retain required notices and specific adaptation records. Visual Companion
+retains its documented cleanup and browser-storage error handling exemptions
+while other security gates and behavioral tests remain applicable.

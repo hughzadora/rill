@@ -15,10 +15,13 @@ State material compatibility, trust, or support limits here.
 - [Examples](#examples)
 - [Architecture](#architecture)
 - [Development](#development)
+- [About](#about)
+- [Acknowledgments](#acknowledgments)
 - [License](#license)
 
 Keep this explicit navigation when document length or complexity warrants it.
 Remove unused entries; do not create empty sections to match the template.
+About and Acknowledgments are mandatory, with localized equivalents allowed.
 
 ## What it does
 
@@ -66,6 +69,17 @@ decision. Link to detailed architecture documentation.
 Link to the repository `INDEX.md`, contribution guide, issue tracker and
 maintainer setup. Keep source checkout instructions in this clearly marked
 maintainer section; consumers follow the published release instructions above.
+
+## About
+
+Explain the project's origin, purpose, maintainership and scope.
+
+## Acknowledgments
+
+Credit material upstream projects and third-party contributions with their
+source and relevant license notices. Link authoritative dependency metadata
+rather than duplicating versions. Keep legally required notices and adaptation
+evidence. If no material upstream contribution exists, say so.
 
 ## License
 

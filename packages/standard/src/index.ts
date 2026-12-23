@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export {
+  checkRebuildGate,
+  RebuildEvidenceSchema,
+  type RebuildEvidence,
+  type RebuildScope,
+} from "./rebuild";
+
 export const OutcomeEvidenceSchema = z.strictObject({
   status: z.string().trim().min(1),
   implementation: z.string().trim().min(1),
@@ -7,15 +14,22 @@ export const OutcomeEvidenceSchema = z.strictObject({
   evidence: z.array(z.string().trim().min(1)).default([]),
 });
 
-export const DocumentationContractSchema = z.strictObject({
-  readme: z.string().trim().min(1),
-  repositoryIndex: z.string().trim().min(1).nullable(),
-  authoritativeDocs: z.array(z.string().trim().min(1)).min(1),
-  languageMirrors: z.array(z.string().trim().min(1)).default([]),
-  tableOfContents: z.enum(["required", "recommended", "not-applicable"]),
-  formatChecks: z.array(z.string().trim().min(1)).min(1),
-  linkChecks: z.array(z.string().trim().min(1)).default([]),
-});
+export const DocumentationContractSchema = z
+  .strictObject({
+    readme: z.string().trim().min(1),
+    aboutHeading: z.string().trim().min(1),
+    acknowledgmentsHeading: z.string().trim().min(1),
+    repositoryIndex: z.string().trim().min(1).nullable(),
+    authoritativeDocs: z.array(z.string().trim().min(1)).min(1),
+    languageMirrors: z.array(z.string().trim().min(1)).default([]),
+    tableOfContents: z.enum(["required", "recommended", "not-applicable"]),
+    formatChecks: z.array(z.string().trim().min(1)).min(1),
+    linkChecks: z.array(z.string().trim().min(1)).min(1),
+  })
+  .refine((value) => value.aboutHeading !== value.acknowledgmentsHeading, {
+    message: "About and Acknowledgments must be separate sections",
+    path: ["acknowledgmentsHeading"],
+  });
 
 export const CommitPolicySchema = z.strictObject({
   style: z.literal("conventional-commits"),

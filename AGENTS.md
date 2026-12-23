@@ -60,8 +60,8 @@ mature upstream capabilities.
   or hard gates to reduce line count.
 - Adapt only the Owner interaction channel, Rill Issue/PR and documentation
   output ownership, and explicit Rill policy conflicts. Record intentional
-  deviations with source revision and reason in the heritage register and
-  Skill adaptation record. Restore accidental omissions.
+  source pins in the plugin README acknowledgments and intentional deviations
+  with reasons in the Skill adaptation record. Restore accidental omissions.
 
 ## Hooks
 

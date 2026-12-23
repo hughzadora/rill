@@ -182,7 +182,9 @@ denied Skill instead of pretending it ran.
 - `rill:writing-plans` for substantive multi-step implementation planning.
 - `/rill:grilling` only when the user requests a plan stress test.
 - `rill:visual-companion` when visual comparison materially helps a decision.
-- `rill:rebuild` only for an approved subsystem replacement.
+- `rill:rebuild` only for an approved subsystem or whole-product replacement.
+  Apply its target-structure and native legacy disposition gate; a rebuild
+  cannot be shipped as incremental edits or a relocated old implementation.
   `rill:github-actions` for any GitHub Actions workflow/action design, security,
   maintenance, debugging, optimization or CI budget task. Local `gh act`
   remains

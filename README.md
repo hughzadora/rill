@@ -18,7 +18,7 @@ plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hu
 > consuming project's rules, native tools and acceptance criteria.
 
 Rill is a portable Skill collection for Claude Code and Codex, plus
-`@rill/standard`, a small schema for declaring a project's baseline toolchain.
+`@rill/standard`, an outcome evidence and documentation contract, not a fixed toolchain.
 It guides engineering judgment; each host and project retain execution,
 configuration and quality-gate control.
 
@@ -32,9 +32,10 @@ configuration and quality-gate control.
 - [Security and limits](#security-and-limits)
 - [Repository navigation](#repository-navigation)
 - [Development](#development)
-- [Repository navigation](#repository-navigation)
 - [FAQ](#faq)
-- [License and attribution](#license-and-attribution)
+- [About](#about)
+- [Acknowledgments](#acknowledgments)
+- [License](#license)
 
 ## What Rill does
 
@@ -52,7 +53,7 @@ instructions, native configuration, commands and acceptance tests.
 
 Rill uses one GitHub repository Marketplace catalog for Claude Code and Codex.
 The catalog points to the repository-local `./plugins/rill` folder; both hosts
-load their native manifest and the same seven Skills from that source.
+load their native manifest and the same declared Skills from that source.
 
 - **Claude Code:** add `https://github.com/hughzadora/rill` as the GitHub
   Marketplace and install `rill@rill`.
@@ -94,9 +95,13 @@ the Skill should identify its relevant check and report the actual result.
 - **Material decisions — `/rill:brainstorming`:** clarify intent and compare
   approaches when a consequential choice remains open.
 - **Plan critique — `/rill:grilling`:** stress-test a plan when requested.
-- **Subsystem replacement — `/rill:rebuild`:** follow an approved rebuild with
-  a recovery point and removal of obsolete paths.
-  **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
+- **Implementation planning — `/rill:writing-plans`:** create a testable plan
+  for a substantive authorized change.
+- **Rebuild — `/rill:rebuild`:** replace an approved subsystem or product with
+  a verified fallback, native target structure and legacy-removal evidence.
+- **Phase acceptance — `/rill:phase-acceptance`:** assess an integrated
+  candidate against its owning outcome and exact evidence.
+- **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
   optimize and verify workflows, reusable workflows, custom actions, runners,
   releases, artifacts, caches and CI-minute budgets. Local `gh act` simulation
   is strictly opt-in and runs only when the Owner explicitly requests it.
@@ -225,13 +230,26 @@ Use the canonical [repository index](INDEX.md) for module ownership,
 configuration
 authorities, verification and release entry points.
 
-## License and attribution
+## About
+
+Rill is an independent, native-first engineering method for agent-driven
+software delivery. It dogfoods its own mandatory engineering Standard and
+keeps product architecture, permissions and lifecycle with the host and
+consumer. It is not a new agent runtime or CI/CD platform.
+
+## Acknowledgments
+
+Rill builds on [Superpowers](https://github.com/obra/superpowers),
+[Matt Pocock's Skills](https://github.com/mattpocock/skills),
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) and
+[actions-speedup](https://github.com/yuwen-cool/actions-speedup). See the
+[canonical credits and pinned upstream sources](plugins/rill/README.md#acknowledgments)
+for adaptations and notices. Rill also uses Claude Code, Codex, GitHub and
+the maintained tooling identified by its [workspace manifest](package.json),
+[tool pins](toolchain/versions.json) and [Action pins](toolchain/actions.json).
+
+## License
 
 Rill is distributed under the [MIT License](LICENSE); the plugin has its own
-[license](plugins/rill/LICENSE). Adapted upstream guidance and license notices
-are listed in the
-[attribution
-register](plugins/rill/skills/rill-heritage/references/register.json).
-Report vulnerabilities through
-[GitHub private vulnerability
-reporting](https://github.com/hughzadora/rill/security/advisories/new).
+[license](plugins/rill/LICENSE). Report vulnerabilities through
+[GitHub private vulnerability reporting](https://github.com/hughzadora/rill/security/advisories/new).

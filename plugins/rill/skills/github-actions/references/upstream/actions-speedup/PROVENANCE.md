@@ -1,8 +1,8 @@
 # Upstream provenance and Rill adaptations
 
-- Project: [yuwen-cool/actions-speedup](https://github.com/yuwen-cool/actions-speedup)
-- Source commit: `58ff99879eb3644566889831caf056f016bb3888`
-- License: MIT; see `LICENSE` (copyright remains with the upstream author).
+The canonical source pin and credit are in the [plugin README](../../../../../README.md#acknowledgments).
+The upstream [MIT notice](LICENSE) remains with these vendored files.
+
 - Source tree: `SKILL.md`, `README.md`, `README.zh-CN.md`, `references/checklist.md`,
   `references/code-layer.md`, `scripts/ci_diagnose.py`, `scripts/ci_profile.py`,
   `scripts/test_scripts.py`, `scripts/test_times.py`, `scripts/workflow_scan.py`,
