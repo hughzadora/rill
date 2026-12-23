@@ -37,10 +37,13 @@ manager, authorization engine or mandatory enterprise process.
 Every Rill consumer distributes a project-facing presentation contract through
 `@rill/standard`. It must identify the canonical README, repository portal or
 `INDEX.md` when the project has multiple areas, authoritative documentation,
-language mirrors, navigation, formatting checks and link checks. README and
+language mirrors, navigation, mandatory About and Acknowledgments sections,
+formatting checks and link checks. README and
 portal pages are product entry points and must remain synchronized with the
 implementation. The package templates are starting points, not a substitute
-for product-specific content.
+for product-specific content. Keep upstream credits in the canonical README;
+retain required license notices and specific adaptation evidence without a
+second manually maintained general attribution registry.
 
 Every consumer also distributes one commit policy. The default policy is
 Conventional Commits with non-empty `Why:` and `How:` body sections, enforced
@@ -52,6 +55,18 @@ Every substantive delivery records elapsed time, accepted features, retries,
 rework, Owner interventions, required versus passed checks and maintenance
 burden. Metrics expose process health. They do not authorize weakening quality
 or optimize for speed at the expense of correctness.
+
+## Rebuild acceptance
+
+For an approved rebuild, follow the installed Rebuild Skill. Establish the
+target structure and disposition of every scoped tracked artifact before
+implementing. Whole-product replacement covers the entire baseline, including
+the README/index, public and developer entry points, toolchain, manifests,
+dependencies, configuration, hooks, CI and packaging. Use native Git snapshots
+at the verified fallback and exact candidate, with the approved scope and
+retentions, to enforce `checkRebuildGate` or its equivalent native checks.
+Require fresh consumer journeys and negative checks of retired entry points.
+Legacy content search, a changed path or a report alone is not acceptance.
 
 ## Hook safety
 

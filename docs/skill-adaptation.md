@@ -6,7 +6,7 @@ Rill's Issue/PR and documentation output ownership, and explicit Rill
 constraints such as complete solo-agent delivery. Upstream source revisions
 and
 MIT notices are recorded in
-[`register.json`](../plugins/rill/skills/rill-heritage/references/register.json).
+the [plugin README acknowledgments](../plugins/rill/README.md#acknowledgments).
 
 ## Source and structure comparison
 
@@ -45,7 +45,7 @@ visible in the adapted Skill.
 
 When updating an adapted Skill:
 
-1. Check out the exact upstream revision recorded in the heritage register.
+1. Check out the exact upstream revision recorded in the plugin README.
 2. Compare the complete upstream file with the current Rill adaptation.
 3. Classify each difference as upstream change, Rill interface adaptation,
    consumer-output adaptation, explicit Rill policy conflict, or accidental

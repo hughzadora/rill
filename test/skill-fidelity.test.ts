@@ -114,24 +114,28 @@ test("Rill operational Skills retain complete workflow and recovery structure", 
   ]);
 });
 
-test("heritage register pins the exact upstream revisions and includes all adapted Skills", () => {
-  const register = JSON.parse(
-    readFileSync(
-      resolve(import.meta.dir, "../plugins/rill/skills/rill-heritage/references/register.json"),
-      "utf8",
-    ),
-  );
-  const entries = new Map<string, { source: { revision: string } }>();
-  for (const entry of register.entries as Array<{ id: string; source: { revision: string } }>) {
-    entries.set(entry.id, entry);
-  }
-  expect(entries.get("superpowers-brainstorming")?.source.revision).toBe(
+test("canonical plugin README pins reviewed upstream revisions", () => {
+  const readme = readFileSync(resolve(import.meta.dir, "../plugins/rill/README.md"), "utf8");
+  includesAll(readme, [
+    "## Acknowledgments",
     "522986dabe61efd8bee711a6ffe30df679cf6195",
-  );
-  expect(entries.get("superpowers-writing-plans")?.source.revision).toBe(
-    "522986dabe61efd8bee711a6ffe30df679cf6195",
-  );
-  expect(entries.get("mattpocock-grilling")?.source.revision).toBe(
     "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
-  );
+    "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+    "58ff99879eb3644566889831caf056f016bb3888",
+    "skills/brainstorming/SKILL.md",
+    "skills/writing-plans/SKILL.md",
+    "skills/grilling/SKILL.md",
+    "skills/visual-companion/SKILL.md",
+  ]);
+});
+
+test("rebuild and integrated acceptance require native structural evidence", () => {
+  includesAll(skill("rebuild"), [
+    "## Phase 0: define the target and inventory the legacy",
+    "Whole-product scope",
+    "checkRebuildGate",
+    "rebuild-structure",
+    "negative",
+  ]);
+  includesAll(skill("phase-acceptance"), ["checkRebuildGate", "rebuild-structure"]);
 });

@@ -17,7 +17,7 @@ plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hu
 > Rill 帮助 Agent 遵循当前项目规则、原生工具和验收标准，将明确范围的请求转化为经过验证的改动。
 
 Rill 是面向 Claude Code 和 Codex 的可移植 Skills 集合，并提供用于声明
-项目基础工具链的 `@rill/standard`。Rill 引导工程判断，执行权限、配置和
+工程结果证据与文档契约的 `@rill/standard`。Rill 引导工程判断，执行权限、配置和
 质量门禁仍由宿主及各项目负责。
 
 ## 目录
@@ -31,7 +31,9 @@ Rill 是面向 Claude Code 和 Codex 的可移植 Skills 集合，并提供用�
 - [仓库导航](#仓库导航)
 - [开发](#开发)
 - [常见问题](#常见问题)
-- [许可证与出处](#许可证与出处)
+- [关于](#关于)
+- [感谢](#感谢)
+- [许可证](#许可证)
 
 ## Rill 的作用
 
@@ -45,7 +47,7 @@ Rill 本身不会授予权限、运行项目 CI，也不能单独证明商业级
 
 Rill 为 Claude Code 和 Codex 共用一个 GitHub 仓库 Marketplace Catalog。
 Catalog 指向仓库内的 `./plugins/rill` 目录；两个宿主从同一目录读取各自的
-原生 Manifest，并共用七个 Skills。
+原生 Manifest，并共用同一组 Skills。
 
 - **Claude Code：** 添加 `https://github.com/hughzadora/rill` GitHub Marketplace，
   安装 `rill@rill`。
@@ -76,7 +78,9 @@ Skill 会读取当前使用者项目的说明。这里的“本仓库”指 Skil
 - **工程交付 — `/rill:rill`：** 研究不熟悉的重要能力，实现已批准任务，验证相关行为并汇报证据。
 - **重要决策 — `/rill:brainstorming`：** 当仍有重要选择未确定时澄清意图并比较方案。
 - **计划审视 — `/rill:grilling`：** 按需对计划进行压力测试。
-- **子系统替换 — `/rill:rebuild`：** 按已批准的重建方案设置恢复点并移除过时路径。
+- **实施规划 — `/rill:writing-plans`：** 为已授权的实质性改动制定可测试的实施计划。
+- **重建 — `/rill:rebuild`：** 依据恢复点、原生目标结构与旧实现清除证据替换已批准的子系统或产品。
+- **阶段验收 — `/rill:phase-acceptance`：** 按权威目标与精确候选证据验收集成交付。
 - **GitHub Actions — `rill:github-actions`：** 设计、配置、加固、调试、优化和验证
   Workflow、Reusable Workflow、自定义 Action、
   Runner、Release、Artifact、Cache 与 CI 分钟预算。
@@ -156,12 +160,26 @@ Skill 可以使用宿主提供的工具。哪些操作需要审批，由 Claude 
 
 ### `@rill/standard` 会运行我的检查吗？
 
-不会。它只验证工具链声明。项目负责实际命令、负向测试、恢复检查和 CI。
+不会。它只验证工程结果与证据记录。项目负责实际命令、负向测试、恢复检查和 CI。
 
-## 许可证与出处
+## 关于
+
+Rill 是独立的、面向 Agent 软件交付的原生优先工程方法，在自身项目中落实
+强制工程 Standard。产品架构、权限和生命周期由宿主和消费者项目负责；
+Rill 不是新的 Agent Runtime 或 CI/CD 平台。
+
+## 感谢
+
+感谢 [Superpowers](https://github.com/obra/superpowers)、
+[Matt Pocock 的 Skills](https://github.com/mattpocock/skills)、
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) 和
+[actions-speedup](https://github.com/yuwen-cool/actions-speedup)。
+具体采用范围、固定上游版本与许可证见[统一感谢板块](plugins/rill/README.md#acknowledgments)。
+Rill 也使用 Claude Code、Codex、GitHub 及[工作区清单](package.json)、
+[工具版本](toolchain/versions.json) 和 [Action 版本](toolchain/actions.json)中列出的成熟工具。
+
+## 许可证
 
 Rill 采用 [MIT 许可证](LICENSE)分发；插件有自己的[许可证](plugins/rill/LICENSE)。
-改编的上游指导及其许可证声明列于[出处登记表](plugins/rill/skills/rill-heritage/references/register.json)。
-请通过 [GitHub
-私密漏洞报告](https://github.com/hughzadora/rill/security/advisories/new)
+请通过 [GitHub 私密漏洞报告](https://github.com/hughzadora/rill/security/advisories/new)
 提交漏洞。

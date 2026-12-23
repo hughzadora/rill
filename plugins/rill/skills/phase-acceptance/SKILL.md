@@ -59,6 +59,15 @@ representative evidence rather than mechanically running every category on
 every
 task. Preserve required hosted checks and exact-candidate identity.
 
+For an integrated rebuild, reconcile the approved target structural map and
+complete baseline disposition against the actual candidate tree. Require the
+native structural comparison (`checkRebuildGate` or equivalent), fresh user
+journeys, removed public/developer/configuration entry point checks, toolchain
+and portal consistency, and exact-candidate `rebuild-structure` PASS. A
+relocated or incrementally edited legacy implementation, unexplained retained
+artifact or competing authority is CHANGES REQUIRED even if ordinary tests
+pass. Do not use the gate to force unrelated subsystem changes.
+
 Review the architecture only for material risks within the approved scope:
 source-of-truth conflicts, ownership/boundary violations, unsafe dependencies,
 missing recovery, compatibility failures, duplicate mechanisms or claims that

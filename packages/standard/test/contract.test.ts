@@ -21,6 +21,8 @@ const evidence: StandardEvidence = {
     },
     documentation: {
       readme: "README.md",
+      aboutHeading: "About",
+      acknowledgmentsHeading: "Acknowledgments",
       repositoryIndex: "INDEX.md",
       authoritativeDocs: ["docs/design.md"],
       languageMirrors: [],
@@ -119,6 +121,8 @@ test("Standard validates the distributed commit and documentation contracts", ()
   expect(
     DocumentationContractSchema.parse({
       readme: "README.md",
+      aboutHeading: "About",
+      acknowledgmentsHeading: "Acknowledgments",
       repositoryIndex: "INDEX.md",
       authoritativeDocs: ["docs/design.md"],
       languageMirrors: ["README.zh-CN.md"],
@@ -167,4 +171,16 @@ test("draft transport cannot certify acceptance or defer local failures", () => 
   expect(checkDeliveryGate(report, required).accepted).toBe(true);
   row.evidence = [];
   expect(() => checkDeliveryGate(report, required)).toThrow();
+});
+
+test("documentation contract rejects omitted presentation sections or link checks", () => {
+  const doc = evidence.contract.documentation;
+  expect(() => DocumentationContractSchema.parse({ ...doc, aboutHeading: "" })).toThrow();
+  expect(() =>
+    DocumentationContractSchema.parse({ ...doc, acknowledgmentsHeading: undefined }),
+  ).toThrow();
+  expect(() => DocumentationContractSchema.parse({ ...doc, linkChecks: [] })).toThrow();
+  expect(() =>
+    DocumentationContractSchema.parse({ ...doc, acknowledgmentsHeading: doc.aboutHeading }),
+  ).toThrow();
 });
