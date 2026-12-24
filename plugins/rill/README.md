@@ -140,7 +140,10 @@ applicability from consumer manifests, tracked files and build contracts.
 `checkCoreToolchain` validates declared pins, and native local/hosted checks
 verify actual versions and enforcement. Same-tool compatible version
 pins require project rationale and verification. Use `checkEnvelope` for
-new consumers. The package documentation covers schema migration.
+new consumers. A consumer policy names the outcomes, profiles, owned tool
+versions and commit sections the project itself requires, so the Standard
+validates identity, presence and justification instead of prescribing them.
+The package documentation covers schema migration.
 Product frameworks remain
 consumer-owned.
 

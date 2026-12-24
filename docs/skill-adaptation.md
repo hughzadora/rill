@@ -68,3 +68,11 @@ Rill-owned Skills delegate profile extensions, compatible versions and
 outcome names to consumers. The evidence envelope replaces duplicate
 outcome counts for new integrations. Review stays conditional on the
 owning clause. No upstream Skill source, method or examples changed.
+
+The consumer policy moves the outcome registry, the applicability profiles,
+the owned tool versions and the commit body sections into a file the project
+owns. The Standard validates identity, presence and justification. A project
+adds or removes an outcome, defines a profile or keeps its own tool version
+without a Rill change, so an upstream release no longer forces a Standard
+release or a consumer edit. No upstream Skill source, method or examples
+changed.

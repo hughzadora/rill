@@ -92,7 +92,11 @@ actual executable versions, frozen dependencies, hooks, CI and enforcement.
 JavaScript profiles declare the `javascript` roles (runtime, package manager,
 script runner) as Bun; verify these in manifests, lockfiles, scripts and CI.
 Pass applicable profiles from inspection. Supply project profile names and
-tool identities in the fourth argument to `checkCoreToolchain`.
+tool identities in the fourth argument to `checkCoreToolchain`, and the
+versions the project owns with their reasons in the fifth argument.
+A version the project owns is accepted on its stated reason; an unowned
+version must match the inherited default exactly. The default is guidance, not
+a mandate, so an upstream release does not force a Standard release.
 Record a local PASS `core-toolchain` outcome with observed native evidence;
 draft transport may not defer it. A declaration cannot prove installation,
 execution or applicability. Preserve the same core in local and hosted gates.

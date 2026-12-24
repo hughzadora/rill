@@ -185,6 +185,68 @@ presentation, security, core roles and recovery after migration.
 Consumer tools use the released defaults or stable compatible pins with
 `versionReasons` keyed by tool and native verification. Pass additional
 profile-to-tool arrays as argument four of `checkCoreToolchain`, with
-observed profiles in argument three. Legacy explicit overrides remain
-binding. Do not substitute core identities. Roll back reader and writer
-together with the previous lockfile and rerun the original checks.
+observed profiles in argument three, and the versions the project owns with
+their reasons as argument five. Legacy explicit overrides remain binding.
+Do not substitute core identities. Roll back reader and writer together with
+the previous lockfile and rerun the original checks.
+
+## Consumer policy
+
+A consumer policy is the project's own registry of what it must prove. It
+carries the outcome registry, the applicability profiles, the tool versions
+the project owns and the commit body sections it requires. The Standard
+supplies the inherited core identities and validates identity, presence and
+justification. It never prescribes an outcome name, an outcome count, a
+profile name, a deferrable row name or an exact upstream version.
+
+```json
+{
+  "schemaVersion": 1,
+  "outcomes": {
+    "build": { "kind": "local", "check": "bun run build" },
+    "hosted-checks": {
+      "kind": "external",
+      "check": "hosted ci",
+      "deferrableInDraft": true
+    },
+    "peer-inspection": {
+      "kind": "independent",
+      "check": "a second pair of eyes on the candidate",
+      "reason": "the owning contract requires one"
+    }
+  },
+  "profiles": { "erp-runtime": { "tools": ["typescript"] } },
+  "tools": {
+    "typescript": {
+      "version": "5.9.2",
+      "reason": "the project needs the stable line"
+    }
+  },
+  "commitBodySections": ["Why", "How"]
+}
+```
+
+Supply it to `checkConsumerPolicy(policy, inherited)`. The result reports the
+outcome count, the owned tool versions, the applied profiles, the commit
+sections and the deferrable rows. `policyToOutcomeMap(policy)` derives the
+outcome map a delivery gate compares against, and `deliveryPolicyFrom(candidate,
+policy)` builds the trusted policy for `checkEnvelope`.
+
+Rules the Standard keeps:
+
+- every outcome names an executable check, and no two outcomes claim the same
+  check;
+- a local outcome always passes before transport and cannot defer in draft;
+- an independent outcome states why the contract requires it;
+- an owned tool version states its reason and keeps the inherited identity;
+- a project-defined profile resolves without any Rill change.
+
+Keep the policy outside the submitted report, exactly like the delivery
+policy, so a candidate cannot widen or narrow its own required set. Store
+optional consumer data under `extensions`; it carries no authority.
+
+An owned tool version replaces the exact-pin demand for that tool alone. The
+inherited default stays a recommendation, so an upstream release no longer
+forces a Standard release or a consumer edit. `checkDeliveryGate` accepts the
+rows a consumer may defer as its sixth argument; the default keeps the
+historical names for N-1 consumers.

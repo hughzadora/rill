@@ -1,11 +1,27 @@
 export {
   DeliveryEnvelopeSchema,
   checkEnvelope,
+  deliveryPolicyFrom,
   type DeliveryPolicy,
   type DeliveryEnvelope,
 } from "./envelope";
 import { z } from "zod";
 import { checkCoreToolchain, CoreToolchainEvidenceSchema } from "./core-toolchain";
+
+export {
+  checkConsumerPolicy,
+  policyToOutcomeMap,
+  ConsumerPolicySchema,
+  OutcomeKindSchema,
+  OutcomePolicySchema,
+  ProfilePolicySchema,
+  ToolPinPolicySchema,
+  type ConsumerPolicy,
+  type OutcomeKind,
+  type OutcomePolicy,
+  type ProfilePolicy,
+  type ToolPinPolicy,
+} from "./policy";
 
 export {
   checkCoreToolchain,
@@ -139,13 +155,25 @@ export type CommitPolicy = z.infer<typeof CommitPolicySchema>;
 export type DeliveryMetrics = z.infer<typeof DeliveryMetricsSchema>;
 export type StandardContract = z.infer<typeof StandardContractSchema>;
 
-/** Draft transport may await external evidence. Acceptance always fails closed. */
+/**
+ * Draft transport may await external evidence. Acceptance always fails closed.
+ *
+ * `deferrableRows` names the rows a consumer may leave unverified while a
+ * draft travels. The default keeps the historical names for N-1 consumers; a
+ * consumer with its own policy supplies its own names so no Rill edit is
+ * needed to add or rename one.
+ */
 export function checkDeliveryGate(
   input: unknown,
   required: readonly string[],
   stage: "draft" | "acceptance" = "acceptance",
   approvedCoreVersionOverrides: unknown = {},
   nativeCoreProfiles: readonly string[] = [],
+  deferrableRows: readonly string[] = [
+    "external-plugin-delivery",
+    "independent-review",
+    "hosted-ci",
+  ],
 ) {
   const report = StandardEvidenceSchema.parse(input);
   validateGateRequirements(report, required, approvedCoreVersionOverrides, nativeCoreProfiles);
@@ -159,7 +187,7 @@ export function checkDeliveryGate(
     totals.failed !== 0
   )
     throw new Error("Invalid gate totals");
-  validateRows(rows, stage);
+  validateRows(rows, stage, deferrableRows);
   return { pending, accepted: stage === "acceptance" && pending.length === 0 };
 }
 
@@ -177,15 +205,15 @@ function validateGateRequirements(
     throw new Error("Missing required outcomes");
 }
 
-function validateRows(rows: [string, OutcomeEvidence][], stage: string) {
+function validateRows(
+  rows: [string, OutcomeEvidence][],
+  stage: string,
+  deferrableRows: readonly string[],
+) {
   for (const [key, row] of rows) {
     if (!row.evidence.length) throw new Error("Missing evidence: " + key);
     if (row.status === "PASS") continue;
-    if (
-      stage !== "draft" ||
-      row.status !== "UNVERIFIED" ||
-      !["external-plugin-delivery", "independent-review", "hosted-ci"].includes(key)
-    )
+    if (stage !== "draft" || row.status !== "UNVERIFIED" || !deferrableRows.includes(key))
       throw new Error("Unverified or blocked: " + key);
   }
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { policyToOutcomeMap, type ConsumerPolicy } from "./policy";
 
 const text = z.string().trim().min(1);
 const keyName = z
@@ -46,6 +47,17 @@ function checkReview(candidate: string, evidence: string[], input: unknown) {
     !evidence.includes(review.source)
   )
     throw new Error("Independent review does not match candidate, reviewer or evidence");
+}
+
+/**
+ * Build the trusted outcome map from a consumer-owned policy.
+ *
+ * The policy names each required outcome once and says how it is proven. The
+ * Standard derives the map instead of prescribing a name list, so a project
+ * adds or removes an outcome without changing Rill.
+ */
+export function deliveryPolicyFrom(candidate: string, policy: ConsumerPolicy): DeliveryPolicy {
+  return { candidate, outcomes: policyToOutcomeMap(policy) };
 }
 
 /** Supply independently verified native decisions separately from untrusted evidence. */
