@@ -152,3 +152,39 @@ Measure `waitingMinutes` only from paired timestamps, excluding overlaps.
 Keep corrective `ownerInterventions` separate. Unknown values are null,
 including elapsed time. Absent new fields in older reports mean unknown.
 Never sum revisions or infer cost. No transcript collection.
+
+## Evidence schema migration
+
+Schema majors are independent of the release tag. The unversioned v1 reader
+and legacy gate remain available for N-1 consumers. Add optional data in
+`extensions` on the report or a row. Never put authority there. Breaking
+changes require a new schema major, migration fixtures and a full major
+of deprecation before removing an older reader. Reject unknown majors.
+Upgrade the reader first. Pin the released tarball and verify its digest
+against the release assets before installing with a frozen lockfile.
+
+For v2 supply `checkEnvelope(report, policy, stage, verifiedReviews)`.
+Both inputs name the same full Git object ID as `candidate`. The report
+uses `schemaVersion: 2` and maps each outcome to candidate, status and
+nonempty evidence references. Keep the policy outside the submitted report.
+Map each required name once to local, external or independent. Derive counts
+from the returned required and passed values. Every required outcome needs
+a matching row. Local gates always pass before transport. Only explicit
+external delivery, hosted checks or mandatory review can await verification
+in draft. Only strict acceptance permits landing.
+
+Default to solo execution. Add independent only under a named contract or
+risk clause. From a trusted native source verify reviewer eligibility,
+identity, current approval and candidate before supplying a Map keyed by
+outcome with candidate, author, reviewer, source, kind independent and
+verdict PASS. Never populate it from PR-authored JSON or Advisor review.
+The comparator cannot authenticate supplied data. Keep privileged queries
+separate from untrusted code. Preserve all native checks including Why/How,
+presentation, security, core roles and recovery after migration.
+
+Consumer tools use the released defaults or stable compatible pins with
+`versionReasons` keyed by tool and native verification. Pass additional
+profile-to-tool arrays as argument four of `checkCoreToolchain`, with
+observed profiles in argument three. Legacy explicit overrides remain
+binding. Do not substitute core identities. Roll back reader and writer
+together with the previous lockfile and rerun the original checks.

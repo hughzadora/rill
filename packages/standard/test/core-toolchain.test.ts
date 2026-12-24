@@ -87,3 +87,21 @@ test("JavaScript projects must use Bun in all three default roles", () => {
   ).toThrow();
   expect(checkCoreToolchain({ ...evidence, javascript }).required).toContain("bun");
 });
+
+test("consumer profiles and justified compatible pins do not replace core roles", () => {
+  const input = {
+    profiles: [],
+    pins: { ...common, bun: "1.5.1", cad: "2026" },
+    versionReasons: { bun: "Patch verified in consumer CI" },
+  };
+  expect(checkCoreToolchain(input, {}, ["drawing"], { drawing: ["cad"] }).required).toContain(
+    "cad",
+  );
+  expect(() => checkCoreToolchain(input, {}, ["drawing"], { drawing: ["missing"] })).toThrow(
+    "Missing project tool",
+  );
+  expect(() => checkCoreToolchain(input, { bun: "1.5.0" })).toThrow("pin differs");
+  expect(() => checkCoreToolchain(input, {}, ["typescript"], { typescript: ["cad"] })).toThrow(
+    "Missing inherited",
+  );
+});

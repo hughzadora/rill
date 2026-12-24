@@ -1,3 +1,9 @@
+export {
+  DeliveryEnvelopeSchema,
+  checkEnvelope,
+  type DeliveryPolicy,
+  type DeliveryEnvelope,
+} from "./envelope";
 import { z } from "zod";
 import { checkCoreToolchain, CoreToolchainEvidenceSchema } from "./core-toolchain";
 

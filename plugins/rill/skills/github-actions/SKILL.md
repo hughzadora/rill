@@ -26,7 +26,7 @@ reuse the findings.
 
 Rill maintainer-only release sequence, host validation and credential
 constraints live in Rill's root instructions. Never transfer those into a
-consumer project; inherit the released core tool pins.
+consumer project; use the consumer's verified compatible pins.
 
 Follow the global Rill Core Principles: concise structured Owner
 communication, native structured decision UI, autonomous execution, bounded

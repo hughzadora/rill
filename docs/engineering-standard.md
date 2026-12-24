@@ -84,20 +84,26 @@ Default versions come from the installed release and its native pin sources.
 At release preparation, audit authoritative upstream stable versions; update
 actual Rill pins and locked dependencies together. Do not publish prerelease
 core pins or hand-edit the generated contract.
-A compatible same-tool version override must be explicitly recorded and
-authorized in the owning contract with verification; never silently switch
+Consumers own compatible same-tool pins. Record versionReasons and native
+verification in the project contract. Never silently switch
 tools or relax checks. The installed Standard's `checkCoreToolchain` validates
 declared pins and applicable profiles; an independent native check verifies
 actual executable versions, frozen dependencies, hooks, CI and enforcement.
 JavaScript profiles declare the `javascript` roles (runtime, package manager,
 script runner) as Bun; verify these in manifests, lockfiles, scripts and CI.
-Pass independently discovered applicable profiles and externally approved
-same-tool version overrides separately to the gate.
+Pass applicable profiles from inspection. Supply project profile names and
+tool identities in the fourth argument to `checkCoreToolchain`.
 Record a local PASS `core-toolchain` outcome with observed native evidence;
 draft transport may not defer it. A declaration cannot prove installation,
 execution or applicability. Preserve the same core in local and hosted gates.
 
 ## Enforcement and evidence
+
+New integrations use the [versioned envelope](../packages/standard/documentation.md)
+with one consumer-owned outcome map. The native project proves coverage of
+the mandatory floor. Retain existing commit, documentation, tool, recovery
+and security checks independently of report serialization. The solo agent
+chooses the execution sequence. No default independent approval row.
 
 - Project-native local hooks provide fast feedback on the inputs they cover.
   Project-native hosted CI enforces the complete exact-candidate automated
