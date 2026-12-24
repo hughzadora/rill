@@ -139,7 +139,9 @@ additional native tools extend them without substitution. Select actual
 applicability from consumer manifests, tracked files and build contracts.
 `checkCoreToolchain` validates declared pins, and native local/hosted checks
 verify actual versions and enforcement. Same-tool compatible version
-overrides require an explicit authorized contract. Product frameworks remain
+pins require project rationale and verification. Use `checkEnvelope` for
+new consumers. The package documentation covers schema migration.
+Product frameworks remain
 consumer-owned.
 
 Documentation evidence declares About and Acknowledgments headings
@@ -193,6 +195,9 @@ native agent hosts. The consumer project owns implementation and acceptance;
 the plugin does not replace the host runtime.
 
 ## Acknowledgments
+
+The versioned evidence envelope and consumer policy boundary are Rill
+additions. They leave the credited upstream methods intact.
 
 This section is the canonical human-facing credit for upstream work used by
 Rill, included in the distributed plugin. Required license notices remain

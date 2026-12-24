@@ -15,6 +15,7 @@ export const coreToolchainContract = structuredClone(canonical);
 
 export const CoreToolchainEvidenceSchema = z.strictObject({
   profiles: profileNames,
+  versionReasons: z.record(z.string().min(1), z.string().trim().min(1)).optional(),
   javascript: z
     .strictObject({
       runtime: z.literal("bun"),
@@ -29,7 +30,7 @@ export type CoreToolchainEvidence = z.infer<typeof CoreToolchainEvidenceSchema>;
 
 /**
  * Validate the inherited, applicable tool identities and default pins. Extra
- * tools are permitted. An explicitly approved compatible version override may
+ * tools are permitted. A consumer reason or a legacy external override may
  * change the same tool's version, never its identity. Native checks establish
  * actual installation, execution and feature applicability.
  */
@@ -37,20 +38,17 @@ export function checkCoreToolchain(
   input: unknown,
   approvedVersionOverrides: unknown = {},
   nativeProfiles: readonly string[] = [],
+  projectProfiles: Readonly<Record<string, readonly string[]>> = {},
 ) {
   const evidence = CoreToolchainEvidenceSchema.parse(input);
   const overrides = pins.parse(approvedVersionOverrides);
-  const expected = requiredPins([...evidence.profiles, ...nativeProfiles]);
+  const active = [...evidence.profiles, ...nativeProfiles];
+  const expected = requiredPins(active, projectProfiles, evidence.pins);
   for (const [name, version] of Object.entries(overrides)) {
     if (!Object.hasOwn(expected, name)) throw new Error("Unknown core version override: " + name);
     expected[name] = version;
   }
-  for (const [name, version] of Object.entries(expected)) {
-    if (!Object.hasOwn(evidence.pins, name))
-      throw new Error("Missing inherited core tool: " + name);
-    if (evidence.pins[name] !== version)
-      throw new Error("Core tool pin differs: " + name + " (expected " + version + ")");
-  }
+  validateVersions(expected, evidence, overrides);
   if (Object.hasOwn(expected, "oxlint") && !evidence.javascript)
     throw new Error(
       "JavaScript/TypeScript requires Bun runtime, package manager and script runner",
@@ -58,17 +56,57 @@ export function checkCoreToolchain(
   return { required: Object.keys(expected).sort() };
 }
 
-function requiredPins(profiles: readonly string[]) {
+function validateVersions(
+  expected: Record<string, string>,
+  evidence: CoreToolchainEvidence,
+  overrides: Record<string, string>,
+) {
+  for (const [name, version] of Object.entries(expected)) {
+    if (!Object.hasOwn(evidence.pins, name))
+      throw new Error("Missing inherited core tool: " + name);
+    if (evidence.pins[name] === version) continue;
+    if (
+      Object.hasOwn(overrides, name) ||
+      !Object.hasOwn(evidence.versionReasons ?? {}, name) ||
+      !exactVersion.safeParse(evidence.pins[name]).success
+    )
+      throw new Error("Core tool pin differs: " + name + " (expected " + version + ")");
+  }
+}
+
+function requiredPins(
+  profiles: readonly string[],
+  project: Readonly<Record<string, readonly string[]>>,
+  declared: Record<string, string>,
+) {
   const active = new Set(profiles);
   if (
     ["typescript", "javascript-package", "javascript-workspaces"].some((name) => active.has(name))
   )
     active.add("javascript");
   const expected = { ...canonical.common };
+  const extra = projectPins(active, project, declared);
   for (const name of active) {
+    if (Object.hasOwn(project, name) && !Object.hasOwn(canonical.profiles, name)) continue;
     if (!Object.hasOwn(canonical.profiles, name))
       throw new Error("Unknown core applicability profile: " + name);
     Object.assign(expected, canonical.profiles[name]);
   }
-  return expected;
+  return { ...extra, ...expected };
+}
+
+function projectPins(
+  active: Set<string>,
+  project: Readonly<Record<string, readonly string[]>>,
+  declared: Record<string, string>,
+) {
+  const tools = new Map<string, string>();
+  for (const profile of active) {
+    if (!Object.hasOwn(project, profile)) continue;
+    for (const tool of z.array(z.string().trim().min(1)).min(1).parse(project[profile])) {
+      if (!Object.hasOwn(declared, tool)) throw new Error("Missing project tool: " + tool);
+      tools.set(tool, declared[tool]);
+    }
+  }
+  return Object.fromEntries(tools);
 }

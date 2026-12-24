@@ -61,3 +61,10 @@ Rill-owned workflow and Claude adapter clarify checkpoint recovery and
 native authorization after observed interruptions. Rebuild follows the
 same conditional review rule. Actions adds checkout isolation after a
 cleanup incident. No vendored upstream methods or examples changed.
+
+## Issues 94 and 95
+
+Rill-owned Skills delegate profile extensions, compatible versions and
+outcome names to consumers. The evidence envelope replaces duplicate
+outcome counts for new integrations. Review stays conditional on the
+owning clause. No upstream Skill source, method or examples changed.

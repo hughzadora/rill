@@ -16,7 +16,7 @@ lifecycle are authoritative, while the Rill Standard outcome floor is
 mandatory for every Rill-driven task and rebuild. Discover the actual host
 tools/MCPs and project-native
 commands from the current session and repository; derive applicable core
-profiles and preserve tool identity, versions and native checks. Never
+profiles and preserve tool identity, consumer pins and native checks. Never
 substitute a selected core tool or force Rill's product libraries. Never
 require a Rill source
 checkout or development cache in a consumer session.
@@ -112,6 +112,11 @@ Reuse applicable grants within scope, respecting every native denial.
   the authorized scope.
 
 ### 4. Prove the result
+
+Default to one foreground agent. Use one project-owned outcome map with
+`checkEnvelope` for new integrations. Classify each mandatory local check
+as local. Derive metrics and acceptance from that map. Never infer policy
+from submitted results or add independent review by default.
 
 - Test the actual behavior users rely on, not only implementation details.
   Cover relevant valid and invalid inputs, important failure states, security,

@@ -162,10 +162,11 @@ required checks and review. Never reset `main`. Record the reason and outcome.
 
 ## Draft transport and acceptance
 
-Use `checkDeliveryGate` with the full project outcome list, including
-`rebuild-structure` (PASS required in both draft and acceptance). A draft push must
-pass local gates and may carry evidenced UNVERIFIED external-plugin-delivery,
-independent-review or hosted-ci rows only. Require the hosted acceptance job
+Use `checkEnvelope` with the trusted project outcome map. Keep
+`rebuild-structure` local and mandatory. Legacy callers retain
+`checkDeliveryGate`. Only explicitly designated external delivery, required
+review or hosted checks may remain evidenced UNVERIFIED in draft.
+Require the hosted acceptance job
 before enabling draft transport. Run all tests before final evaluation.
 Keep hosted CI and independent review separate. Bind native checks and review
 to the exact PR head outside the committed report to avoid self-reference.

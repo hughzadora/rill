@@ -144,10 +144,12 @@ Rill Standard defines mandatory engineering outcomes and a released
 consumer inherits the common tools and profiles applicable to its actual
 project. Bun is the default JS/TS runtime and package manager. Additional
 project-native tools may extend, but not replace, selected core tools.
-Versions derive from Rill's native pins; local and hosted checks prove actual
+Consumers own compatible pins and record their reasons. Native checks prove actual
 installation and enforcement. Rill's product frameworks are not mandatory.
 
-`@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
+Use `checkEnvelope` for new integrations with project-defined outcomes and
+exact-candidate evidence. The installed documentation covers migration.
+For compatibility, `@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
 They validate the generic shape of a candidate's outcome/evidence report.
 `checkCoreToolchain` also verifies selected core pin coverage. The package does
 not install tools, run gates, choose product-specific outcomes or prove CI

@@ -37,6 +37,9 @@ Verify common and applicable inherited core tools against the installed
 Standard, pinned native commands, hooks and CI. A missing or substituted
 core tool is a material gap; project-specific extensions are permitted.
 
+Exclude independent review by default. Include it only under an explicit
+contract or applicable risk clause. Label optional advice Advisor review.
+
 Use the evidence needed by the owning acceptance criteria. State the exact
 candidate SHA, source/release identity, command or native record, observed
 result and remaining unknowns. Evidence labels or maturity scales are optional

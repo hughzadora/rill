@@ -34,7 +34,7 @@ manager, authorization engine or mandatory enterprise process.
 - Verify inherited identities, pins, native execution and enforcement with
   `checkCoreToolchain` and local/hosted checks. The package validates
   declarations only; native evidence proves actual use. Same-tool compatible
-  version overrides require an explicit authorized contract.
+  versions require consumer rationale and native compatibility evidence.
 
 ## Mandatory presentation, commit and delivery contracts
 
