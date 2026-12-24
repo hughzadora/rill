@@ -146,7 +146,9 @@ native evidence for
 the `rebuild-structure` outcome; do not defer this local structural gate.
 
 Verify the final search, the completed Standard evidence matrix, required
-gates and independent review on the exact candidate before landing. Record
+gates and any required independent review on the exact candidate before
+landing. Name the owning contract or applicable risk rule and reason when
+independence is required. Record
 retired paths, caller migration, candidate SHA,
 results and limitations in the owning issue or PR. Skipped checks are not
 passes.

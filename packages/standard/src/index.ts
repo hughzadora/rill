@@ -52,7 +52,11 @@ export const DeliveryMetricsSchema = z.strictObject({
   startedAt: z.string().datetime(),
   completedAt: z.string().datetime().nullable(),
   elapsedMinutes: z.number().int().nonnegative().nullable(),
-  ownerInterventions: z.number().int().nonnegative(),
+  ownerInterventions: z.number().int().nonnegative().nullable(),
+  routineResumePrompts: z.number().int().nonnegative().nullish(),
+  blockingInterruptions: z.number().int().nonnegative().nullish(),
+  productIntentDecisions: z.number().int().nonnegative().nullish(),
+  waitingMinutes: z.number().int().nonnegative().nullish(),
   retryCount: z.number().int().nonnegative(),
   reworkCount: z.number().int().nonnegative(),
   qualityChecks: z.strictObject({

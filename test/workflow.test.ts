@@ -1,5 +1,8 @@
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { root } from "../src/layout";
 import { checkActionPins } from "../scripts/check-actions";
 
@@ -142,4 +145,61 @@ test("READMEs provide substantive About and Acknowledgments and upstream notices
   expect(existsSync(`${root}/plugins/rill/skills/rill-heritage/references/register.json`)).toBe(
     false,
   );
+});
+
+test("published Bash examples recover cwd and isolate checkout cleanup", () => {
+  const temp = mkdtempSync(join(tmpdir(), "rill continuity "));
+  try {
+    const root = join(temp, "source");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: temp, encoding: "utf8" }).trim();
+    git("init", "-b", "task", root);
+    git(
+      "-C",
+      root,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "--allow-empty",
+      "-m",
+      "fixture",
+    );
+    const head = git("-C", root, "rev-parse", "HEAD");
+    const destination = join(temp, "simulation");
+    const run = (skill: string, overrides: Record<string, string> = {}) => {
+      const example = read("plugins/rill/skills/" + skill + "/SKILL.md")
+        .split("```bash\n")
+        .find((part) => part.startsWith("set -eu\n"));
+      if (!example) throw new Error("missing example");
+      return Bun.spawnSync(["bash", "-c", example.split("```")[0]], {
+        cwd: temp,
+        env: {
+          PATH: process.env.PATH,
+          HOME: temp,
+          GIT_CONFIG_NOSYSTEM: "1",
+          root,
+          head,
+          destination,
+          branch: "task",
+          ...overrides,
+        },
+      }).exitCode;
+    };
+    expect(run("rill")).toBe(0);
+    expect(run("rill", { branch: "other" })).not.toBe(0);
+    expect(run("rill", { head: "stale" })).not.toBe(0);
+    expect(run("rill", { root: destination })).not.toBe(0);
+    symlinkSync(root, join(temp, "alias"));
+    expect(run("github-actions", { destination: join(temp, "alias", "nested") })).not.toBe(0);
+    expect(existsSync(join(root, "nested"))).toBe(false);
+    writeFileSync(join(root, "keep"), "untouched");
+    expect(run("github-actions")).toBe(0);
+    expect(run("github-actions")).not.toBe(0);
+    git("-C", destination, "clean", "-fdx");
+    expect(read(join(root, "keep"))).toBe("untouched");
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

@@ -199,7 +199,8 @@ phase, rebuild or release candidate when the host can observe them.
 | --------------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
 | Usable delivery time  | Authorization start to first verified usable candidate                  | Record when available                    |
 | Accepted feature cost | Actual model/compute spend attributable to accepted scope               | Record when available, otherwise unknown |
-| Owner interventions   | Material corrective or supervisory interventions after authorization    | Record count                             |
+| Owner interventions   | Corrective or supervisory interventions after authorization             | Count or null when unknown               |
+| Owner burden          | Resume prompts, distinct blocks, intent decisions and waiting minutes   | Separate counts or null per observation  |
 | Rework count          | Material implementation cycles caused by defects or changed assumptions | Record count                             |
 | Retry count           | Retries after classified failures                                       | Record count and changed hypothesis      |
 | Quality check ratio   | Passed, failed and skipped required checks                              | Skipped checks cannot support acceptance |

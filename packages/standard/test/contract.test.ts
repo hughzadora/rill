@@ -203,3 +203,56 @@ test("documentation contract rejects omitted presentation sections or link check
     DocumentationContractSchema.parse({ ...doc, acknowledgmentsHeading: doc.aboutHeading }),
   ).toThrow();
 });
+
+test("delivery burden distinguishes unknown from observed zero and preserves legacy reports", () => {
+  const parsed = StandardEvidenceSchema.parse(evidence);
+  const metrics = parsed.contract.metrics;
+  expect(metrics.routineResumePrompts).toBeUndefined();
+  const observed = {
+    ...metrics,
+    ownerInterventions: null,
+    elapsedMinutes: null,
+    routineResumePrompts: 0,
+    blockingInterruptions: 3,
+    productIntentDecisions: 1,
+    waitingMinutes: null,
+  };
+  parsed.contract.metrics = observed;
+  expect(StandardEvidenceSchema.parse(parsed).contract.metrics).toEqual(observed);
+  for (const key of [
+    "routineResumePrompts",
+    "blockingInterruptions",
+    "productIntentDecisions",
+    "waitingMinutes",
+  ]) {
+    expect(
+      StandardEvidenceSchema.safeParse({
+        ...parsed,
+        contract: { ...parsed.contract, metrics: { ...observed, [key]: -1 } },
+      }).success,
+    ).toBe(false);
+  }
+});
+
+test("resume drops obsolete blockers only after current required rows pass", () => {
+  const report = structuredClone(evidence);
+  report.outcomes = {
+    correctness: report.outcomes.correctness,
+    "core-toolchain": { ...report.outcomes.correctness, status: "PASS" },
+  };
+  const required = Object.keys(report.outcomes);
+  const totals = report.contract.metrics.qualityChecks;
+  totals.required = required.length;
+  totals.passed = required.length;
+  const local = report.outcomes.correctness;
+  local.status = "BLOCKED";
+  totals.passed--;
+  totals.skipped++;
+  expect(() => checkDeliveryGate(report, required)).toThrow("Unverified or blocked: correctness");
+  local.status = "PASS";
+  totals.passed++;
+  totals.skipped--;
+  expect(checkDeliveryGate(report, required)).toEqual({ accepted: true, pending: [] });
+  totals.required++;
+  expect(() => checkDeliveryGate(report, required)).toThrow("Invalid gate totals");
+});

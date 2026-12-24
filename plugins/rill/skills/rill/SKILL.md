@@ -47,6 +47,34 @@ and linked PRs. Reconcile later authoritative decisions.
   item. A Skill, prompt, role name, worktree or tool's mere availability does
   not grant authorization.
 
+#### Continuity across commands and sessions
+
+In the owning Issue before a PR, then its linked PR, maintain one current
+checkpoint. Keep intent and authority linked to the Issue. Record canonical
+root, branch, expected head, completed work, current native denial, one
+needed human action and next safe step. Replace superseded blockers on
+resume after probing the actual dependency. Preserve history separately.
+Finish independent work before pausing. Resume immediately when allowed
+or from this checkpoint on the next session. Never require a routine prompt.
+
+Resolve pinned binaries and their versions in the actual child environment
+before expensive checks. Discovery is advisory. Missing required tools still
+block their gates. Use subshells for builds. After context changes, run this
+Bash check with trusted checkpoint values before dependent operations.
+
+```bash
+set -eu
+test "$(git -C "$root" rev-parse --show-toplevel)" = "$root"
+test "$(git -C "$root" symbolic-ref --short HEAD)" = "$branch"
+test "$(git -C "$root" rev-parse HEAD)" = "$head"
+git -C "$root" status --short
+```
+
+On mismatch inspect worktree inventory and reconcile changes before writing.
+Never recreate a vanished checkout blindly. Compare pending deletions with
+approved path dispositions and actual status. Skip completed removals.
+Reuse applicable grants within scope, respecting every native denial.
+
 ### 2. Resolve material uncertainty
 
 - Proceed when intent, authority and acceptance are sufficiently clear. Decide
@@ -122,6 +150,21 @@ there, not in routine Issue comments.
   any required independent review is complete. Never self-approve, push
   directly
   to default, force-merge or bypass native protections.
+- Freeze implementation before candidate checks. Keep applicable Owner
+  attestations scoped to what was confirmed. Require independent review
+  only under a named contract or risk rule. Advisor review is optional and
+  cannot satisfy independence. Keep head-bound results outside Git. If a
+  contract requires another commit, invalidate and repeat affected checks
+  and review on the new head. Reconcile one PR summary against actual SHA,
+  tree, artifact path and recomputed digest. Reject mixed or stale evidence.
+  Draft transport, even with green CI, never grants strict acceptance.
+  Require strict acceptance before merge and release. Verify merged outputs
+  separately. Distinguish checksums from platform immutability and publication
+  from device upgrade, recovery and reserved Owner acceptance.
+- Compare final branch and worktree inventory with the starting inventory.
+  Clean only authorized, unused, clean task resources after integration.
+  Preserve unrelated work. Name owner, reason and next action for each
+  retained task resource.
 - Record actual release identity, provenance and artifact verification. Verify
   cleanup without deleting unrelated work. For evidence-only work without a
   PR, use the owning Issue comment or a linked native artifact.
