@@ -148,7 +148,11 @@ Consumers own compatible pins and record their reasons. Native checks prove actu
 installation and enforcement. Rill's product frameworks are not mandatory.
 
 Use `checkEnvelope` for new integrations with project-defined outcomes and
-exact-candidate evidence. The installed documentation covers migration.
+exact-candidate evidence. A consumer policy names the outcomes, profiles,
+owned tool versions and commit sections the project itself requires; the
+Standard validates identity, presence and justification instead of
+prescribing them, so a project extends its own contract without a Rill
+change. The installed documentation covers migration.
 For compatibility, `@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
 They validate the generic shape of a candidate's outcome/evidence report.
 `checkCoreToolchain` also verifies selected core pin coverage. The package does

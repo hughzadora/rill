@@ -33,12 +33,18 @@ export type CoreToolchainEvidence = z.infer<typeof CoreToolchainEvidenceSchema>;
  * tools are permitted. A consumer reason or a legacy external override may
  * change the same tool's version, never its identity. Native checks establish
  * actual installation, execution and feature applicability.
+ *
+ * `versionPolicy` records the versions the consumer owns. A tool it names may
+ * use any version when it states its reason. The inherited default is
+ * guidance, not a mandate, so an upstream release does not force a Standard
+ * release or a consumer edit.
  */
 export function checkCoreToolchain(
   input: unknown,
   approvedVersionOverrides: unknown = {},
   nativeProfiles: readonly string[] = [],
   projectProfiles: Readonly<Record<string, readonly string[]>> = {},
+  versionPolicy: Readonly<Record<string, { version: string; reason: string }>> = {},
 ) {
   const evidence = CoreToolchainEvidenceSchema.parse(input);
   const overrides = pins.parse(approvedVersionOverrides);
@@ -48,7 +54,7 @@ export function checkCoreToolchain(
     if (!Object.hasOwn(expected, name)) throw new Error("Unknown core version override: " + name);
     expected[name] = version;
   }
-  validateVersions(expected, evidence, overrides);
+  validateVersions(expected, evidence, overrides, versionPolicy);
   if (Object.hasOwn(expected, "oxlint") && !evidence.javascript)
     throw new Error(
       "JavaScript/TypeScript requires Bun runtime, package manager and script runner",
@@ -60,11 +66,17 @@ function validateVersions(
   expected: Record<string, string>,
   evidence: CoreToolchainEvidence,
   overrides: Record<string, string>,
+  versionPolicy: Readonly<Record<string, { version: string; reason: string }>>,
 ) {
   for (const [name, version] of Object.entries(expected)) {
     if (!Object.hasOwn(evidence.pins, name))
       throw new Error("Missing inherited core tool: " + name);
     if (evidence.pins[name] === version) continue;
+    // A consumer-owned version wins when it states its reason. The inherited
+    // default is guidance, not a mandate, so an upstream release does not
+    // force a Standard release or a consumer edit.
+    const owned = versionPolicy[name];
+    if (owned && owned.reason.trim().length) continue;
     if (
       Object.hasOwn(overrides, name) ||
       !Object.hasOwn(evidence.versionReasons ?? {}, name) ||
@@ -87,7 +99,10 @@ function requiredPins(
   const expected = { ...canonical.common };
   const extra = projectPins(active, project, declared);
   for (const name of active) {
-    if (Object.hasOwn(project, name) && !Object.hasOwn(canonical.profiles, name)) continue;
+    // A profile the project defines is the project's own concern. The
+    // Standard contributes its inherited tools and requires nothing else, so
+    // a new platform or project type never needs a Rill change.
+    if (Object.hasOwn(project, name)) continue;
     if (!Object.hasOwn(canonical.profiles, name))
       throw new Error("Unknown core applicability profile: " + name);
     Object.assign(expected, canonical.profiles[name]);

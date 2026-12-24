@@ -104,6 +104,8 @@ Rill Standard 强制工程质量结果及[核心工具链](packages/standard/cor
 实际安装与门禁由本地及 Hosted CI 验证；Rill 自身产品框架并非消费者强制依赖。
 
 新项目使用 `checkEnvelope` 校验项目自定义结果和候选证据，迁移步骤见安装包文档。
+消费者策略文件声明项目自身要求的结果、适用工具组、自有工具版本与提交段名；
+Standard 只校验身份、存在性与理由，不替项目决定，因此扩展自有契约无需修改 Rill。
 `@rill/standard` 导出 `StandardEvidenceSchema` 和 `OutcomeEvidenceSchema`，用于验证候选
 版本的通用质量结果与证据记录结构。`checkCoreToolchain` 校验核心工具版本声明。
 它不安装工具、不运行门禁，也不决定产品专项结果，
