@@ -42,3 +42,10 @@ confirm progress.
 - Never bypass native permissions, required checks or review. Do not claim
   completion until actual deliverables, mandatory checks, acceptance evidence
   and authoritative records are complete.
+
+For an uncertain outward action, use `AskUserQuestion` before execution
+only for unresolved authority. Offer the exact target and effect or defer.
+This choice cannot grant tool permission or convert an Auto mode denial
+into approval. If the classifier is unavailable or denies an action, retain
+the native result and follow the main Skill continuity checkpoint. Request
+only the specific host decision or service recovery still needed.

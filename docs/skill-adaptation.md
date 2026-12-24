@@ -54,3 +54,10 @@ When updating an adapted Skill:
    and remain consistent with #32.
 5. Run the structural fidelity tests, Claude plugin validation and full
    repository gates on the exact candidate.
+
+## Issue 93
+
+Rill-owned workflow and Claude adapter clarify checkpoint recovery and
+native authorization after observed interruptions. Rebuild follows the
+same conditional review rule. Actions adds checkout isolation after a
+cleanup incident. No vendored upstream methods or examples changed.

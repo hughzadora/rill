@@ -222,6 +222,37 @@ requires Docker, emulates GitHub Actions imperfectly and is not authoritative
 hosted CI; document unsupported contexts/actions and do not use it as a
 substitute for required GitHub checks.
 
+After explicit opt-in, verify user-local extension visibility and Docker
+access from this session. Compare active groups with account membership.
+A changed group may need a fresh login. Never use sudo to recover a missing
+per-user extension. Map each actual runner label explicitly, for example
+`-P ubuntu-24.04=catthehacker/ubuntu:act-24.04`, after checking compatibility.
+Inspect checkout cleanup, host mounts, secret inputs and authenticated
+fetches first. Exclude token-dependent jobs from simulation and record
+them as pending hosted checks. Never supply credentials or inherit secret
+files. Use an empty disposable environment and a trusted workflow only.
+
+Prepare a fresh isolated clone from the reviewed local root with this Bash
+example. Use a private temporary directory outside the source, never bind
+the active checkout. Stop on failure. Run only the selected compatible job
+there. A skipped runner or empty job set supplies no evidence.
+
+```bash
+set -eu
+destination=$(realpath -m -- "$destination")
+case "$destination/" in "$root/"*) exit 1 ;; esac
+test ! -e "$destination"
+git clone --no-local --no-checkout -- "$root" "$destination"
+git -C "$destination" checkout --detach "$head"
+test "$(git -C "$destination" rev-parse HEAD)" = "$head"
+```
+
+Before tuning concurrency compare failed steps, scopes and durations.
+Split full local and hosted smoke checks only when the owning contract
+permits it and every required outcome remains enforced. Record run IDs
+and coverage differences. Reject empty commit ranges as verification
+evidence and distinguish post-merge events from open PR checks.
+
 ## 7. Diagnose failures and performance
 
 Follow `references/operations.md` and the vendored

@@ -139,3 +139,16 @@ section in the README instead.
 
 Keep scope proportional. Fix material inaccuracies and broken required journeys;
 leave confirmed nonblocking polish alone under the portable engineering policy.
+
+## Delivery metrics and presentation
+
+Compare rendered badges, section order, navigation and mirror links with
+the baseline before accepting a restructure. Record intentional changes.
+
+Use existing delivery evidence only. Count routine resume-only messages,
+distinct blocking events after deduplication and product decisions separately
+(`routineResumePrompts`, `blockingInterruptions`, `productIntentDecisions`).
+Measure `waitingMinutes` only from paired timestamps, excluding overlaps.
+Keep corrective `ownerInterventions` separate. Unknown values are null,
+including elapsed time. Absent new fields in older reports mean unknown.
+Never sum revisions or infer cost. No transcript collection.
