@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Use the complete design-tree method for material unresolved decisions after Explore has gathered external evidence, or for an explicitly requested standalone grilling review. Not for settled repairs, approved designs or pre-research intake.
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.

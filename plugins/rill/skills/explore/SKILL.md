@@ -1,6 +1,6 @@
 ---
 name: explore
-description: Investigate substantial or underspecified requests, architectural replacements, technology choices and explicit exploration before deciding what to build. Research beyond the existing stack, compare maintained alternatives and hand unresolved decisions to the bundled grilling and brainstorming methods.
+description: Use FIRST for substantive or underspecified requests, architecture replacement, technology choice or explicit exploration. Gather external primary-source evidence before handing material unresolved intent to grilling and brainstorming. Skip settled routine fixes.
 ---
 
 # Explore
@@ -30,7 +30,11 @@ an implementation phase or a standing research scheduler.
    solved an equivalent problem, including in other industries or adjacent
    ecosystems. Prefer official documentation, published engineering research,
    source code, releases, maintained GitHub repositories and issue history over
-   summaries, aggregated lists or popularity.
+   summaries, aggregated lists or popularity. Start with short, outcome-based
+   queries that name the problem or capability, not every implementation
+   constraint in one query. When a search returns no useful results, remove
+   narrow terms, try a synonym or adjacent domain, or search an official source
+   directly; empty hits are not evidence that no solution exists.
 2. Follow the strongest relevant leads. Compare genuinely distinct approaches,
    including the native/direct maintained option or no custom work, and where
    justified a replacement of the current design. Do not assume Rill or any
@@ -79,8 +83,9 @@ Choose exactly one continuation:
 - **Substantive unresolved intent:** invoke [grilling](../grilling/SKILL.md) and
   [brainstorming](../brainstorming/SKILL.md) as the native `rill:grilling` and
   `rill:brainstorming` pair (select their installed equivalents on hosts with
-  different naming). Load the complete methods together **before the first
-  decision**. Where native invocation is unavailable but the installed files are
+  different naming). Load the complete methods together only **after external research** and
+  before the first decision. If external evidence is unavailable, state the
+  limitation and unresolved consequence instead of fabricating research. Where native invocation is unavailable but the installed files are
   accessible, read and apply both in full; identify that as a file-based method,
   not an invocation. If either is unavailable, report the gap and continue only
   independent settled work.

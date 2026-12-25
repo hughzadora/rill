@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: Use only after an approved Issue design for substantial multi-step implementation requiring independently verifiable units. Not for a settled one-line fix, a research-only request or unapproved design.
 ---
 
 # Writing Plans

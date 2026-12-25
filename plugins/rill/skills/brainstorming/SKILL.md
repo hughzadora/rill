@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+description: Use for substantive unresolved product or design intent after Explore has gathered evidence, together with grilling, or when explicitly requested on its own. Not for settled mechanical repairs, previously approved designs or pre-research intake.
 ---
 
 # Brainstorming

@@ -1,6 +1,6 @@
 ---
 name: rill
-description: Native engineering workflow for delivery. Invoke Explore once for substantive or underspecified work, then use the bundled adapted methods and project-owned verification; settled routine work takes the direct cycle.
+description: Use for an explicitly selected Rill delivery workflow or substantive work requiring coordinated research and verification. Invoke Explore once before unresolved design; settled routine fixes use native tools without invoking Rill.
 ---
 
 # Rill
