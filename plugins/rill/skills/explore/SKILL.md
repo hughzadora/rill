@@ -36,6 +36,14 @@ an implementation phase or a standing research scheduler.
    When a search returns no useful results, remove narrow terms, try a synonym
    or adjacent domain, or search an official source
    directly; empty hits are not evidence that no solution exists.
+   Use complementary retrieval lanes for consequential decisions: a broad,
+   vendor-neutral ecosystem search (including public repositories), and the
+   relevant platform's official documentation, native capabilities, release
+   notes and known limitations. A repository search cannot substitute for a
+   platform's current documentation. Discover the host's existing search tools
+   or upstream's public documentation search; use public capability terms,
+   never private project details. Screen the strongest relevant results from
+   each lane before narrowing.
 2. Follow the strongest relevant leads. Compare genuinely distinct approaches,
    including the native/direct maintained option or no custom work, and where
    justified a replacement of the current design. Do not assume Rill or any
@@ -45,9 +53,15 @@ an implementation phase or a standing research scheduler.
    For a material technology or replacement decision, assess at least two
    distinct sourced candidates when available; if search is incomplete, say
    exactly what remains unknown.
-3. Challenge the apparent winner. Look for contrary evidence, integration
-   limitations, independent failure modes, migration/recovery costs, security
-   and operating costs. Use the bundled [attack the premise](../rill/references/pstack/principle-attack-the-premise.md)
+3. Challenge the apparent winner. Run a separate counterexample search for
+   the proposed mechanism combined with the actual deployment/runtime boundary
+   and terms such as limitations, compatibility, migration or failure. Read
+   the primary source behind decisive claims, not just a search snippet or
+   release announcement. A capable native feature can still be wrong for this
+   project's exact configuration. Check actual versions and integration
+   boundaries against that evidence; distinguish a documented limitation
+   from a locally reproduced result. Look for migration/recovery costs,
+   security and operating costs. Use the bundled [attack the premise](../rill/references/pstack/principle-attack-the-premise.md)
    principle when an assumption may be wrong. Test whether the option actually
    eliminates work rather than relocating it. Before recommending custom work
    or keeping the current implementation, actively try to disprove that choice
@@ -56,9 +70,15 @@ an implementation phase or a standing research scheduler.
    instead. Name the smallest falsifiable proof, threshold and stop condition.
 4. Narrow search when additional evidence is unlikely to alter the decision,
    when a clear maintained option meets the actual contract, or when an
-   authorized research budget is reached. Use independent research threads only
-   when supported, authorized and genuinely useful; a solo agent can explore
-   successive directions. No fixed reviewer/model panel or required paid route.
+   authorized research budget is reached. When a material recommendation still
+   depends on one retrieval lane or a weak search, obtain an independent
+   discovery pass using a host-native read-only research agent when available
+   and authorized, or a separate source search with different terms and
+   ranking. Give it the outcome and constraints, not the preferred solution.
+   Merge source-backed findings and contradictions, not votes. If no credible
+   coverage is achieved within budget, mark the decision UNVERIFIED and propose
+   a bounded proof; do not promote the incumbent by default. Do not repeat the
+   same failed search. No fixed reviewer/model panel or required paid route.
 
 Read and inspect only. Do not write product code, create a second specification,
 install dependencies, launch upstream scripts or run untrusted code during
