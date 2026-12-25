@@ -67,6 +67,9 @@ independently testable deliverable.
 **Spec:** [owning Issue and approved design section this plan implements — the plan
 argues from the spec, so the spec travels with it; executors read both]
 
+**Acceptance oracle:** [the independent target and falsifiable positive/negative
+criteria from the Issue, with the native owner or evidence class for each]
+
 ## Global Constraints
 
 [The spec's project-wide requirements — version floors, dependency limits,

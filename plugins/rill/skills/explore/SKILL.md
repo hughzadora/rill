@@ -18,6 +18,12 @@ an implementation phase or a standing research scheduler.
 - Classify facts you can retrieve, assumptions to challenge, decisions left to
   the agent and material questions only the Owner can resolve. Do not make the
   Owner retrieve information or reopen an approved decision.
+- Before proposing acceptance criteria or a candidate shape, classify
+  proportional scope: core outcome and mandatory safeguards versus marginal
+  conveniences. Choose the simplest maintained native mechanism; a marginal
+  need without proportionate native support is recorded as a limitation and
+  omitted, not used to justify new infrastructure. Decide this from the outcome
+  before evaluating candidates, not after a failure.
 - For a settled mechanical fix with no explicit research request, return the native direct route immediately.
   If a request is explicitly research-only, keep that boundary through the
   entire exploration. Never turn a recommendation into authority to build.
@@ -122,9 +128,11 @@ invent a finding.
 Provide a compact evidence-based recommendation in the existing task context.
 Separate observed facts (with primary-source links and exact versions or
 revisions where relevant), inferences, alternatives/trade-offs, unknowns and the
-proposed falsifiable check. Record material decisions in the owning Issue only
-when authorized and as part of the existing design workflow. Do not create a
-second research report, specification, registry or progress tracker by default.
+proposed falsifiable check. For verification results, use the [handbook evidence
+classes](../rill/references/engineering.md#evidence-classes-and-enforcement-limits); distinguish primary-source research from observed behavior. Record material
+decisions in the owning Issue only when authorized and as part of the existing
+design workflow. Do not create a second research report, specification,
+registry or progress tracker by default.
 
 Choose exactly one continuation:
 
