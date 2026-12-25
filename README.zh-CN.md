@@ -7,9 +7,9 @@
 
 [![Release](https://img.shields.io/github/v/release/hughzadora/rill)](https://github.com/hughzadora/rill/releases/latest)
 
-**原生优先的工程标准与 9 个集成技能**
+**原生优先的工程标准与集成技能**
 
-Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的任务直接使用原生工具；存在实质歧义时，Explore 先主动调研成熟与前沿上游方案，再由集成的 grilling 和 brainstorming 确认需求。Claude Code 与 Codex 共用 9 个自包含原生 Skill，保留上游方法，仅适配文档及交互。Bun 工作区演示用 Turborepo 协调原生检查。
+Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的任务直接使用原生工具；存在实质歧义时，Explore 先主动调研成熟与前沿上游方案，再由集成的 grilling 和 brainstorming 确认需求。Claude Code 与 Codex 共用自包含原生 Skill，保留上游方法，仅适配文档及交互。Bun 工作区演示用 Turborepo 协调原生检查。
 
 [安装](#快速开始) · [入口验收示例](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [工程手册](plugins/rill/skills/rill/references/engineering.md) · [架构地图（英文）](docs/architecture.md) · [问题反馈](https://github.com/hughzadora/rill/issues)
 
@@ -63,7 +63,7 @@ Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的�
   Claude Code 首次安装可固定到已发布的市场版本：
 
 ```sh
-claude plugin marketplace add hughzadora/rill#v0.1.47
+claude plugin marketplace add hughzadora/rill#v0.1.48
 claude plugin install rill@rill
 ```
 
@@ -72,7 +72,7 @@ claude plugin install rill@rill
 
 直接试用 `让用户能输入盎司。`。参考示例中，质量盎司和液量盎司含义不同。Agent 应先调查现有标准与方案，再通过原生选择确认关键决策，而不是自行猜测换算规则。明确的小修直接进入验证。[验收场景](.github/CONTRIBUTING.md#exercise-the-installed-entry)提供预期行为。
 
-9 个原生 Skill：[rill](plugins/rill/skills/rill/SKILL.md)、[explore](plugins/rill/skills/explore/SKILL.md)、[grilling](plugins/rill/skills/grilling/SKILL.md)、[brainstorming](plugins/rill/skills/brainstorming/SKILL.md)、[visual-companion](plugins/rill/skills/visual-companion/SKILL.md)、[writing-plans](plugins/rill/skills/writing-plans/SKILL.md)、[rebuild](plugins/rill/skills/rebuild/SKILL.md)、[github-actions](plugins/rill/skills/github-actions/SKILL.md)、[phase-acceptance](plugins/rill/skills/phase-acceptance/SKILL.md)。
+原生 Skill：[rill](plugins/rill/skills/rill/SKILL.md)、[explore](plugins/rill/skills/explore/SKILL.md)、[grilling](plugins/rill/skills/grilling/SKILL.md)、[brainstorming](plugins/rill/skills/brainstorming/SKILL.md)、[visual-companion](plugins/rill/skills/visual-companion/SKILL.md)、[writing-plans](plugins/rill/skills/writing-plans/SKILL.md)、[rebuild](plugins/rill/skills/rebuild/SKILL.md)、[github-actions](plugins/rill/skills/github-actions/SKILL.md)、[phase-acceptance](plugins/rill/skills/phase-acceptance/SKILL.md)。手册规定按比例界定范围、独立验收目标与证据分级；Skill 负责路由这些结果，实际执行仍由项目原生门禁、宿主控制与真实证据保证。
 
 可选的 [APM 清单](apm.yml)和[锁文件](apm.lock.yaml)仅用于维护者在隔离环境核验上游原版源码。不要在消费项目里与 Rill 同时安装未适配的原版 Skill。它不是另一套工作流或必需构建工具。
 

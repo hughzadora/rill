@@ -12,7 +12,7 @@ The root owns repository-wide gates. The example owns its behavior and types; bo
 
 ## Adopt the native agent entry
 
-Use the consumer's existing repository-root `AGENTS.md`; merge applicable guidance from the [repository entry](../AGENTS.md), not an entire framework. Claude Code may import the same authority with `@AGENTS.md` in `CLAUDE.md`, and Codex reads AGENTS.md natively. Install the approved Rill native marketplace package for substantive discovery. No startup hook, repeated interview or recurring slash command is required. A minimal consumer entry to merge into AGENTS.md:
+Use the consumer's existing repository-root `AGENTS.md`; merge applicable guidance from the [repository entry](../AGENTS.md), not an entire framework. Both verified hosts read `AGENTS.md` natively: Codex 0.178.0 loads the root file plus nested module `AGENTS.md` files, and Claude Code 2.1.358 loads the same hierarchy only while no ancestor `CLAUDE.md` shadows it. A root `CLAUDE.md` that imports `@AGENTS.md` masks nested module discovery on Claude Code, so keep one root `AGENTS.md` and add a module `AGENTS.md` only for a distinct real boundary. Install the approved Rill native marketplace package for substantive discovery. No startup hook, repeated interview or recurring slash command is required. A minimal consumer entry to merge into AGENTS.md:
 
 ```markdown
 For settled routine work use native project tools and gates directly. For
@@ -29,6 +29,25 @@ Explicit research-only requests stop at findings.
 - Substantive or underspecified intent, architectural replacement or technology choice: invoke the complete [Explore](../plugins/rill/skills/explore/SKILL.md) first. It reads the actual project and external primary sources, compares alternate approaches including maintained native solutions and no custom work, and hands any unresolved material frontier to the complete bundled adapted [grilling](../plugins/rill/skills/grilling/SKILL.md) and [brainstorming](../plugins/rill/skills/brainstorming/SKILL.md) pair once.
 - Research-only: report findings and stop before implementation. Use one native structured decision flow for unresolved product choices in substantive work; use writing-plans only after the agreed Issue. Put design and plan output in the owning Issue or linked native tasks, not separate spec documents.
 - Native Marketplace is the integrated method. Do not install separate raw upstream methods alongside it or route every small task through discovery. If native method invocation is unavailable, report the gap instead of inventing a substitute.
+
+### Verify native instruction loading
+
+Do not claim the hierarchy from configuration text alone. Build a disposable synthetic Git repository outside this checkout, add a root `AGENTS.md` with a unique sentinel, a `sub/AGENTS.md` with a second sentinel and no credentials or private data, and inspect what each host actually loads:
+
+```sh
+probe=$(mktemp -d)
+cd "$probe"
+git init -q
+printf 'ROOT_SENTINEL\n' > AGENTS.md
+mkdir sub
+printf 'SUB_SENTINEL\n' > sub/AGENTS.md
+git add -A && git -c user.name=probe -c user.email=probe@example.invalid commit -qm init
+(cd sub && codex debug prompt-input | grep -o 'SENTINEL' | sort -u)
+(cd sub && claude -p --no-session-persistence --tools "" --output-format json \
+  "Reply with only the instruction sentinel values visible in your loaded instructions." | grep -o 'SENTINEL' | sort -u)
+```
+
+Expect both sentinels from Codex. Expect both from Claude Code only when no `CLAUDE.md` exists in the probe root; add a root `CLAUDE.md` containing `@AGENTS.md` and the nested sentinel disappears. Record the observed host versions and outputs. The reference workspace [module entry](../examples/typescript/AGENTS.md) follows the same rule; the [package contract test](../test/package.test.ts) rejects a root `CLAUDE.md` adapter and a missing module entry. Remove the probe directory afterwards.
 
 ### Maintainer upstream source provenance
 
@@ -72,14 +91,14 @@ The [v0.1.45 guide](https://github.com/hughzadora/rill/blob/v0.1.45/plugins/rill
 
 Before landing, compare the [source mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) against the pinned archives file by file. Diff each original against its mapped path. Expect no content change for the eight pstack leaves, builder prompt, grilling metadata and notices. Review every changed hunk in the remaining methods against the stated adaptations. Verify these resources in the installed package, not just the checkout.
 
-Before a breaking landing, verify the exact candidate in isolation, including catalog resolution, plugin version, all nine Skills, an explicit native Rill or Explore invocation and its integrated handoff where the host can complete it. Record any explicit Owner phase deferral without labeling it verified. Demonstrate Claude tag-ref fallback and separately verify Codex Workspace recovery or obtain an explicit Owner decision on the unresolved fallback. A local package check cannot establish Workspace availability. Keep live import, sync, update, deployment and publication outside candidate verification.
+Before a breaking landing, verify the exact candidate in isolation, including catalog resolution, plugin version, all bundled Skills, an explicit native Rill or Explore invocation and its integrated handoff where the host can complete it. Record any explicit Owner phase deferral without labeling it verified. Demonstrate Claude tag-ref fallback and separately verify Codex Workspace recovery or obtain an explicit Owner decision on the unresolved fallback. A local package check cannot establish Workspace availability. Keep live import, sync, update, deployment and publication outside candidate verification.
 
 ## Publish an authorized release
 
-Rill v0.1.46 and later distribute one native marketplace and its reference
-repository. Older Standard/CLI releases and their asset identities remain
-immutable; do not fabricate a replacement npm package or migrate a consumer
-because a new release exists.
+Rill distributes one native marketplace and its reference repository. Older
+Standard/CLI releases and their asset identities remain immutable; do not
+fabricate a replacement npm package or migrate a consumer because a new release
+exists.
 
 1. Confirm the next patch version from the latest immutable stable tag. Set
    that stable version identically in both native plugin manifests in the

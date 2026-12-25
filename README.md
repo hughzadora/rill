@@ -7,9 +7,9 @@
 
 [![Release](https://img.shields.io/github/v/release/hughzadora/rill)](https://github.com/hughzadora/rill/releases/latest)
 
-**Native-first engineering standard and nine integrated Skills**
+**Native-first engineering standard and integrated Skills**
 
-Rill defines a project-owned quality floor, not a new agent runtime. Execute settled work directly; for material ambiguity, Explore investigates mature and emerging upstream solutions before the integrated grilling and brainstorming methods resolve intent. Nine self-contained native Skills for Claude Code and Codex preserve upstream method logic while adapting documentation and interaction. A Bun workspace demonstrates native checks with Turborepo.
+Rill defines a project-owned quality floor, not a new agent runtime. Execute settled work directly; for material ambiguity, Explore investigates mature and emerging upstream solutions before the integrated grilling and brainstorming methods resolve intent. Self-contained native Skills for Claude Code and Codex preserve upstream method logic while adapting documentation and interaction. A Bun workspace demonstrates native checks with Turborepo.
 
 [Install](#quick-start) · [Try the entry](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [Engineering handbook](plugins/rill/skills/rill/references/engineering.md) · [Architecture map](docs/architecture.md) · [Issues](https://github.com/hughzadora/rill/issues)
 
@@ -63,7 +63,7 @@ The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/r
   For a fresh local Claude Code installation, pin the published marketplace version:
 
 ```sh
-claude plugin marketplace add hughzadora/rill#v0.1.47
+claude plugin marketplace add hughzadora/rill#v0.1.48
 claude plugin install rill@rill
 ```
 
@@ -72,7 +72,7 @@ claude plugin install rill@rill
 
 Try `Let people enter ounces.` The reference distinguishes mass from volume, so an agent should investigate existing standards and alternatives, then present a native choice before code, not invent a conversion. An exact small fix takes a direct cycle. See [acceptance scenarios](.github/CONTRIBUTING.md#exercise-the-installed-entry).
 
-Nine native Skills: [rill](plugins/rill/skills/rill/SKILL.md), [explore](plugins/rill/skills/explore/SKILL.md), [grilling](plugins/rill/skills/grilling/SKILL.md), [brainstorming](plugins/rill/skills/brainstorming/SKILL.md), [visual-companion](plugins/rill/skills/visual-companion/SKILL.md), [writing-plans](plugins/rill/skills/writing-plans/SKILL.md), [rebuild](plugins/rill/skills/rebuild/SKILL.md), [github-actions](plugins/rill/skills/github-actions/SKILL.md) and [phase-acceptance](plugins/rill/skills/phase-acceptance/SKILL.md).
+Native Skills: [rill](plugins/rill/skills/rill/SKILL.md), [explore](plugins/rill/skills/explore/SKILL.md), [grilling](plugins/rill/skills/grilling/SKILL.md), [brainstorming](plugins/rill/skills/brainstorming/SKILL.md), [visual-companion](plugins/rill/skills/visual-companion/SKILL.md), [writing-plans](plugins/rill/skills/writing-plans/SKILL.md), [rebuild](plugins/rill/skills/rebuild/SKILL.md), [github-actions](plugins/rill/skills/github-actions/SKILL.md) and [phase-acceptance](plugins/rill/skills/phase-acceptance/SKILL.md). The handbook states the proportional-scope rule, independent acceptance target and evidence classes; Skills route those outcomes, while native project gates, host controls and actual evidence enforce them.
 
 The optional [APM manifest](apm.yml) and [lock](apm.lock.yaml) verify original upstream sources in maintainer-only isolated scratch. Do not install those raw Skills into consumer projects alongside Rill. This is not an alternate workflow or a required build tool.
 

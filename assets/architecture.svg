@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" width="980" height="300" role="img" aria-labelledby="rill-arch-title rill-arch-desc">
   <title id="rill-arch-title">Rill architecture</title>
-  <desc id="rill-arch-desc">Native scope check leads directly to settled work or Explore for external research. Unresolved decisions use the integrated grilling and brainstorming methods together; research-only work stops at evidence. Nine native marketplace Skills share the method and policy. The owning GitHub Issue controls scope; project checks feed PR and CI evidence before separately authorized release or deployment. Failures feed project regression tests, and repeated cross-project evidence can inform a reviewed standard.</desc>
+  <desc id="rill-arch-desc">Native scope check leads directly to settled work or Explore for external research. Unresolved decisions use the integrated grilling and brainstorming methods together; research-only work stops at evidence. Adapted native marketplace Skills share the method and policy. The owning GitHub Issue controls scope; project checks feed PR and CI evidence before separately authorized release or deployment. Failures feed project regression tests, and repeated cross-project evidence can inform a reviewed standard.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
       <path class="arrow-head" fill="currentColor" d="M 0 0 L 12 6 L 0 12 Z"/>

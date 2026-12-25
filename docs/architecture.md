@@ -9,26 +9,27 @@ owns policy. This map explains its placement, not a second policy.
 
 ## Authority and ownership
 
-| Concern                                     | Authoritative source                                                                                                                                             | Boundary                                                                                                                              |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog identity and source path            | [Marketplace catalog](../.claude-plugin/marketplace.json)                                                                                                        | Native host resolves one package                                                                                                      |
-| Shared release metadata                     | [Claude manifest](../plugins/rill/.claude-plugin/plugin.json)                                                                                                    | [Codex manifest](../plugins/rill/.codex-plugin/plugin.json) projects it into its native interface; contract test detects drift        |
-| Skill membership and payload                | [Shared Skill directory](../plugins/rill/skills/)                                                                                                                | Both manifests discover the same directory; no replicated roster                                                                      |
-| Bundled methods and provenance              | [Main Skill](../plugins/rill/skills/rill/SKILL.md), linked methods and [upstream mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) | Preserve full adapted methods, reference resources and notices                                                                        |
-| Maintainer upstream provenance              | [APM manifest](../apm.yml), [generated lock](../apm.lock.yaml)                                                                                                   | Original source material and licenses in isolated scratch only; no consumer APM or raw method activation                              |
-| Product requirements and authorization      | Owning GitHub Issue and Owner decisions                                                                                                                          | Agent plans within agreed intent; native permissions remain authoritative                                                             |
-| Candidate and evidence                      | Owning PR, Git tree, native CI                                                                                                                                   | Independent review when required; no self-approval                                                                                    |
-| Tooling, workspace membership and execution | [Root manifest](../package.json), [Bun lock](../bun.lock), [mise pins](../mise.toml), [Turbo graph](../turbo.json)                                               | Project owns compatible tooling; no registry or orchestration wrapper                                                                 |
-| Compiler settings and package boundaries    | [Root TypeScript options](../tsconfig.json), local [workspace config](../examples/typescript/tsconfig.json), [dependency rules](../.dependency-cruiser.mjs)      | Workspaces own their source, package exports and direct dependencies                                                                  |
-| Quantity behavior and value types           | [Domain module](../examples/typescript/src/domain.ts)                                                                                                            | Immutable values; public [index](../examples/typescript/src/index.ts) and [behavior tests](../examples/typescript/test/index.test.ts) |
-| Package invariants                          | [Native package test](../test/package.test.ts), [APM projection test](../test/apm.test.ts)                                                                       | Local consistency only; fresh native installation still required                                                                      |
+| Concern                                     | Authoritative source                                                                                                                                             | Boundary                                                                                                                               |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog identity and source path            | [Marketplace catalog](../.claude-plugin/marketplace.json)                                                                                                        | Native host resolves one package                                                                                                       |
+| Shared release metadata                     | [Claude manifest](../plugins/rill/.claude-plugin/plugin.json)                                                                                                    | [Codex manifest](../plugins/rill/.codex-plugin/plugin.json) projects it into its native interface; contract test detects drift         |
+| Skill membership and payload                | [Shared Skill directory](../plugins/rill/skills/)                                                                                                                | Both manifests discover the same directory; no replicated roster                                                                       |
+| Bundled methods and provenance              | [Main Skill](../plugins/rill/skills/rill/SKILL.md), linked methods and [upstream mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) | Preserve full adapted methods, reference resources and notices                                                                         |
+| Maintainer upstream provenance              | [APM manifest](../apm.yml), [generated lock](../apm.lock.yaml)                                                                                                   | Original source material and licenses in isolated scratch only; no consumer APM or raw method activation                               |
+| Product requirements and authorization      | Owning GitHub Issue and Owner decisions                                                                                                                          | Agent plans within agreed intent; native permissions remain authoritative                                                              |
+| Candidate and evidence                      | Owning PR, Git tree, native CI                                                                                                                                   | Independent review when required; no self-approval                                                                                     |
+| Native instruction hierarchy                | [Root agent map](../AGENTS.md), [module entry](../examples/typescript/AGENTS.md)                                                                                 | One root map; module `AGENTS.md` only for a distinct boundary; no `CLAUDE.md` adapter that masks nested discovery on the verified host |
+| Tooling, workspace membership and execution | [Root manifest](../package.json), [Bun lock](../bun.lock), [mise pins](../mise.toml), [Turbo graph](../turbo.json)                                               | Project owns compatible tooling; no registry or orchestration wrapper                                                                  |
+| Compiler settings and package boundaries    | [Root TypeScript options](../tsconfig.json), local [workspace config](../examples/typescript/tsconfig.json), [dependency rules](../.dependency-cruiser.mjs)      | Workspaces own their source, package exports and direct dependencies                                                                   |
+| Quantity behavior and value types           | [Domain module](../examples/typescript/src/domain.ts)                                                                                                            | Immutable values; public [index](../examples/typescript/src/index.ts) and [behavior tests](../examples/typescript/test/index.test.ts)  |
+| Package invariants                          | [Native package test](../test/package.test.ts), [APM projection test](../test/apm.test.ts)                                                                       | Local consistency only; fresh native installation still required                                                                       |
 
 ## Distribution and work flow
 
 ```mermaid
 flowchart LR
   C[Marketplace catalog] --> P[Claude / Codex native package]
-  P --> S[Nine adapted Skills + handbook]
+  P --> S[Adapted Skills + handbook]
   A[Maintainer APM provenance] -.->|Source comparison only| S
   R[Owner intent] --> N[Native scope check]
   N -->|Settled routine| I[Owning GitHub Issue]
@@ -51,6 +52,16 @@ owns intent, budget, exceptional risk and final acceptance; the host owns native
 tools/permissions; the repository owns checks. Neither instructions nor
 installation prove model invocation. Publication, Workspace sync, deployment and
 consumer acceptance remain separate. Explore investigates outside the existing stack and owns the joint discovery handoff. It does not implement research-only requests or repeat approved decisions. APM locks original source material in maintainer scratch; it is not a consumer method or a marketplace replacement and controls neither invocation nor native permissions.
+
+Evidence stays in distinct classes: deterministic local gates, hosted checks,
+installed/host behavior, named independent review, and Owner/business
+acceptance. The handbook states the proportional-scope rule and the independent
+acceptance target; Rill routes those outcomes but cannot inherently enforce
+model compliance, the semantic correctness of an oracle, host permissions,
+installed behavior or business acceptance. The instruction hierarchy is the
+root map plus module `AGENTS.md` files; the [contributor instructions](../.github/CONTRIBUTING.md#verify-native-instruction-loading)
+record the synthetic native loader test and the verified shadowing behavior of
+a root `CLAUDE.md` adapter.
 
 ## Reference code and task graph
 
@@ -107,6 +118,8 @@ flowchart LR
 | Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                                                                                       |
 | Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest                                                                   |
 | Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative                                                            |
+| Proportional scope and oracle            | Classify core versus marginal before candidate criteria; define the target and oracle independently; keep evidence classes distinct in Issue and PR records         |
+| Native instruction hierarchy             | Root map plus module `AGENTS.md`; no root `CLAUDE.md` adapter, because it masks nested discovery on Claude Code 2.1.358 as verified by a synthetic probe            |
 
 See [deep modules and complexity](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=complexity),
 [Turbo task configuration](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)
@@ -114,10 +127,8 @@ and [native dependency rules](https://github.com/sverweij/dependency-cruiser/blo
 These constraints reduce variation only where there is a real caller and
 verifiable contract.
 
-The governing [convergence Issue #100](https://github.com/hughzadora/rill/issues/100)
-owns the remaining task pool and architecture decision history; [PR #99](https://github.com/hughzadora/rill/pull/99)
-owns candidate hashes, independent reviews, negative tests and host evidence.
-The immutable fallback is [v0.1.45](https://github.com/hughzadora/rill/releases/tag/v0.1.45).
-Resume from the exact reviewed commit and the next open task in those records.
-Do not treat this map or a passing local package test as publication or
-consumer acceptance.
+The [engineering handbook](../plugins/rill/skills/rill/references/engineering.md)
+owns shared policy; the owning GitHub Issue and PR own requirements, candidate
+identity, evidence, review and recovery. The immutable fallback is
+[v0.1.45](https://github.com/hughzadora/rill/releases/tag/v0.1.45). Do not treat
+this map or a passing local package test as publication or consumer acceptance.
