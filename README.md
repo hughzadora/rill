@@ -46,13 +46,15 @@ Text fallback: `GitHub Issue → pstack / Agent → native project + gates → P
 
 ## Quick start
 
-Run from the repository root. These are the candidate verification entry points; this page does not claim a result.
+Run from the repository root with Git and mise installed. The reference targets Linux x64; other platforms are not verified. These are the candidate verification entry points; this page does not claim a result.
 
 ```sh
 mise install
 bun install --frozen-lockfile
 mise run verify
 ```
+
+To adopt the configuration in another repository, use the [native adoption steps](.github/CONTRIBUTING.md#adopt-the-native-reference). A consuming project does not install Rill as a runtime or depend on a Rill release.
 
 ## Historical baseline
 

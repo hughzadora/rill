@@ -46,13 +46,15 @@ Rill 为 Agent 驱动的软件交付定义强制工程结果和原生优先的�
 
 ## 快速开始
 
-在仓库根目录运行。以下命令是候选验证入口；本页不声称执行结果。
+安装 Git 与 mise 后，在仓库根目录运行。参考配置面向 Linux x64；其他平台尚未验证。以下命令是候选验证入口；本页不声称执行结果。
 
 ```sh
 mise install
 bun install --frozen-lockfile
 mise run verify
 ```
+
+在其他仓库采用参考配置，请遵循[原生配置采用步骤](.github/CONTRIBUTING.md#adopt-the-native-reference)。消费项目无需安装 Rill 运行时，也不依赖 Rill 发布。
 
 ## 历史基线
 
