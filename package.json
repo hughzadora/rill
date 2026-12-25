@@ -1,25 +1,18 @@
 {
   "name": "rill",
   "private": true,
-  "description": "Evidence-led engineering workflow with upstream-faithful Skills and an outcome-based Standard.",
-  "license": "MIT",
-  "repository": "hughzadora/rill",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
   "scripts": {
-    "hooks:install": "lefthook install",
-    "prepare": "bun run hooks:install",
-    "sync:metadata": "bun scripts/metadata.ts sync",
-    "check:metadata": "bun scripts/metadata.ts check"
-  },
-  "dependencies": {
-    "@rill/standard": "workspace:*",
-    "zod": "4.6.7"
+    "lint": "bun --bun run oxlint -c .oxlintrc.json .",
+    "format:check": "oxfmt --check -c oxfmt.json .",
+    "typecheck": "bun --bun run tsrs --noEmit",
+    "test": "bun test examples/typescript",
+    "deadcode": "bun --bun run knip",
+    "architecture": "node node_modules/.bin/depcruise --config .dependency-cruiser.cjs --validate .dependency-cruiser.cjs --include-only \"^(examples/typescript/src|examples/typescript/test)/\" examples/typescript/src examples/typescript/test",
+    "verify:code": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run deadcode && bun run architecture"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@swc/core": "1.16.32",
     "bun-types": "1.5.0",
     "dependency-cruiser": "18.9.1",
@@ -27,56 +20,8 @@
     "lefthook": "2.3.3",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "strip-json-comments": "5.1.0",
-    "tsdown": "0.23.11",
     "tsrs": "7.1.0",
-    "turbo": "2.11.17",
     "typescript": "7.1.2"
   },
-  "packageManager": "bun@1.5.0",
-  "appMeta": {
-    "displayName": "Rill",
-    "appCode": "rill",
-    "features": {
-      "web": false,
-      "api": {
-        "prefix": "/api"
-      },
-      "storage": false,
-      "pagination": false,
-      "cli": false,
-      "standard": true,
-      "plugin": {
-        "marketplace": "rill",
-        "category": "development",
-        "codexCategory": "Productivity",
-        "shortDescription": "Agent-guided delivery workflow",
-        "longDescription": "Portable agent-first engineering Skills for research, planning, code review, secure implementation, GitHub delivery and evidence-based acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks and lifecycle control.",
-        "homepage": "https://github.com/hughzadora/rill",
-        "documentationUrl": "https://github.com/hughzadora/rill/blob/main/plugins/rill/README.md",
-        "supportUrl": "https://github.com/hughzadora/rill/issues",
-        "keywords": [
-          "agent-workflows",
-          "software-engineering",
-          "engineering-standards",
-          "code-review",
-          "delivery"
-        ],
-        "capabilities": [
-          "Research-first engineering",
-          "Plan and code review",
-          "Secure implementation guidance",
-          "GitHub delivery workflows",
-          "Evidence-based acceptance"
-        ],
-        "defaultPrompt": [
-          "Use Rill to plan and deliver this task within the project's requirements and permissions.",
-          "Review this change for security, reliability, accessibility and recovery gaps.",
-          "Assess this delivery against its explicit acceptance criteria."
-        ],
-        "brandColor": "#24324A",
-        "icon": "./.claude-plugin/icon.png"
-      }
-    }
-  }
+  "packageManager": "bun@1.5.0"
 }

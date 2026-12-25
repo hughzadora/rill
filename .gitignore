@@ -1,17 +1,11 @@
 node_modules
-bun.lockb
-.dangerous-fixtures/
-.rill/
 *.log
 *.tgz
 dist/
-.turbo/
 /.secrets
 /.env
 /.vars
 /.input
-
-plugins/rill/evals/results/
 
 .codesearch.db/
 

@@ -4,9 +4,10 @@
     "module": "Preserve",
     "moduleResolution": "Bundler",
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "toolchain/**/*.ts"]
+  "include": ["examples/typescript/src/**/*.ts", "examples/typescript/test/**/*.ts"]
 }

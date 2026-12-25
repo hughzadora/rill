@@ -7,7 +7,7 @@ assignees: []
 
 # Goal
 
-Describe the intended outcome and its value to the product.
+Describe the intended outcome and its value to the product. For a small bounded change, a clear goal and an observable check are enough; omit empty sections. For an experiment, name the quick go/no-go condition. Use additional fields below only when the scope or risk warrants them.
 
 ## Context
 

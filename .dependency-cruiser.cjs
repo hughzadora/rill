@@ -7,10 +7,10 @@ module.exports = {
       to: { circular: true },
     },
     {
-      name: "no-production-imports-from-tests-or-scripts",
+      name: "no-production-imports-from-tests",
       severity: "error",
-      from: { path: "^(|(?:packages|apps)/[^/]+/)(src|bin)/" },
-      to: { path: "^(|(?:packages|apps)/[^/]+/)(test|scripts)/" },
+      from: { path: "^examples/typescript/src/" },
+      to: { path: "^examples/typescript/test/" },
     },
   ],
   options: {

@@ -3,96 +3,46 @@ name: ci
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, labeled]
-  workflow_dispatch:
-    inputs:
-      candidate:
-        description: Full main commit to verify if its push run is missing
-        type: string
-        required: true
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name != 'pull_request' && github.run_id || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
-    name: ${{ github.event_name == 'workflow_dispatch' && format('recover {0}', inputs.candidate) || 'verify' }}
+    name: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out the exact candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Select a missing main verification
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          CANDIDATE: ${{ inputs.candidate }}
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
-          [[ "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]]
-          git merge-base --is-ancestor "$CANDIDATE" "$GITHUB_SHA"
-          git switch --detach "$CANDIDATE"
-
-      - name: Read bootstrap versions
-        id: pins
-        run: |
-          set -euo pipefail
-          jq -er '. as $pins | ("uv", "just", "node") as $tool |
-            $pins[$tool] | if test("^[0-9]+[.][0-9]+[.][0-9]+$") then
-              "\($tool)=\(.)" else error("invalid bootstrap pin") end' toolchain/versions.json >> "$GITHUB_OUTPUT"
-
-      - name: Install pinned Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - name: Install mise
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
-          bun-version-file: .bun-version
+          version: 2026.12.16
+          install: true
+          cache: true
 
-      # Dependency-cruiser uses its supported host; the product uses Bun.
-      - name: Install dependency-cruiser compatibility runtime
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ steps.pins.outputs.node }}
-          package-manager-cache: false
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10
-        with:
-          version: ${{ steps.pins.outputs.uv }}
-          enable-cache: false
-          cache-suffix: ci
-
-      - name: Install just
-        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
-        with:
-          tool: just@${{ steps.pins.outputs.just }}
-
-      - name: Install frozen workspace and managed Python
-        run: just install
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Lint pull request commits
         if: github.event_name == 'pull_request'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: just commits "$BASE" "$HEAD_SHA"
+        run: bun --bun run commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
 
-      - name: Run all repository gates on the exact head
-        run: just check
-
-      - name: Package and check the exact candidate
-        env:
-          CANDIDATE: ${{ inputs.candidate || github.sha }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          just release-package "$CANDIDATE" "$RUNNER_TEMP/candidate"
-          (cd "$RUNNER_TEMP/candidate" && sha256sum --check --strict SHA256SUMS)
+      - name: Verify
+        run: mise run verify
