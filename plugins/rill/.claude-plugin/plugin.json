@@ -19,6 +19,6 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/hughzadora/rill#quick-start",
   "supportUrl": "https://github.com/hughzadora/rill/issues",
-  "version": "0.1.46",
+  "version": "0.1.47",
   "skills": "./skills/"
 }

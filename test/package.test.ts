@@ -84,3 +84,13 @@ test("the native Bun package manager matches the mise pin", async () => {
   };
   expect(rootPackage.packageManager).toBe(`bun@${mise.tools.bun}`);
 });
+
+test("the authoritative README and its translation pin the installed marketplace version", async () => {
+  const entry = `claude plugin marketplace add hughzadora/rill#v${claude.version}`;
+  const english = await Bun.file(resolve(root, "README.md")).text();
+  const chinese = await Bun.file(resolve(root, "README.zh-CN.md")).text();
+  expect(english).toContain(entry);
+  expect(chinese).toContain(entry);
+  expect(english).toContain("(README.zh-CN.md)");
+  expect(chinese).toContain("(README.md)");
+});
