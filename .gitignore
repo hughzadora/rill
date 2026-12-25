@@ -13,3 +13,9 @@ dist/
 # Python runtime and test caches
 __pycache__/
 *.py[cod]
+
+# Optional APM-generated project projections (authored fallback lives under plugins/rill).
+apm_modules/
+/.apm-local/
+/.agents/skills/
+/.claude/skills/

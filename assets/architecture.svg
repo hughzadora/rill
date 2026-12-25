@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" width="980" height="300" role="img" aria-labelledby="rill-arch-title rill-arch-desc">
   <title id="rill-arch-title">Rill architecture</title>
-  <desc id="rill-arch-desc">Rill researches a request on Claude Code or Codex and turns the agreed design into a GitHub Issue. Bun workspace checks coordinated by Turbo feed PR and CI evidence before separately authorized release or deployment. Failures feed back into project tests.</desc>
+  <desc id="rill-arch-desc">Native research leads directly to settled work or to original upstream discovery when material intent is unresolved. The eight-Skill native marketplace package is an explicitly selected alternative. The owning GitHub Issue controls scope; project checks feed PR and CI evidence before separately authorized release or deployment. Failures feed project regression tests, and repeated cross-project evidence can inform a reviewed standard.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
       <path class="arrow-head" fill="currentColor" d="M 0 0 L 12 6 L 0 12 Z"/>
@@ -36,14 +36,14 @@
 
   <rect class="bg" x="0" y="0" width="980" height="300" rx="12"/>
 
-  <text class="title" x="30" y="32">Rill — Native Skills and reference configuration</text>
-  <text class="subtitle" x="30" y="54">One request, eight shared Skills. Research and agree on the outcome before building. Verify through the real entry point.</text>
+  <text class="title" x="30" y="32">Rill — Native-first engineering standard</text>
+  <text class="subtitle" x="30" y="54">Settled work goes direct; upstream methods handle ambiguity. The eight-Skill marketplace fallback is opt-in.</text>
 
   <!-- Nodes -->
   <rect class="panel" x="30" y="88" width="164" height="100" rx="10"/>
-  <text class="node-title" x="112" y="120">Rill discovery</text>
-  <text class="node-detail" x="112" y="146">Claude Code / Codex</text>
-  <text class="node-detail" x="112" y="162">research &amp; challenge</text>
+  <text class="node-title" x="112" y="120">Native research</text>
+  <text class="node-detail" x="112" y="146">Settled: direct</text>
+  <text class="node-detail" x="112" y="162">Unclear: upstream</text>
 
   <rect class="panel" x="219" y="88" width="164" height="100" rx="10"/>
   <text class="node-title" x="301" y="120">GitHub Issue</text>
@@ -51,8 +51,8 @@
   <text class="node-detail" x="301" y="162">scope &amp; acceptance</text>
 
   <rect class="panel" x="408" y="88" width="164" height="100" rx="10"/>
-  <text class="node-title" x="490" y="110">Bun workspace</text>
-  <text class="node-title" x="490" y="128">+ Turborepo</text>
+  <text class="node-title" x="490" y="110">Project checks</text>
+  <text class="node-title" x="490" y="128">Bun + Turbo example</text>
   <text class="node-detail" x="490" y="150">parallel code checks</text>
   <text class="node-detail" x="490" y="166">uncached safety gates</text>
 
@@ -75,5 +75,6 @@
 
   <!-- Feedback loop to project tests and invariants -->
   <path class="feedback" d="M 679 188 L 679 238 Q 679 246 671 246 L 498 246 Q 490 246 490 238 L 490 190" marker-end="url(#arrow)"/>
-  <text class="feedback-label" x="584.5" y="232">feedback: project tests &amp; invariants</text>
+  <text class="feedback-label" x="584.5" y="232">failure → project regression test</text>
+  <text class="feedback-label" x="584.5" y="272">cross-project evidence + review → shared standard</text>
 </svg>

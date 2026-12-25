@@ -1,0 +1,15 @@
+name: rill-upstream-methods
+version: 0.1.0
+description: Optional pinned upstream methods for native project-level discovery.
+targets: [claude, codex]
+dependencies:
+  apm:
+    - git: https://github.com/mattpocock/skills
+      path: skills/productivity/grilling
+      ref: dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+    - git: https://github.com/obra/superpowers
+      path: skills/brainstorming
+      ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    - git: https://github.com/obra/superpowers
+      path: skills/writing-plans
+      ref: 522986dabe61efd8bee711a6ffe30df679cf6195

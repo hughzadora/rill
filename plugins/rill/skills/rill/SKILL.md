@@ -1,11 +1,11 @@
 ---
 name: rill
-description: Turn a one-sentence product request into a researched, agreed GitHub Issue and deliver it. Use for new work, changes, fixes and resuming delivery.
+description: Opt-in bundled engineering workflow for turning a request into an agreed GitHub Issue and verified delivery. Use when explicitly selected or adopted as the project fallback, not as a mandatory router.
 ---
 
 # Rill
 
-Start here, in the consumer project. Read the [engineering handbook](references/engineering.md) and local instructions. Use the installed files linked below, not a maintainer checkout, separate plugin or remembered summary. Resolve links relative to the file containing them.
+This is the self-contained native marketplace fallback. Use it only when explicitly selected or adopted by the consumer project; do not automatically invoke it for normal work or combine it with separately installed upstream methods. When selected, start in the consumer project. Read the [engineering handbook](references/engineering.md) and local instructions. Use the installed files linked below, not a maintainer checkout, separate plugin or remembered summary. Resolve links relative to the file containing them.
 
 ## Research before writing
 

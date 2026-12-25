@@ -2,7 +2,7 @@
 
 Quick entry for agents in this repository.
 
-1. **Start with Rill.** Before implementation, read and apply the candidate [main Skill](plugins/rill/skills/rill/SKILL.md). For substantive or underspecified requests, load the complete [grilling](plugins/rill/skills/grilling/SKILL.md) and [brainstorming](plugins/rill/skills/brainstorming/SKILL.md) methods, research first, and resolve material decisions before changing product behavior. A short request alone is not a specification. Keep a well-specified mechanical fix on the direct cycle.
+1. **Choose the direct native route.** Research the actual repository, requirements and authority first. For a settled mechanical fix or an already approved design, implement the agreed scope with native tools, tests and gates; do not reopen settled decisions. For substantive unresolved intent, use the full original Matt Pocock grilling and Superpowers brainstorming methods directly when available. Resolve only material decisions via the native structured choice interface and use writing-plans for verifiable units after agreement. Put design and plan output in the owning Issue or native task, not duplicate documents. [The optional APM reference](apm.yml) installs the pinned originals; it is not required for routine work. Do not auto-install Skills or mix the direct upstream route with Rill's [explicit bundled fallback](plugins/rill/skills/rill/SKILL.md). If the required method or choice interface is unavailable, report the gap and continue independent settled work; do not guess a product decision.
 2. **Owner Issue first.** Read the complete owning GitHub Issue body and comments; reconcile later Owner decisions before acting. The Issue owns requirements and authorization.
 3. **Verify natively.** From the repository root, run the candidate verification entry:
 
@@ -14,5 +14,5 @@ Quick entry for agents in this repository.
 
    [Turbo](turbo.json) coordinates root checks and the TypeScript workspace. See the [architecture map](docs/architecture.md) for authority, dependencies, and the active convergence record. Report actual outcomes and distinguish local evidence from hosted verification.
 
-4. **Follow the [bundled handbook](plugins/rill/skills/rill/references/engineering.md).** Keep the [main Skill](plugins/rill/skills/rill/SKILL.md) usable from the installed plugin. Follow [contributor instructions](.github/CONTRIBUTING.md) for native adoption and isolated marketplace checks.
+4. **Apply the [engineering standard](plugins/rill/skills/rill/references/engineering.md).** It governs outcomes independently of the method route. Keep the optional bundled fallback usable from its installed plugin; follow [contributor instructions](.github/CONTRIBUTING.md) for upstream installation and isolated native marketplace checks.
 5. **Safety.** Never bypass checks, expose secrets or publish without authorization. Redact evidence and keep private commercial records and private identifiers out of public results. Prior releases are immutable.
