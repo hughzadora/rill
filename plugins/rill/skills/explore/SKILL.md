@@ -31,9 +31,10 @@ an implementation phase or a standing research scheduler.
    ecosystems. Prefer official documentation, published engineering research,
    source code, releases, maintained GitHub repositories and issue history over
    summaries, aggregated lists or popularity. Start with short, outcome-based
-   queries that name the problem or capability, not every implementation
-   constraint in one query. When a search returns no useful results, remove
-   narrow terms, try a synonym or adjacent domain, or search an official source
+   queries that name the problem category or capability and its synonyms, not
+   only current vendors, tools or every implementation constraint in one query.
+   When a search returns no useful results, remove narrow terms, try a synonym
+   or adjacent domain, or search an official source
    directly; empty hits are not evidence that no solution exists.
 2. Follow the strongest relevant leads. Compare genuinely distinct approaches,
    including the native/direct maintained option or no custom work, and where
@@ -41,12 +42,18 @@ an implementation phase or a standing research scheduler.
    existing framework deserves to survive. Distinguish proven capabilities
    from experimental features and examples; verify version, release activity,
    maintenance, scope, license and compatibility with the actual constraints.
+   For a material technology or replacement decision, assess at least two
+   distinct sourced candidates when available; if search is incomplete, say
+   exactly what remains unknown.
 3. Challenge the apparent winner. Look for contrary evidence, integration
    limitations, independent failure modes, migration/recovery costs, security
    and operating costs. Use the bundled [attack the premise](../rill/references/pstack/principle-attack-the-premise.md)
    principle when an assumption may be wrong. Test whether the option actually
-   eliminates work rather than relocating it. Propose the smallest falsifiable
-   proof, success/failure threshold and stop condition.
+   eliminates work rather than relocating it. Before recommending custom work
+   or keeping the current implementation, actively try to disprove that choice
+   with a maintained alternative. Missing evidence is not evidence that the
+   current solution wins; report uncertainty and propose a bounded comparison
+   instead. Name the smallest falsifiable proof, threshold and stop condition.
 4. Narrow search when additional evidence is unlikely to alter the decision,
    when a clear maintained option meets the actual contract, or when an
    authorized research budget is reached. Use independent research threads only
@@ -83,12 +90,15 @@ Choose exactly one continuation:
 - **Substantive unresolved intent:** invoke [grilling](../grilling/SKILL.md) and
   [brainstorming](../brainstorming/SKILL.md) as the native `rill:grilling` and
   `rill:brainstorming` pair (select their installed equivalents on hosts with
-  different naming). Load the complete methods together only **after external research** and
-  before the first decision. If external evidence is unavailable, state the
-  limitation and unresolved consequence instead of fabricating research. Where native invocation is unavailable but the installed files are
-  accessible, read and apply both in full; identify that as a file-based method,
-  not an invocation. If either is unavailable, report the gap and continue only
-  independent settled work.
+  different naming). Load the complete methods together only **after external
+  research**. Before presenting any native decision, confirm both Skill tool
+  invocations occurred for this discovery; if only one did, invoke the other
+  now. Do not let the first method begin a separate interview. If external
+  evidence is unavailable, state the limitation and unresolved consequence
+  rather than fabricating research. Where native invocation is unavailable but
+  the installed files are accessible, read and apply both in full; identify
+  that as a file-based method, not an invocation. If either is unavailable,
+  report the gap and continue only independent settled work.
 
 Use grilling's design tree/frontier inside brainstorming's one discovery
 conversation, sharing this research, not running two interviews. The first
