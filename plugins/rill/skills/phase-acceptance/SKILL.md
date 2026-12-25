@@ -22,4 +22,6 @@ Use after authorized children are integrated, not for every small change. Read t
 
 For example, when an installed command lists an extension but invoking it cannot load a required reference, record the failing invocation, inspect the packaged paths, repair the missing reference and repeat the installed journey. A successful listing alone does not change the verdict.
 
+An explicit Owner scope decision may settle a release or phase while deferring a precisely named behavioral unknown; record that decision and the remaining unverified capability. Do not treat that as evidence of the capability or waive a mandatory native check.
+
 Put findings, exact candidate, actual retest, outstanding limits and recovery in the PR. Keep requirements in the Issue. A phase verdict does not grant publication, merge, live operation, Owner acceptance or closure authority.

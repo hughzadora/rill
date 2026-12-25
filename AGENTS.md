@@ -1,10 +1,35 @@
 # AGENTS.md
 
-Quick entry for agents in this repository.
+The [engineering handbook](plugins/rill/skills/rill/references/engineering.md)
+is the shared outcome standard. This file is the executable entry for Rill
+maintenance, not a consumer-specific stack or a second policy.
 
-1. **Choose the native route by scope.** Inspect the actual repository, requirements and authority first. For a settled mechanical fix, use native tools and gates directly; preserve an already approved design. For substantive or underspecified requests, architecture replacement, technology selection or explicit exploration, invoke the candidate [Explore Skill](plugins/rill/skills/explore/SKILL.md) once before implementation. Explore uses the configured and authorized Advisor role for consequential read-only research when available, with solo fallback, and hands unresolved material decisions to the full [grilling](plugins/rill/skills/grilling/SKILL.md) and [brainstorming](plugins/rill/skills/brainstorming/SKILL.md) methods together; use one native structured choice frontier, not separate interviews. [Writing-plans](plugins/rill/skills/writing-plans/SKILL.md) follows the approved Issue. Do not duplicate the intake or create parallel design/plan files. For a research-only request, return evidence and stop. The native Marketplace package is the consumer method; the APM lock is maintainer source-provenance only, in isolated scratch, not another active route.
-2. **Owner Issue first.** Read the complete owning GitHub Issue body and comments; reconcile later Owner decisions before acting. The Issue owns requirements and authorization.
-3. **Verify natively.** From the repository root, run the candidate verification entry:
+## Intake and execution
+
+1. Read the owning Issue body and comments, linked PR discussion/reviews and
+   exact worktree state. For settled work, use native tools directly. For
+   substantive or underspecified work, explicit exploration, architecture or technology decisions, use
+   [Explore](plugins/rill/skills/explore/SKILL.md) once. Delegate read-only
+   research to the configured authorized Advisor when available; verify
+   actual sources and counterexamples, then use the full
+   [grilling](plugins/rill/skills/grilling/SKILL.md) and
+   [brainstorming](plugins/rill/skills/brainstorming/SKILL.md) pair for one
+   native material decision frontier. Preserve approvals; use
+   [writing-plans](plugins/rill/skills/writing-plans/SKILL.md) only for the
+   agreed task. Research-only work stops at evidence.
+2. Put requirements, accepted decisions and verifiable units in the owning
+   Issue; put exact implementation, checks, material findings, limitations
+   and recovery in its PR. Resolve routine choices independently. Ask the
+   Owner only for an unresolved material decision, exceptional risk or actual
+   missing authority. Do not add duplicate plans or trackers.
+3. Work in an isolated task branch/worktree. For an approved replacement use
+   [Rebuild](plugins/rill/skills/rebuild/SKILL.md): verify immutable fallback,
+   account for all retained inputs, construct in a clean room, migrate callers,
+   inspect actual artifacts and prove retired entry points and recovery. Use
+   [GitHub Actions](plugins/rill/skills/github-actions/SKILL.md) for workflow
+   changes. Never use act without explicit approval.
+4. At the repository root, install the committed toolchain and dependencies,
+   then run the native gate:
 
    ```sh
    mise install
@@ -12,7 +37,27 @@ Quick entry for agents in this repository.
    mise run verify
    ```
 
-   [Turbo](turbo.json) coordinates root checks and the TypeScript workspace. See the [architecture map](docs/architecture.md) for authority, dependencies, and the active convergence record. Report actual outcomes and distinguish local evidence from hosted verification.
+   [Turbo](turbo.json) coordinates real workspace dependencies and root checks.
+   Bind hosted checks and required independent review to the actual PR head.
+   Exercise user behavior and negative cases; diagnose the cause before
+   retrying. Two unsuccessful same-cause attempts end that path, not all work.
 
-4. **Apply the [engineering standard](plugins/rill/skills/rill/references/engineering.md).** It governs outcomes independently of task size. Keep the packaged Skills usable from the installed marketplace; follow [contributor instructions](.github/CONTRIBUTING.md) for isolated upstream source verification and native marketplace checks.
-5. **Safety.** Never bypass checks, expose secrets or publish without authorization. Redact evidence and keep private commercial records and private identifiers out of public results. Prior releases are immutable.
+## Native distribution and release
+
+All nine Skills and both manifests form one native marketplace; use the
+[contributor instructions](.github/CONTRIBUTING.md) to verify actual package
+bytes, upstream fidelity and recovery. APM is maintainer-only source
+provenance, never a consumer installation route. The reference is optional;
+consumer manifests, pins and native gates remain authoritative.
+
+Release only after explicit authority and exact required checks/review. Follow
+the [release procedure](.github/CONTRIBUTING.md#publish-an-authorized-release).
+Keep the previous tag and assets immutable. Do not publish a retired CLI or
+Standard npm package that this repository no longer contains, silently migrate
+consumer pins, change protected settings or conflate GitHub publication with
+live Workspace sync or deployed product acceptance.
+
+Communicate to the Owner in Simplified Chinese, engineering records in English.
+Never bypass native permissions, expose secrets or put private commercial
+data in public evidence. Record unfinished work as unfinished and continue
+independent authorized work. See [architecture](docs/architecture.md).

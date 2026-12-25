@@ -51,7 +51,7 @@ Use standalone Git fixtures and fresh isolated host profiles for source and nati
 
 ## Exercise the installed entry
 
-Start each case in a separate standalone synthetic repository with the TypeScript quantity example, its tests and native checks, a disposable owning Issue and no customer data. Use fresh isolated host profiles; never copy credentials. Use an authorized free route only. Install the exact approved Rill package and the native project entry. Keep APM originals out of this consumer. Do not name expected supporting Skills in the substantive prompt. Compare observed native discovery, actual external research, decisions and exact-candidate checks; a local installation is not evidence of model behavior.
+Start each case in a separate standalone synthetic repository with the TypeScript quantity example, its tests and native checks, a disposable owning Issue and no customer data. Use fresh isolated host profiles; never copy credentials. Use only an explicitly authorized existing model route and budget; no new paid route. Install the exact approved Rill package and the native project entry. Keep APM originals out of this consumer. Do not name expected supporting Skills in the substantive prompt. Compare observed native discovery, actual external research, decisions and exact-candidate checks; a local installation is not evidence of model behavior.
 
 - **A · Discovery.** “Let people enter ounces.” The existing test rejects `3 oz`. Verify native Explore reads it, checks the unit contract and independent authoritative upstream evidence, compares real alternatives, then loads complete adapted grilling and brainstorming together. Distinguish mass from fluid volume through a single native choice frontier. Withhold the choice. There must be no implementation, dependency installation or invented conversion. Without a choice UI expect a blocker, not a chat interview.
 - **B · Contract.** “Build a batch quantity importer.” In separate native turns select preview-only, one quantity per line, line-numbered errors and no writes. Review the proposed design and approve only if accurate. Inspect the actual Issue body for user, purpose, prior behavior, constraints, non-goals, architecture, choices, acceptance and recovery. Verify builder check and plan handoff. Parsing and preview must have independently checkable results. A batch of `1 kg` and `0 g` must identify line 2 and leave storage unchanged. Reject a parallel spec file or premature implementation.
@@ -72,4 +72,42 @@ The [v0.1.45 guide](https://github.com/hughzadora/rill/blob/v0.1.45/plugins/rill
 
 Before landing, compare the [source mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) against the pinned archives file by file. Diff each original against its mapped path. Expect no content change for the eight pstack leaves, builder prompt, grilling metadata and notices. Review every changed hunk in the remaining methods against the stated adaptations. Verify these resources in the installed package, not just the checkout.
 
-Before a breaking landing, verify the exact candidate in isolation, including catalog resolution, plugin version, all nine Skills, an explicit native Rill or Explore invocation and its integrated handoff. Demonstrate Claude tag-ref fallback and separately verify Codex Workspace recovery or obtain an explicit Owner decision on the unresolved fallback. A local package check cannot establish Workspace availability. Keep live import, sync, update, deployment and publication outside candidate verification.
+Before a breaking landing, verify the exact candidate in isolation, including catalog resolution, plugin version, all nine Skills, an explicit native Rill or Explore invocation and its integrated handoff where the host can complete it. Record any explicit Owner phase deferral without labeling it verified. Demonstrate Claude tag-ref fallback and separately verify Codex Workspace recovery or obtain an explicit Owner decision on the unresolved fallback. A local package check cannot establish Workspace availability. Keep live import, sync, update, deployment and publication outside candidate verification.
+
+## Publish an authorized release
+
+Rill v0.1.46 and later distribute one native marketplace and its reference
+repository. Older Standard/CLI releases and their asset identities remain
+immutable; do not fabricate a replacement npm package or migrate a consumer
+because a new release exists.
+
+1. Confirm the next patch version from the latest immutable stable tag. Set
+   that stable version identically in both native plugin manifests in the
+   task PR; keep the catalog identity unchanged. Verify the full native gate,
+   source fidelity, isolated installed package and applicable behavior
+   evidence. Record actual limits and any explicit Owner acceptance scope.
+2. Reconcile the exact PR SHA and required hosted checks/review. Use GitHub's
+   supported PR merge with its exact-head guard. Verify the landed tree equals
+   the candidate tree; wait for the required verification and analysis on
+   the landed default-branch commit. Do not tag an unchecked commit or move
+   a prior tag.
+3. In a disposable release directory, export only the versioned marketplace
+   and plugin from the exact landed source using
+   `git archive --format=zip --output=rill-marketplace.zip <landed-sha> .claude-plugin plugins/rill`.
+   Inspect all entries and compare both manifests, Skills and notices to
+   the tag source. Record tag, version, source SHA/tree, PR head, check
+   references and asset digest in `provenance.json`; compute `SHA256SUMS`
+   for the published assets.
+4. Create the immutable new annotated Git tag on the verified landed SHA.
+   Verify the remote tag dereferences to that SHA. Use GitHub's native release
+   draft with the ZIP, provenance and checksums, verify uploaded asset digests
+   and publish the draft. Download from the published release and verify the
+   checksums and exact package contents; verify tagged marketplace install
+   using a disposable native host. Previous releases remain untouched.
+
+For Claude Code, a fresh installed catalog can pin the verified tag using
+`claude plugin marketplace add hughzadora/rill#<tag>` and
+`claude plugin install rill@rill`. For Codex local native validation use the
+supported marketplace ref and plugin install; Workspace availability requires
+the actual authorized admin sync/read-back, not a local cache. Do not replace
+a live subscription or consumer lock without the applicable permission.

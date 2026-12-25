@@ -25,7 +25,8 @@ do not probe unrelated tools or the host filesystem.
   delivery cycle.
 - **Explicit research-only, substantive/underspecified, architecture replacement
   or technology selection:** invoke the complete [Explore](../explore/SKILL.md)
-  method once. Explore owns read-only external research and routes unresolved
+  method once. Explore uses the configured authorized Advisor role where
+  available for read-only external research and routes unresolved
   material intent to the adapted grilling and brainstorming pair in one native
   decision flow. Do not start a separate discovery interview or duplicate its
   research. When Explore already ran for this request, reuse its findings,
@@ -53,7 +54,7 @@ Could a builder act without guessing? Apply the brainstorming builder check for 
 
 ## Execute and verify
 
-Read the linked pstack principles in full at the point of use. These are bundled reference files, not extra commands. Keep one responsible agent. For a model with limited context, give each unit the agreed interfaces, exact assertions and a short feedback loop; do not relax the checks or switch models.
+Read the linked pstack principles in full at the point of use. These are bundled reference files, not extra commands. Keep one responsible agent. For a model with limited context, give each unit the agreed interfaces, exact assertions and a short feedback loop; do not relax the checks. Use the authorized Advisor route only for consequential exploration; do not switch models to evade a failure.
 
 1. For multiple steps, [sequence verifiable units](references/pstack/principle-sequence-verifiable-units.md). Use [boundary discipline](references/pstack/principle-boundary-discipline.md) for external data. For an approved replacement use [rebuild](../rebuild/SKILL.md); for workflow work use [GitHub Actions](../github-actions/SKILL.md).
 2. [Test behavior](references/pstack/principle-test-behavior-not-implementation.md) through the real entry. Observe the missing behavior, make the smallest complete change, rerun that check and applicable native gates. Preserve unrelated work.

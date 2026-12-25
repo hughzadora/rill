@@ -97,16 +97,16 @@ flowchart LR
 
 ## Convergence decisions and checkpoint
 
-| Decision                                 | Disposition                                                                                                                                     |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scope-based native route                 | Settled tasks use direct execution; Explore researches and hands off to adapted upstream methods for material ambiguity; no duplicate discovery |
-| Upstream source integrity                | Maintainer-only APM v1.0.1 frozen install and audit in isolation; no alternative consumer route                                                 |
-| Duplicate quantity checks                | Consolidated private validation; public errors and signatures retained                                                                          |
-| Explicit task and workspace rosters      | Replaced by native membership, generic verify/transit and local configuration                                                                   |
-| Duplicate tool pin and Knip entry config | Moved shared tsrs pin to root; native exports and defaults replace overrides                                                                    |
-| Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                                                                   |
-| Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest                                               |
-| Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative                                        |
+| Decision                                 | Disposition                                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope-based native route                 | Settled tasks use direct execution; Explore uses an authorized native Advisor when available and hands evidence to adapted upstream methods; no duplicate discovery |
+| Upstream source integrity                | Maintainer-only APM v1.0.1 frozen install and audit in isolation; no alternative consumer route                                                                     |
+| Duplicate quantity checks                | Consolidated private validation; public errors and signatures retained                                                                                              |
+| Explicit task and workspace rosters      | Replaced by native membership, generic verify/transit and local configuration                                                                                       |
+| Duplicate tool pin and Knip entry config | Moved shared tsrs pin to root; native exports and defaults replace overrides                                                                                        |
+| Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                                                                                       |
+| Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest                                                                   |
+| Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative                                                            |
 
 See [deep modules and complexity](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=complexity),
 [Turbo task configuration](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)
@@ -115,7 +115,7 @@ These constraints reduce variation only where there is a real caller and
 verifiable contract.
 
 The governing [convergence Issue #100](https://github.com/hughzadora/rill/issues/100)
-owns the remaining task pool and architecture decision history; [Draft PR #99](https://github.com/hughzadora/rill/pull/99)
+owns the remaining task pool and architecture decision history; [PR #99](https://github.com/hughzadora/rill/pull/99)
 owns candidate hashes, independent reviews, negative tests and host evidence.
 The immutable fallback is [v0.1.45](https://github.com/hughzadora/rill/releases/tag/v0.1.45).
 Resume from the exact reviewed commit and the next open task in those records.

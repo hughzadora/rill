@@ -5,7 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Main CI](https://github.com/hughzadora/rill/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 
-**Native-first engineering standard and nine integrated Skills · unreleased candidate**
+[![Release](https://img.shields.io/github/v/release/hughzadora/rill)](https://github.com/hughzadora/rill/releases/latest)
+
+**Native-first engineering standard and nine integrated Skills**
 
 Rill defines a project-owned quality floor, not a new agent runtime. Execute settled work directly; for material ambiguity, Explore investigates mature and emerging upstream solutions before the integrated grilling and brainstorming methods resolve intent. Nine self-contained native Skills for Claude Code and Codex preserve upstream method logic while adapting documentation and interaction. A Bun workspace demonstrates native checks with Turborepo.
 
@@ -39,24 +41,31 @@ The design draws on [OpenAI's repository constraints](https://openai.com/index/h
 
 ## Feature matrix
 
-| Area                    | Rill requirement                                                                                   | Native owner                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Engineering outcomes    | Quality, security, privacy, reliability, recovery and release outcomes are mandatory.              | Project, host, CI                  |
-| Reference configuration | Default toolchains per stack; projects own compatible pins and locks.                              | Project manifests and locks        |
-| Delivery flow           | Issue owns requirements; PR owns exact-head evidence; branch/PR integration.                       | GitHub and host                    |
-| Verification            | Native lint, format, type, tests and CI on the exact candidate.                                    | Project gates and CI               |
-| Safety                  | Redacted evidence, secret scanning, explicit rollback and immutable releases.                      | Project gates and release workflow |
-| Agent method            | Native direct work; Explore and integrated upstream methods for material ambiguity.                | Supported host and agent           |
-| Source provenance       | Maintainer-only APM locks original source material in isolated scratch; not a consumer dependency. | Maintainer manifest and lock       |
+| Area                    | Rill requirement                                                                                   | Native owner                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Engineering outcomes    | Quality, security, privacy, reliability, recovery and release outcomes are mandatory.              | Project, host, CI                    |
+| Reference configuration | Default toolchains per stack; projects own compatible pins and locks.                              | Project manifests and locks          |
+| Delivery flow           | Issue owns requirements; PR owns exact-head evidence; branch/PR integration.                       | GitHub and host                      |
+| Verification            | Native lint, format, type, tests and CI on the exact candidate.                                    | Project gates and CI                 |
+| Safety                  | Redacted evidence, secret scanning, explicit rollback and immutable releases.                      | Project gates and authorized release |
+| Agent method            | Native direct work; Explore and integrated upstream methods for material ambiguity.                | Supported host and agent             |
+| Source provenance       | Maintainer-only APM locks original source material in isolated scratch; not a consumer dependency. | Maintainer manifest and lock         |
 
 ## Quick start
 
 ### Native marketplace and scope-based routing
 
-The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/rill/) with [Claude Code](plugins/rill/.claude-plugin/plugin.json) and [Codex](plugins/rill/.codex-plugin/plugin.json) manifests. The candidate is unpublished. Install the approved catalog revision and adopt the [native project entry](.github/CONTRIBUTING.md#adopt-the-native-agent-entry).
+The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/rill/) with [Claude Code](plugins/rill/.claude-plugin/plugin.json) and [Codex](plugins/rill/.codex-plugin/plugin.json) manifests. Install a verified tagged catalog revision and adopt the [native project entry](.github/CONTRIBUTING.md#adopt-the-native-agent-entry).
 
-- **Claude Code** — Install `rill@rill` and expose its native Skills; `/rill:explore` and `/rill:rill` remain explicit entrypoints.
+- **Claude Code** — Add the verified GitHub marketplace revision and install `rill@rill`; `/rill:explore` and `/rill:rill` remain explicit entrypoints.
 - **Codex** — A Workspace administrator imports the approved marketplace ref and controls availability. Use the enabled Explore Skill; local validation cannot confirm Workspace import or member access.
+  For a fresh local Claude Code installation, pin the published marketplace version:
+
+```sh
+claude plugin marketplace add hughzadora/rill#v0.1.46
+claude plugin install rill@rill
+```
+
 - **Settled routine work:** use project-native tools and tests directly. Preserve already approved design decisions; no Explore or duplicate approval is needed.
 - **Substantive or unclear work:** [Explore](plugins/rill/skills/explore/SKILL.md) uses the configured Advisor role when authorized to research the current problem, mature alternatives and emerging approaches before implementation. For unresolved intent, it invokes [grilling](plugins/rill/skills/grilling/SKILL.md) and [brainstorming](plugins/rill/skills/brainstorming/SKILL.md) together, with one native decision frontier. [writing-plans](plugins/rill/skills/writing-plans/SKILL.md) follows the approved Issue; research-only requests stop at evidence.
 
@@ -80,7 +89,7 @@ mise run verify
 
 ## Historical baseline
 
-The [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/v0.1.45) remains immutable. Existing marketplaces may follow `main`. Preserve installed versions and follow the [isolated migration and recovery checks](.github/CONTRIBUTING.md#marketplace-migration-and-recovery) before switching. Candidate verification excludes live sync.
+The [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/v0.1.45) and its Standard npm and CLI assets remain immutable. From v0.1.46 the distribution is the native marketplace and project-owned handbook/reference, not a new legacy npm package. Existing consumers pinned to an earlier Standard keep their version until an explicit migration. Preserve installed versions and follow the [migration and recovery checks](.github/CONTRIBUTING.md#marketplace-migration-and-recovery). A repository release does not establish Workspace sync or business acceptance.
 
 ## Documentation and support
 

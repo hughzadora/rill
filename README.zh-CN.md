@@ -5,7 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Main CI](https://github.com/hughzadora/rill/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 
-**原生优先的工程标准与 9 个集成技能 · 未发布候选版本**
+[![Release](https://img.shields.io/github/v/release/hughzadora/rill)](https://github.com/hughzadora/rill/releases/latest)
+
+**原生优先的工程标准与 9 个集成技能**
 
 Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的任务直接使用原生工具；存在实质歧义时，Explore 先主动调研成熟与前沿上游方案，再由集成的 grilling 和 brainstorming 确认需求。Claude Code 与 Codex 共用 9 个自包含原生 Skill，保留上游方法，仅适配文档及交互。Bun 工作区演示用 Turborepo 协调原生检查。
 
@@ -39,24 +41,31 @@ Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的�
 
 ## 功能矩阵
 
-| 领域       | Rill 要求                                                 | 原生归属             |
-| ---------- | --------------------------------------------------------- | -------------------- |
-| 工程结果   | 质量、安全、隐私、可靠性、恢复与发布结果均为强制要求。    | 项目、宿主、CI       |
-| 参考配置   | 按技术栈提供默认工具链；项目自行锁定兼容版本。            | 项目清单与锁文件     |
-| 交付流程   | Issue 拥有需求；PR 拥有精确候选证据；使用分支/PR 集成。   | GitHub 与宿主        |
-| 验证       | 在精确候选上运行原生 lint、format、类型、测试与 CI。      | 项目门禁与 CI        |
-| 安全       | 证据脱敏、密钥扫描、明确回滚与不可变发布。                | 项目门禁与发布工作流 |
-| Agent 方法 | 明确任务直接开发；实质歧义触发 Explore 与集成的上游方法。 | 受支持宿主与 Agent   |
-| 源码溯源   | APM 仅供维护者在隔离环境锁定原版素材，不是消费项目依赖。  | 维护者清单与锁文件   |
+| 领域       | Rill 要求                                                 | 原生归属           |
+| ---------- | --------------------------------------------------------- | ------------------ |
+| 工程结果   | 质量、安全、隐私、可靠性、恢复与发布结果均为强制要求。    | 项目、宿主、CI     |
+| 参考配置   | 按技术栈提供默认工具链；项目自行锁定兼容版本。            | 项目清单与锁文件   |
+| 交付流程   | Issue 拥有需求；PR 拥有精确候选证据；使用分支/PR 集成。   | GitHub 与宿主      |
+| 验证       | 在精确候选上运行原生 lint、format、类型、测试与 CI。      | 项目门禁与 CI      |
+| 安全       | 证据脱敏、密钥扫描、明确回滚与不可变发布。                | 项目门禁与授权发布 |
+| Agent 方法 | 明确任务直接开发；实质歧义触发 Explore 与集成的上游方法。 | 受支持宿主与 Agent |
+| 源码溯源   | APM 仅供维护者在隔离环境锁定原版素材，不是消费项目依赖。  | 维护者清单与锁文件 |
 
 ## 快速开始
 
 ### 原生市场与按范围分流
 
-[市场目录](.claude-plugin/marketplace.json)指向[同一插件包](plugins/rill/)，其中包含 [Claude Code](plugins/rill/.claude-plugin/plugin.json) 和 [Codex](plugins/rill/.codex-plugin/plugin.json) 清单。候选版本尚未发布。采用获准的目录版本和[原生项目入口](.github/CONTRIBUTING.md#adopt-the-native-agent-entry)。
+[市场目录](.claude-plugin/marketplace.json)指向[同一插件包](plugins/rill/)，其中包含 [Claude Code](plugins/rill/.claude-plugin/plugin.json) 和 [Codex](plugins/rill/.codex-plugin/plugin.json) 清单。安装经过核验的 Git 标签版本，并采用[原生项目入口](.github/CONTRIBUTING.md#adopt-the-native-agent-entry)。
 
-- **Claude Code** — 安装 `rill@rill`，启用其原生 Skill；`/rill:explore` 与 `/rill:rill` 也可显式调用。
+- **Claude Code** — 添加经过核验的 GitHub 市场版本，安装 `rill@rill`；`/rill:explore` 与 `/rill:rill` 也可显式调用。
 - **Codex** — Workspace 管理员从获准版本导入市场并管理可用范围，使用启用的 Explore Skill。本地验证不能证明 Workspace 已导入或成员已获访问权限。
+  Claude Code 首次安装可固定到已发布的市场版本：
+
+```sh
+claude plugin marketplace add hughzadora/rill#v0.1.46
+claude plugin install rill@rill
+```
+
 - **明确的常规任务：** 直接使用项目原生工具及测试；保留已经批准的设计，无需 Explore 或重复确认。
 - **实质歧义或复杂需求：** [Explore](plugins/rill/skills/explore/SKILL.md) 优先使用已配置且获授权的 Advisor 角色，在实现前主动调研真实问题、成熟替代及前沿方案。意图未决时联合唤醒 [grilling](plugins/rill/skills/grilling/SKILL.md) 与 [brainstorming](plugins/rill/skills/brainstorming/SKILL.md)，用原生结构化界面处理同一个决策前沿；批准 Issue 后才使用 [writing-plans](plugins/rill/skills/writing-plans/SKILL.md)。纯探索止于证据，不进入开发。
 
@@ -80,7 +89,7 @@ mise run verify
 
 ## 历史基线
 
-[v0.1.45 发布](https://github.com/hughzadora/rill/releases/tag/v0.1.45) 保持不可变。已有市场订阅可能跟随 `main`。保留现有安装，切换前完成[隔离迁移与恢复检查](.github/CONTRIBUTING.md#marketplace-migration-and-recovery)。候选验证不进行线上同步。
+[v0.1.45 发布](https://github.com/hughzadora/rill/releases/tag/v0.1.45)及其 Standard npm 和 CLI 工件保持不可变。从 v0.1.46 起发行形态为原生市场、项目自有手册和参考配置，不再发布旧 npm 包。已固定旧版 Standard 的项目须保留当前版本，另行迁移。保留现有安装并完成[迁移与恢复检查](.github/CONTRIBUTING.md#marketplace-migration-and-recovery)。仓库发布不等同于 Workspace 同步或商业验收。
 
 ## 文档与支持
 
