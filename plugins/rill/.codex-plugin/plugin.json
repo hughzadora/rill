@@ -39,14 +39,5 @@
     "composerIcon": "./.claude-plugin/icon.png",
     "logo": "./.claude-plugin/icon.png"
   },
-  "skills": [
-    "./skills/brainstorming",
-    "./skills/github-actions",
-    "./skills/grilling",
-    "./skills/phase-acceptance",
-    "./skills/rebuild",
-    "./skills/rill",
-    "./skills/visual-companion",
-    "./skills/writing-plans"
-  ]
+  "skills": "./skills/"
 }

@@ -9,7 +9,7 @@
 
 Rill turns a one-sentence request into an agreed GitHub Issue, then guides implementation and verification through eight Skills for Claude Code and Codex. A Bun workspace demonstrates native checks with Turborepo.
 
-[Install](#quick-start) · [Try the entry](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [Engineering handbook](plugins/rill/skills/rill/references/engineering.md) · [Issues](https://github.com/hughzadora/rill/issues)
+[Install](#quick-start) · [Try the entry](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [Engineering handbook](plugins/rill/skills/rill/references/engineering.md) · [Architecture map](docs/architecture.md) · [Issues](https://github.com/hughzadora/rill/issues)
 
 ## Navigation
 

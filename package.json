@@ -9,14 +9,16 @@
     "lint": "bun --bun run oxlint -c .oxlintrc.json .",
     "format:check": "oxfmt --check -c oxfmt.json .",
     "deadcode": "bun --bun run knip",
-    "architecture": "node node_modules/.bin/depcruise --config .dependency-cruiser.mjs --validate .dependency-cruiser.mjs examples",
+    "architecture": "node node_modules/.bin/depcruise --config .dependency-cruiser.mjs --validate .dependency-cruiser.mjs examples test",
     "secrets:history": "gitleaks git --redact --exit-code 1 --verbose .",
     "secrets:worktree": "gitleaks dir --redact --exit-code 1 --verbose .",
     "editorconfig": "editorconfig-checker",
     "workflows:lint": "actionlint",
     "workflows:scan": "zizmor .github/workflows",
-    "links": "lychee --offline --no-progress --hidden README.md README.zh-CN.md AGENTS.md .github/CONTRIBUTING.md .github/SECURITY.md plugins/rill/skills",
-    "audit:dependencies": "bun audit"
+    "links": "lychee --offline --no-progress --hidden README.md README.zh-CN.md AGENTS.md CLAUDE.md .github/CONTRIBUTING.md .github/SECURITY.md docs plugins/rill/skills",
+    "audit:dependencies": "bun audit",
+    "contract:test": "bun test ./test",
+    "typecheck": "bun --bun run tsrs --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

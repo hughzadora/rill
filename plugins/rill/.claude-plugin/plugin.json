@@ -20,14 +20,5 @@
   "documentationUrl": "https://github.com/hughzadora/rill#quick-start",
   "supportUrl": "https://github.com/hughzadora/rill/issues",
   "version": "0.1.46-dev.0",
-  "skills": [
-    "./skills/brainstorming",
-    "./skills/github-actions",
-    "./skills/grilling",
-    "./skills/phase-acceptance",
-    "./skills/rebuild",
-    "./skills/rill",
-    "./skills/visual-companion",
-    "./skills/writing-plans"
-  ]
+  "skills": "./skills/"
 }

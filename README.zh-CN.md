@@ -9,7 +9,7 @@
 
 Rill 将一句话需求扩展为经确认的 GitHub Issue，再通过 Claude Code 和 Codex 共用的 8 个 Skill 指导实现与验证。Bun 工作区演示如何用 Turborepo 协调原生检查。
 
-[安装](#快速开始) · [入口验收示例](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [工程手册](plugins/rill/skills/rill/references/engineering.md) · [问题反馈](https://github.com/hughzadora/rill/issues)
+[安装](#快速开始) · [入口验收示例](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [工程手册](plugins/rill/skills/rill/references/engineering.md) · [架构地图（英文）](docs/architecture.md) · [问题反馈](https://github.com/hughzadora/rill/issues)
 
 ## 导航
 

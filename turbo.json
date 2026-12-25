@@ -14,7 +14,9 @@
         "//#workflows:lint",
         "//#workflows:scan",
         "//#links",
-        "//#audit:dependencies"
+        "//#audit:dependencies",
+        "//#contract:test",
+        "//#typecheck"
       ],
       "cache": false
     },
@@ -23,6 +25,8 @@
     "//#format:check": { "outputs": [] },
     "//#deadcode": { "outputs": [] },
     "//#architecture": { "outputs": [] },
+    "//#contract:test": { "outputs": [] },
+    "//#typecheck": { "outputs": [] },
     "transit": { "dependsOn": ["^transit"] },
     "typecheck": { "dependsOn": ["transit"], "outputs": [] },
     "test": { "dependsOn": ["transit"], "outputs": [] },

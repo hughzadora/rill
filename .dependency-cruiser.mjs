@@ -45,7 +45,7 @@ export default {
       name: "no-production-imports-from-tests",
       severity: "error",
       from: { path: "^examples/[^/]+/src/" },
-      to: { path: "^examples/[^/]+/test/" },
+      to: { path: "^(examples/[^/]+/test|test)/" },
     },
     {
       name: "no-cross-workspace-private-imports",
@@ -66,7 +66,7 @@ export default {
   ],
   options: {
     parser: "swc",
-    includeOnly: { path: "^examples/[^/]+/(src|test)/" },
+    includeOnly: { path: "^(examples/[^/]+/(src|test)|test)/" },
     doNotFollow: { path: "node_modules" },
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: { exportsFields: ["exports"] },

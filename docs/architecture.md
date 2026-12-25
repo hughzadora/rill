@@ -1,0 +1,111 @@
+# Architecture
+
+Rill is a native Skill distribution and a small reference implementation, not a
+new agent runtime. The package expresses an engineering method; the host and
+consuming repository execute and enforce it. The [engineering handbook](../plugins/rill/skills/rill/references/engineering.md)
+owns policy. This map explains its placement, not a second policy.
+
+## Authority and ownership
+
+| Concern                                     | Authoritative source                                                                                                                                             | Boundary                                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog identity and source path            | [Marketplace catalog](../.claude-plugin/marketplace.json)                                                                                                        | Native host resolves one package                                                                                                      |
+| Shared release metadata                     | [Claude manifest](../plugins/rill/.claude-plugin/plugin.json)                                                                                                    | [Codex manifest](../plugins/rill/.codex-plugin/plugin.json) projects it into its native interface; contract test detects drift        |
+| Skill membership and payload                | [Shared Skill directory](../plugins/rill/skills/)                                                                                                                | Both manifests discover the same directory; no replicated roster                                                                      |
+| Methods and provenance                      | [Main Skill](../plugins/rill/skills/rill/SKILL.md), linked methods and [upstream mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) | Preserve full adapted methods, reference resources and notices                                                                        |
+| Product requirements and authorization      | Owning GitHub Issue and Owner decisions                                                                                                                          | Agent plans within agreed intent; native permissions remain authoritative                                                             |
+| Candidate and evidence                      | Owning PR, Git tree, native CI                                                                                                                                   | Independent review when required; no self-approval                                                                                    |
+| Tooling, workspace membership and execution | [Root manifest](../package.json), [Bun lock](../bun.lock), [mise pins](../mise.toml), [Turbo graph](../turbo.json)                                               | Project owns compatible tooling; no registry or orchestration wrapper                                                                 |
+| Compiler settings and package boundaries    | [Root TypeScript options](../tsconfig.json), local [workspace config](../examples/typescript/tsconfig.json), [dependency rules](../.dependency-cruiser.mjs)      | Workspaces own their source, package exports and direct dependencies                                                                  |
+| Quantity behavior and value types           | [Domain module](../examples/typescript/src/domain.ts)                                                                                                            | Immutable values; public [index](../examples/typescript/src/index.ts) and [behavior tests](../examples/typescript/test/index.test.ts) |
+| Package invariants                          | [Native Bun test](../test/package.test.ts)                                                                                                                       | Local consistency only; fresh native installation still required                                                                      |
+
+## Distribution and work flow
+
+```mermaid
+flowchart LR
+  C[Marketplace catalog] --> P[Claude / Codex native package]
+  P --> S[Shared Skills directory]
+  S --> H[Main Skill + methods + handbook]
+  U[Upstream methods and notices] --> H
+  R[Owner intent] --> H
+  H --> I[Owning GitHub Issue]
+  I --> W[Isolated candidate worktree]
+  W --> V[Project checks + independent review]
+  V --> PR[PR evidence / CI]
+  PR --> D[Authorized integration]
+```
+
+The Agent owns normal implementation, verification and recovery. The Owner
+owns intent, budget, exceptional risk and final acceptance; the host owns native
+tools/permissions; the repository owns checks. Neither instructions nor
+installation prove model invocation. Publication, Workspace sync, deployment and
+consumer acceptance remain separate.
+
+## Reference code and task graph
+
+```mermaid
+flowchart LR
+  T[Workspace tests] --> I[Public index]
+  I --> D[Quantity domain]
+  B[Other declared workspaces] --> I
+  R[Root package test] --> P[Native plugin projections + files]
+  M[Root mise verify] --> V[Turbo verify]
+  V --> G[Root checks]
+  V --> W[Workspace verify transit]
+  W --> X[Local test / typecheck]
+  X --> Y[Dependency transit hashes]
+```
+
+- The only business-like state is an immutable quantity value; its finite-positive
+  validation and error construction have one private authority.
+- A workspace exports its public index. Use canonical package-name imports with
+  a direct dependency, devDependency or optionalDependency. Peer-only entries
+  do not add Turbo dependency transit in the pinned version. Cross-workspace
+  relative imports, private imports, undeclared siblings, production-to-test
+  edges and cycles fail the native dependency graph check.
+- Native Knip detects unused code/dependencies using package exports and default
+  workspace discovery. There is no duplicated workspace entry roster.
+- Turbo's scriptless transit propagates upstream hashes without serializing
+  actual test/typecheck tasks. Root shared configuration and locks invalidate
+  all relevant tasks. The seven fresh checks (both Gitleaks scans, EditorConfig,
+  actionlint, zizmor, links and dependency audit) never use cached results.
+- [CI](../.github/workflows/ci.yml) verifies exact PR head and commit messages;
+  [CodeQL](../.github/workflows/codeql.yml) analyzes the native PR integration
+  merge ref. Their evidence must not be conflated when the trees differ.
+
+## Capability and state inventory
+
+| Surface                                                                                   | State / contract                                                                                  |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Portal and visual identity                                                                | Static READMEs, [diagram](../assets/architecture.svg), shared plugin icon                         |
+| Distribution                                                                              | Version, manifests, Skill tree, own and upstream license notices: Git-tracked immutable candidate |
+| Agent workflow                                                                            | Native host state and GitHub Issue/PR records; Rill has no mutable workflow database              |
+| Reference domain                                                                          | Immutable quantity values, no persistence or side effects                                         |
+| API/server, UI application, database/cache, authentication, runtime logging, retry engine | Not implemented or required; host/project owns applicable capabilities                            |
+| Build and checks                                                                          | Native locks, Git hooks, local Turbo cache and CI results; no generated product artifacts         |
+
+## Convergence decisions and checkpoint
+
+| Decision                                 | Disposition                                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Duplicate quantity checks                | Consolidated private validation; public errors and signatures retained                                   |
+| Explicit task and workspace rosters      | Replaced by native membership, generic verify/transit and local configuration                            |
+| Duplicate tool pin and Knip entry config | Moved shared tsrs pin to root; native exports and defaults replace overrides                             |
+| Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                            |
+| Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest        |
+| Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative |
+
+See [deep modules and complexity](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=complexity),
+[Turbo task configuration](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)
+and [native dependency rules](https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md).
+These constraints reduce variation only where there is a real caller and
+verifiable contract.
+
+The governing [convergence Issue #100](https://github.com/hughzadora/rill/issues/100)
+owns the remaining task pool and architecture decision history; [Draft PR #99](https://github.com/hughzadora/rill/pull/99)
+owns candidate hashes, independent reviews, negative tests and host evidence.
+The immutable fallback is [v0.1.45](https://github.com/hughzadora/rill/releases/tag/v0.1.45).
+Resume from the exact reviewed commit and the next open task in those records.
+Do not treat this map or a passing local package test as publication or
+consumer acceptance.
