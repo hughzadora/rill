@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["examples/typescript/src/**/*.ts", "examples/typescript/test/**/*.ts"]
+  "include": ["examples/*/src/**/*.ts", "examples/*/test/**/*.ts"]
 }

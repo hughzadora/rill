@@ -14,15 +14,13 @@
         "lefthook": "2.3.3",
         "oxfmt": "0.84.0",
         "oxlint": "1.99.0",
+        "tsrs": "7.1.0",
         "turbo": "2.11.17",
         "typescript": "7.1.2",
       },
     },
     "examples/typescript": {
       "name": "@rill/typescript-example",
-      "devDependencies": {
-        "tsrs": "7.1.0",
-      },
     },
   },
   "packages": {

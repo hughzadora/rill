@@ -3,10 +3,6 @@
     ".": {
       "ignoreDependencies": ["@swc/core"],
       "ignoreBinaries": ["gitleaks", "editorconfig-checker", "actionlint", "zizmor", "lychee"]
-    },
-    "examples/typescript": {
-      "entry": ["src/index.ts", "test/**/*.test.ts"],
-      "project": ["src/**/*.ts", "test/**/*.ts"]
     }
   }
 }
