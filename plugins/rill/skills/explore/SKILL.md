@@ -91,9 +91,11 @@ Choose exactly one continuation:
   [brainstorming](../brainstorming/SKILL.md) as the native `rill:grilling` and
   `rill:brainstorming` pair (select their installed equivalents on hosts with
   different naming). Load the complete methods together only **after external
-  research**. Before presenting any native decision, confirm both Skill tool
-  invocations occurred for this discovery; if only one did, invoke the other
-  now. Do not let the first method begin a separate interview. If external
+  research**. Invoke both in the same tool-use round if supported; otherwise
+  load brainstorming first, then grilling. Before presenting any native
+  decision, confirm both Skill tool invocations occurred for this discovery;
+  if only one did, invoke the other now. Do not let the first method begin a
+  separate interview. If external
   evidence is unavailable, state the limitation and unresolved consequence
   rather than fabricating research. Where native invocation is unavailable but
   the installed files are accessible, read and apply both in full; identify

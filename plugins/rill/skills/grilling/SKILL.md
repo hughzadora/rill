@@ -3,6 +3,8 @@ name: grilling
 description: Use the complete design-tree method for material unresolved decisions after Explore has gathered external evidence, or for an explicitly requested standalone grilling review. Not for settled repairs, approved designs or pre-research intake.
 ---
 
+When invoked as the Explore pair, defer user questions until the complete brainstorming method is also loaded, then use one shared native decision frontier. Explicit standalone grilling uses this method directly.
+
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
