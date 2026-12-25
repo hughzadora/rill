@@ -13,12 +13,7 @@ Use after authorized children are integrated, not for every small change. Read t
 2. For each required outcome identify the observable user action, expected result, candidate, actual command or native record, observed result and limitation. Inspect the integrated paths between children; individually green jobs do not prove the handoff. A fixture cannot establish real adoption.
 3. Exercise the real installed entry with representative valid and invalid inputs. Where relevant test denial, interruption, retry, compatibility, keyboard access and recovery. Verify that a failed operation leaves the promised state. For releases compare digest, provenance, packaged contents and version, then exercise installation, update and fallback separately. A source checkout, listing or manifest declaration is not installed behavior.
 4. Review material architecture risks: conflicting authorities, boundary violations, unsafe dependencies, duplicate mechanisms, stale legacy instructions or missing recovery. For replacements reconcile the [baseline and candidate](../rebuild/SKILL.md) against the approved dispositions. A surviving retired path, package, schema, duplicate handbook or active caller or entry point fails even if unrelated tests pass.
-5. Classify each evidence item and do not promote a weaker class:
-   - **Deterministic local gates** on the exact tree; they establish only what their oracle asserts.
-   - **Hosted checks and analysis** on the exact head or merge ref; supplementary, not independent review or acceptance.
-   - **Installed/host behavior** with the actual host/version, invocation, observed result and limits.
-   - **Named independent review** by a non-implementer of the exact candidate; advice, self-review and CI are not review.
-   - **Owner/business acceptance and live user evidence**; synthetic fixtures, local previews and plans do not establish it.
+5. Classify each evidence item using the [handbook evidence classes](../rill/references/engineering.md#evidence-classes-and-enforcement-limits). Do not promote a weaker class or mistake a synthetic fixture for real adoption.
 6. When independence is required by contract or risk, verify that the review interrogated the target, acceptance oracle and scope coverage before the implementation diff and is bound to the exact SHA. On corrections, repeat only affected outcomes on the new head and state which earlier evidence remains valid. Do not invent a reviewer prerequisite.
 
 ## Decide and correct

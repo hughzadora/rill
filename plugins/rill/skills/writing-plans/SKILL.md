@@ -11,7 +11,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-**Context:** Use the approved [Issue design](../rill/SKILL.md#task-contract). If it is incomplete, resolve the missing decisions through [brainstorming](../brainstorming/SKILL.md) first. The plan implements the Issue's independent target and falsifiable acceptance oracle; if those validate only a stale contract or have no observable negative case, fix the contract before planning. Use the project's native isolated worktree at execution time when applicable.
+**Context:** Use the approved [Issue design](../rill/SKILL.md#task-contract). If it is incomplete, resolve the missing decisions through [brainstorming](../brainstorming/SKILL.md) first. Use the project's native isolated worktree at execution time when applicable.
 
 **Save plans to:** the owning Issue or the host's native task list linked to that Issue, never both. Use the header in the plan description and the steps in its tasks. Implementation evidence goes in the PR.
 
@@ -180,8 +180,6 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 **4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
 **5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
-
-**6. Target and oracle coverage:** For each material promise in the Issue, point to the task and its positive/negative witness and native owner or gate. Reject a plan whose tests only validate a legacy contract, historical snapshot or self-written checklist, and ensure retired callers or entry points have an explicit rejection task where replacement applies.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 

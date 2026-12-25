@@ -42,12 +42,12 @@ printf 'ROOT_SENTINEL\n' > AGENTS.md
 mkdir sub
 printf 'SUB_SENTINEL\n' > sub/AGENTS.md
 git add -A && git -c user.name=probe -c user.email=probe@example.invalid commit -qm init
-(cd sub && codex debug prompt-input | grep -o 'SENTINEL' | sort -u)
+(cd sub && codex debug prompt-input | grep -oE 'ROOT_SENTINEL|SUB_SENTINEL' | sort -u)
 (cd sub && claude -p --no-session-persistence --tools "" --output-format json \
-  "Reply with only the instruction sentinel values visible in your loaded instructions." | grep -o 'SENTINEL' | sort -u)
+  "Reply with only the instruction sentinel values visible in your loaded instructions." | grep -oE 'ROOT_SENTINEL|SUB_SENTINEL' | sort -u)
 ```
 
-Expect both sentinels from Codex. Expect both from Claude Code only when no `CLAUDE.md` exists in the probe root; add a root `CLAUDE.md` containing `@AGENTS.md` and the nested sentinel disappears. Record the observed host versions and outputs. The reference workspace [module entry](../examples/typescript/AGENTS.md) follows the same rule; the [instruction-hierarchy contract test](../test/instruction-hierarchy.test.ts) rejects a root `CLAUDE.md` adapter and a missing module entry. Remove the probe directory afterwards.
+The two distinct strings must be observed separately, not a shared substring. Codex debug shows actual assembled prompt input; the Claude response is an observed model behavior, not direct inspection of its hidden context. Expect both distinct sentinels in the positive case. Add a root `CLAUDE.md` containing `@AGENTS.md` and repeat to observe the Claude nested sentinel omission on the verified host. If the model fails to return a sentinel, record that observed result and its limits rather than infer guaranteed loading. Record host versions and outputs. The reference workspace [module entry](../examples/typescript/AGENTS.md) follows the same rule; the [instruction-hierarchy contract test](../test/instruction-hierarchy.test.ts) rejects a root `CLAUDE.md` adapter and a missing module entry. Remove the probe directory afterwards.
 
 ### Maintainer upstream source provenance
 

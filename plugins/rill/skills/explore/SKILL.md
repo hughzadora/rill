@@ -128,9 +128,8 @@ invent a finding.
 Provide a compact evidence-based recommendation in the existing task context.
 Separate observed facts (with primary-source links and exact versions or
 revisions where relevant), inferences, alternatives/trade-offs, unknowns and the
-proposed falsifiable check. Label each finding's evidence class (deterministic
-gate, hosted check, installed/host behavior, named review or Owner/business
-evidence) and coverage limit; do not promote a weaker class. Record material
+proposed falsifiable check. For verification results, use the [handbook evidence
+classes](../rill/references/engineering.md#evidence-classes-and-enforcement-limits); distinguish primary-source research from observed behavior. Record material
 decisions in the owning Issue only when authorized and as part of the existing
 design workflow. Do not create a second research report, specification,
 registry or progress tracker by default.
