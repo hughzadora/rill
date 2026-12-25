@@ -58,7 +58,7 @@ Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的�
 - **Claude Code** — 安装 `rill@rill`，启用其原生 Skill；`/rill:explore` 与 `/rill:rill` 也可显式调用。
 - **Codex** — Workspace 管理员从获准版本导入市场并管理可用范围，使用启用的 Explore Skill。本地验证不能证明 Workspace 已导入或成员已获访问权限。
 - **明确的常规任务：** 直接使用项目原生工具及测试；保留已经批准的设计，无需 Explore 或重复确认。
-- **实质歧义或复杂需求：** [Explore](plugins/rill/skills/explore/SKILL.md) 在实现前主动调研真实问题、成熟替代及前沿方案。意图未决时联合唤醒 [grilling](plugins/rill/skills/grilling/SKILL.md) 与 [brainstorming](plugins/rill/skills/brainstorming/SKILL.md)，用原生结构化界面处理同一个决策前沿；批准 Issue 后才使用 [writing-plans](plugins/rill/skills/writing-plans/SKILL.md)。纯探索止于证据，不进入开发。
+- **实质歧义或复杂需求：** [Explore](plugins/rill/skills/explore/SKILL.md) 优先使用已配置且获授权的 Advisor 角色，在实现前主动调研真实问题、成熟替代及前沿方案。意图未决时联合唤醒 [grilling](plugins/rill/skills/grilling/SKILL.md) 与 [brainstorming](plugins/rill/skills/brainstorming/SKILL.md)，用原生结构化界面处理同一个决策前沿；批准 Issue 后才使用 [writing-plans](plugins/rill/skills/writing-plans/SKILL.md)。纯探索止于证据，不进入开发。
 
 直接试用 `让用户能输入盎司。`。参考示例中，质量盎司和液量盎司含义不同。Agent 应先调查现有标准与方案，再通过原生选择确认关键决策，而不是自行猜测换算规则。明确的小修直接进入验证。[验收场景](.github/CONTRIBUTING.md#exercise-the-installed-entry)提供预期行为。
 

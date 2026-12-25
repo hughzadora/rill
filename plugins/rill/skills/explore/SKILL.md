@@ -22,6 +22,36 @@ an implementation phase or a standing research scheduler.
   If a request is explicitly research-only, keep that boundary through the
   entire exploration. Never turn a recommendation into authority to build.
 
+## Advisor role for material exploration
+
+Bind consequential exploration to the host's already configured, authorized
+Advisor or equivalent read-only research role when one is available. Discover
+the actual role and supported native delegation mechanism; do not hard-code a
+vendor, model ID, routing group or provider. A configured role is not consent
+to new spend, permissions or external disclosure. The primary agent supplies
+the outcome, constraints, approved source scope and budget without its
+preferred solution; the Advisor applies the research method below and returns
+sources, alternatives, counterexamples, uncertainties and a falsifiable proof.
+Use one native delegation, not a committee or a second implementation agent.
+
+A host may provide a model-backed consultation tool or a separately configured
+research agent. Use the latter for evidence retrieval if the consultation tool
+cannot search sources itself, is unavailable or is being retired. Use the
+configured model through the host's native role or session directly if that is
+the supported route; record the actual invocation and observed result, not
+merely the presence of a setting. Do not silently substitute another model,
+enable a deprecated feature, or require a global configuration change. If no
+authorized Advisor role is available, use the primary agent's own read-only
+research with the same evidence floor; mark unresolved coverage UNVERIFIED.
+
+The Advisor's delegated scope ends at the evidence handoff. Reuse independently
+verified primary-source findings; re-fetch only a decisive unresolved fact.
+The primary agent owns the recommendation, the structured decision frontier
+and invocation of grilling/brainstorming below; the Advisor never approves
+implementation, writes product files or asks a separate Owner question.
+Research-only requests stop at the evidence; settled routine fixes never
+invoke the Advisor.
+
 ## Explore broadly, investigate deeply
 
 1. Search outside the current stack and implementation: mature upstream

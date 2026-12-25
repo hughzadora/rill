@@ -18,7 +18,8 @@ Use the consumer's existing repository-root `AGENTS.md`; merge applicable guidan
 For settled routine work use native project tools and gates directly. For
 substantive or underspecified work, architecture or technology selection,
 invoke the installed Rill Explore Skill (Claude Code: rill:explore; Codex:
-Explore) once. Use its adapted grilling and brainstorming handoff for one
+Explore) once. Use the configured authorized Advisor role for material
+read-only exploration when available. Use its adapted grilling and brainstorming handoff for one
 native structured decision frontier; do not re-ask approved decisions.
 Keep the approved design and plan in the owning Issue or native tasks.
 Explicit research-only requests stop at findings.

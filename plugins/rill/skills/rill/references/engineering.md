@@ -7,8 +7,29 @@ Use this engineering standard with the consuming project's instructions and nati
 - Inspect available Issue type, labels, milestone, project, parent, children, dependencies and assignees. Read the owning Issue and all comments, linked PR discussion, reviews and unresolved threads. Check relationships and reconcile later Owner decisions. The Issue body owns requirements and authorization. The PR owns implementation, exact candidate, verification, findings, limitations and recovery. Keep one checkpoint in the Issue before a PR, then in the PR: branch, head, completed scope, current blocker and next safe action. Verify the worktree, branch and head before resuming.
 - Resolve routine choices independently. Bundle material product, contract and budget decisions in the host's structured choice interface. Preserve existing grants. Obtain explicit authority for additional spend, purchases, destructive deletion, protected settings, credential changes, production migration or deployment and live publication. Stop a denied operation, keep the exact denial and continue independent work. Skills cannot confer permissions or enforce isolation.
 - Use native execution for settled routine scope and preserve an explicitly approved design. For substantive unresolved intent, architecture replacement, technology selection or explicit research, use [Explore](../../explore/SKILL.md) once for open read-only evidence. It loads the full bundled adapted Matt Pocock grilling and Superpowers brainstorming methods together for material decisions; use their one shared native structured choice frontier and do not reopen approved decisions or run a second interview. Writing-plans follows the agreed Issue. Design and plan output belongs in the owning Issue or native tasks, not duplicate documents. If a required method or choice UI is unavailable, record unresolved consequences and continue only independent settled work. Research-only requests end at findings. Communicate compactly in Simplified Chinese; keep engineering records in English.
-- Check the actual host, available model and allowance. One agent can own the whole delivery. Architect and Advisor are optional. Require independent review only for a named contract or material risk, on the exact candidate. A shorter context calls for smaller verifiable units with explicit interfaces, not fewer safeguards. No external Skill installation, paid role, alternate model route or permission change is implied.
+- Check the actual host, available model and allowance. One agent can own the whole delivery. Architect is optional; consequential Explore prefers an already configured, authorized read-only Advisor role, with solo fallback if unavailable. Require independent review only for a named contract or material risk, on the exact candidate. A shorter context calls for smaller verifiable units with explicit interfaces, not fewer safeguards. No external Skill installation, paid role, alternate model route or permission change is implied.
 - Keep small experiments bounded and report their actual limits. Split larger work only at independently verifiable outcomes. Strengthen architecture and types first, then tests, lint and CI, then minimal Skills. Diagnose failures before retrying. Change the hypothesis or add evidence. After two unsuccessful same-cause attempts switch strategy or report the blocker.
+
+For the Advisor binding, use the native host's existing configuration, not a
+new Rill service:
+
+- [Claude Code custom agents](https://code.claude.com/docs/en/sub-agents): bind
+  the approved configured model to a named read-only agent with
+  `skills: [rill:explore]` and explicit read/search tools; select that agent
+  using the native Agent tool or a scoped `--agent` / SDK session. A saved
+  `advisorModel` is a model selection for the
+  [deprecated server-side consultation feature](https://code.claude.com/docs/en/advisor),
+  not proof of autonomous research. When it is a configured gateway route,
+  resolve it to the native custom agent model and verify actual model output.
+  Do not require the deprecated consultation feature or mutate user settings.
+- [Codex custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents):
+  use an existing named advisor/researcher role, or an authorized native
+  `.codex/agents/` role with the chosen model and instructions to apply the
+  installed Explore Skill. The parent session's controls and tools remain
+  authoritative; a role declaration alone does not restrict permissions.
+
+The Advisor produces evidence only; the primary agent owns design decisions,
+implementation and acceptance. Do not require an additional model for settled work.
 
 ## Mandatory outcomes
 
