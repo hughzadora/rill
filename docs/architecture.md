@@ -2,8 +2,9 @@
 
 Rill is a native-first standard and a small reference implementation, not a
 new agent runtime. The host and consuming repository execute and enforce the
-work. Direct upstream methods are used for material ambiguity, and the native
-marketplace package is an optional self-contained fallback. The [engineering handbook](../plugins/rill/skills/rill/references/engineering.md)
+work. The native marketplace provides one adapted upstream method set. Explore
+performs open evidence-based inquiry before joint discovery, rather than adding
+a workflow runtime. The [engineering handbook](../plugins/rill/skills/rill/references/engineering.md)
 owns policy. This map explains its placement, not a second policy.
 
 ## Authority and ownership
@@ -14,7 +15,7 @@ owns policy. This map explains its placement, not a second policy.
 | Shared release metadata                     | [Claude manifest](../plugins/rill/.claude-plugin/plugin.json)                                                                                                    | [Codex manifest](../plugins/rill/.codex-plugin/plugin.json) projects it into its native interface; contract test detects drift        |
 | Skill membership and payload                | [Shared Skill directory](../plugins/rill/skills/)                                                                                                                | Both manifests discover the same directory; no replicated roster                                                                      |
 | Bundled methods and provenance              | [Main Skill](../plugins/rill/skills/rill/SKILL.md), linked methods and [upstream mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) | Preserve full adapted methods, reference resources and notices                                                                        |
-| Original upstream method dependencies       | [Optional APM manifest](../apm.yml), [generated lock](../apm.lock.yaml)                                                                                          | Project-level native Skills files, ignored in Git; no mandatory APM runtime or plugin activation                                      |
+| Maintainer upstream provenance              | [APM manifest](../apm.yml), [generated lock](../apm.lock.yaml)                                                                                                   | Original source material and licenses in isolated scratch only; no consumer APM or raw method activation                              |
 | Product requirements and authorization      | Owning GitHub Issue and Owner decisions                                                                                                                          | Agent plans within agreed intent; native permissions remain authoritative                                                             |
 | Candidate and evidence                      | Owning PR, Git tree, native CI                                                                                                                                   | Independent review when required; no self-approval                                                                                    |
 | Tooling, workspace membership and execution | [Root manifest](../package.json), [Bun lock](../bun.lock), [mise pins](../mise.toml), [Turbo graph](../turbo.json)                                               | Project owns compatible tooling; no registry or orchestration wrapper                                                                 |
@@ -26,15 +27,17 @@ owns policy. This map explains its placement, not a second policy.
 
 ```mermaid
 flowchart LR
-  R[Owner intent] --> N[Native research]
-  N --> Q{Material ambiguity?}
-  Q -->|No| I[Owning GitHub Issue]
-  Q -->|Yes| U[Original upstream methods]
-  A[Optional APM manifest + lock] -.-> U
-  U --> I
-  C[Opt-in marketplace catalog] --> P[Claude / Codex native package]
-  P --> S[Shared adapted Skills + handbook]
-  S -.->|Selected instead of upstream| I
+  C[Marketplace catalog] --> P[Claude / Codex native package]
+  P --> S[Nine adapted Skills + handbook]
+  A[Maintainer APM provenance] -.->|Source comparison only| S
+  R[Owner intent] --> N[Native scope check]
+  N -->|Settled routine| I[Owning GitHub Issue]
+  N -->|Substantive or research| X[Explore: external evidence]
+  S --> X
+  X -->|Research only| O[Evidence and stop]
+  X -->|Unresolved intent| J[Grilling + brainstorming]
+  X -->|Settled contract| I
+  J --> I
   I --> W[Isolated candidate worktree]
   W --> V[Project checks + independent review]
   V --> PR[PR evidence / CI]
@@ -47,7 +50,7 @@ The Agent owns normal implementation, verification and recovery. The Owner
 owns intent, budget, exceptional risk and final acceptance; the host owns native
 tools/permissions; the repository owns checks. Neither instructions nor
 installation prove model invocation. Publication, Workspace sync, deployment and
-consumer acceptance remain separate. The original upstream and bundled method routes are alternatives, not layers. APM locks and audits project files; it does not control invocation, model behavior, native permissions or Workspace distribution.
+consumer acceptance remain separate. Explore investigates outside the existing stack and owns the joint discovery handoff. It does not implement research-only requests or repeat approved decisions. APM locks original source material in maintainer scratch; it is not a consumer method or a marketplace replacement and controls neither invocation nor native permissions.
 
 ## Reference code and task graph
 
@@ -56,7 +59,7 @@ flowchart LR
   T[Workspace tests] --> I[Public index]
   I --> D[Quantity domain]
   B[Other declared workspaces] --> I
-  R[Root package tests] --> P[Native plugin and APM projections]
+  R[Root package tests] --> P[Native plugin and provenance lock]
   M[Root mise verify] --> V[Turbo verify]
   V --> G[Root checks]
   V --> W[Workspace verify transit]
@@ -83,27 +86,27 @@ flowchart LR
 
 ## Capability and state inventory
 
-| Surface                                                                                   | State / contract                                                                                                                     |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Portal and visual identity                                                                | Static READMEs, [diagram](../assets/architecture.svg), shared plugin icon                                                            |
-| Distribution                                                                              | Native version, manifests, Skill tree and license notices; optional APM manifest/lock with generated project projections outside Git |
-| Agent workflow                                                                            | Native host state and GitHub Issue/PR records; no Rill router service, required invocation or mutable workflow database              |
-| Reference domain                                                                          | Immutable quantity values, no persistence or side effects                                                                            |
-| API/server, UI application, database/cache, authentication, runtime logging, retry engine | Not implemented or required; host/project owns applicable capabilities                                                               |
-| Build and checks                                                                          | Native locks, Git hooks, local Turbo cache and CI results; no generated product artifacts                                            |
+| Surface                                                                                   | State / contract                                                                                                                      |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Portal and visual identity                                                                | Static READMEs, [diagram](../assets/architecture.svg), shared plugin icon                                                             |
+| Distribution                                                                              | Native version, manifests, shared Skill tree and license notices; APM source manifests/lock used only in isolated maintainer scratch  |
+| Agent workflow                                                                            | Native host state and GitHub Issue/PR records; no Rill router service, workflow database or compulsory route for settled routine work |
+| Reference domain                                                                          | Immutable quantity values, no persistence or side effects                                                                             |
+| API/server, UI application, database/cache, authentication, runtime logging, retry engine | Not implemented or required; host/project owns applicable capabilities                                                                |
+| Build and checks                                                                          | Native locks, Git hooks, local Turbo cache and CI results; no generated product artifacts                                             |
 
 ## Convergence decisions and checkpoint
 
-| Decision                                 | Disposition                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Native-first route                       | Settled tasks use direct execution; original methods for ambiguity; bundled Marketplace fallback only when selected |
-| Upstream supply-chain integrity          | Optional APM v1.0.1 frozen project install and audit, not a mandatory gate or marketplace replacement               |
-| Duplicate quantity checks                | Consolidated private validation; public errors and signatures retained                                              |
-| Explicit task and workspace rosters      | Replaced by native membership, generic verify/transit and local configuration                                       |
-| Duplicate tool pin and Knip entry config | Moved shared tsrs pin to root; native exports and defaults replace overrides                                        |
-| Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                                       |
-| Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest                   |
-| Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative            |
+| Decision                                 | Disposition                                                                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope-based native route                 | Settled tasks use direct execution; Explore researches and hands off to adapted upstream methods for material ambiguity; no duplicate discovery |
+| Upstream source integrity                | Maintainer-only APM v1.0.1 frozen install and audit in isolation; no alternative consumer route                                                 |
+| Duplicate quantity checks                | Consolidated private validation; public errors and signatures retained                                                                          |
+| Explicit task and workspace rosters      | Replaced by native membership, generic verify/transit and local configuration                                                                   |
+| Duplicate tool pin and Knip entry config | Moved shared tsrs pin to root; native exports and defaults replace overrides                                                                    |
+| Parallel host Skill lists                | Shared native directory discovery; preserve host schemas, metadata and assets                                                                   |
+| Architectural drift                      | Native dependency rules and package contract tests; no custom validator runtime or third manifest                                               |
+| Intentional projections                  | Keep localized portals and host-specific manifests; shared payload and common identity are authoritative                                        |
 
 See [deep modules and complexity](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=complexity),
 [Turbo task configuration](https://turborepo.dev/docs/crafting-your-repository/configuring-tasks)

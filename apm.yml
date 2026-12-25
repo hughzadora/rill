@@ -1,6 +1,7 @@
+# Maintainer provenance only. Copy this file and apm.lock.yaml to isolated scratch.
 name: rill-upstream-methods
 version: 0.1.0
-description: Optional pinned upstream methods for native project-level discovery.
+description: Maintainer-only pinned upstream source material. Install only in isolated scratch, not consumer projects.
 targets: [claude, codex]
 dependencies:
   apm:

@@ -22,7 +22,7 @@ const lock = Bun.YAML.parse(await Bun.file(resolve(root, "apm.lock.yaml")).text(
   deployments: { kind: string; target: string; scope: string; value: string }[];
 };
 
-test("optional APM reference locks only declared upstream skills for both project hosts", () => {
+test("maintainer APM provenance locks only declared upstream skills for both project hosts", () => {
   expect(manifest.targets).toEqual(["claude", "codex"]);
   expect(lock.manifest_targets).toEqual(manifest.targets);
   expect(lock.apm_version).toMatch(/^\d+\.\d+\.\d+$/u);
@@ -46,7 +46,7 @@ test("optional APM reference locks only declared upstream skills for both projec
   }
 });
 
-test("optional APM lock records identical upstream file hashes without bundled plugin activation", () => {
+test("maintainer APM lock records identical upstream file hashes without bundled plugin activation", () => {
   for (const dependency of lock.dependencies) {
     const byTarget = (prefix: string) =>
       Object.fromEntries(
@@ -75,7 +75,7 @@ test("optional APM lock records identical upstream file hashes without bundled p
   }
 });
 
-test("optional APM outputs are ignored by Git rather than becoming a second source tree", () => {
+test("maintainer APM outputs are ignored by Git rather than becoming a second source tree", () => {
   const outputs = [
     ...lock.deployments.map(({ value }) => value),
     "apm_modules/",

@@ -14,7 +14,7 @@ People often haven't finished working out what they want. Good questions
 help them think it through. When you understand the why, you make the
 hundred decisions they never mention the way they would have made them.
 
-**Native interaction throughout:** Read and apply [grilling](../grilling/SKILL.md) in full for substantive or underspecified work. A question, offer, correction or approval below means a native structured choice (Claude Code: `AskUserQuestion`), never conversational Q&A. Examples illustrate the content of that UI, not chat scripts. Bundle independent material decisions, sequence dependent ones and preserve explicit decisions already given. If the UI is missing, report the unresolved choice, options and consequences as a blocker. Continue only independent work.
+**Native interaction throughout:** Read and apply [grilling](../grilling/SKILL.md) in full for substantive or underspecified work. When [Explore](../explore/SKILL.md) has already loaded both methods and supplied research, use that context and the same decision frontier; do not invoke grilling again or repeat the interview. A question, offer, correction or approval below means a native structured choice (Claude Code: `AskUserQuestion`), never conversational Q&A. Examples illustrate the content of that UI, not chat scripts. Bundle independent material decisions, sequence dependent ones and preserve explicit decisions already given. If the UI is missing, report the unresolved choice, options and consequences as a blocker. Continue only independent work.
 
 ## First: What Do You Actually Know?
 
