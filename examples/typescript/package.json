@@ -1,0 +1,11 @@
+{
+  "name": "@rill/typescript-example",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test ./test",
+    "typecheck": "bun --bun run tsrs --noEmit -p tsconfig.json"
+  }
+}

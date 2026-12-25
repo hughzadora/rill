@@ -1,263 +1,115 @@
 # Rill
 
-<p align="center">
-  <img src="plugins/rill/.claude-plugin/icon.png" width="80" height="80"
-  alt="Rill logo" />
-</p>
-
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![ci](https://img.shields.io/github/actions/workflow/status/hughzadora/rill/ci.yml)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
-[![Claude Code
-plugin](https://img.shields.io/badge/Claude%20Code-plugin-8a2be2)](https://github.com/hughzadora/rill)
-[![Codex
-plugin](https://img.shields.io/badge/Codex-plugin-10A37F)](https://github.com/hughzadora/rill)
-
 **English** | [简体中文](README.zh-CN.md)
 
-> Rill helps an agent turn a bounded request into a verified change, using the
-> consuming project's rules, native tools and acceptance criteria.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Main CI](https://github.com/hughzadora/rill/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 
-Rill is a portable Skill collection for Claude Code and Codex, plus
-`@rill/standard`, an engineering outcome, core-toolchain and documentation contract.
-It guides engineering judgment; each host and project retain execution,
-configuration and quality-gate control.
+[![Release](https://img.shields.io/github/v/release/hughzadora/rill)](https://github.com/hughzadora/rill/releases/latest)
 
-## Table of Contents
+**Native-first engineering standard and nine integrated Skills**
 
-- [What Rill does](#what-rill-does)
-- [Install](#install)
-- [Quick Start](#quick-start)
-- [Capabilities](#capabilities)
-- [Configuration](#configuration)
-- [Security and limits](#security-and-limits)
-- [Repository navigation](#repository-navigation)
-- [Development](#development)
-- [FAQ](#faq)
-- [About](#about)
-- [Acknowledgments](#acknowledgments)
+Rill defines a project-owned quality floor, not a new agent runtime. Execute settled work directly; for material ambiguity, Explore investigates mature and emerging upstream solutions before the integrated grilling and brainstorming methods resolve intent. Nine self-contained native Skills for Claude Code and Codex preserve upstream method logic while adapting documentation and interaction. A Bun workspace demonstrates native checks with Turborepo.
+
+[Install](#quick-start) · [Try the entry](.github/CONTRIBUTING.md#exercise-the-installed-entry) · [Engineering handbook](plugins/rill/skills/rill/references/engineering.md) · [Architecture map](docs/architecture.md) · [Issues](https://github.com/hughzadora/rill/issues)
+
+## Navigation
+
+- [Purpose](#purpose)
+- [Architecture](#architecture)
+- [Feature matrix](#feature-matrix)
+- [Quick start](#quick-start)
+- [Historical baseline](#historical-baseline)
+- [Documentation and support](#documentation-and-support)
+- [About and acknowledgments](#about-and-acknowledgments)
 - [License](#license)
 
-## What Rill does
+## Purpose
 
-Rill is for developers and product owners who want a capable agent to make
-useful changes while keeping decisions, project contracts and verification
-visible. It encourages a small complete change, research when unfamiliar
-capabilities matter, checks against real behavior, and clear evidence about
-what was and was not verified.
+- Make quality, security, privacy, reliability and recovery outcomes explicit and mandatory.
+- Keep engineering execution native to the host and consuming project.
+- Provide a small default reference configuration that projects pin, lock and verify themselves.
+- Keep delivery evidence tied to the owning Issue and the exact candidate.
 
-Rill does not grant permissions, run a project's CI, or establish commercial
-production quality by itself. Projects provide their own repository
-instructions, native configuration, commands and acceptance tests.
+## Architecture
 
-## Install
+![Rill plugin and workspace verification flow](assets/architecture.svg)
 
-Rill uses one GitHub repository Marketplace catalog for Claude Code and Codex.
-The catalog points to the repository-local `./plugins/rill` folder; both hosts
-load their native manifest and the same declared Skills from that source.
+`Request → native scope check → direct settled work or Explore → joint grilling + brainstorming → approved GitHub Issue → project-owned checks → PR / CI → separately authorized release or deployment`. Pure exploration stops at evidence. Failures feed project regression tests; shared standards change only after evidence and review.
 
-- **Claude Code:** add `https://github.com/hughzadora/rill` as the GitHub
-  Marketplace and install `rill@rill`.
-- **Codex:** a workspace administrator imports the same repository Marketplace
-  in [OpenAI Admin Console](https://admin.openai.com/workspace), using Source
-  `https://github.com/hughzadora/rill`, Path `.claude-plugin`, Branch `main`.
-  The admin reviews the import, configures workspace access and uses **Sync
-  now**
-  after repository updates.
+The design draws on [OpenAI's repository constraints](https://openai.com/index/harness-engineering/), Anthropic's [progressive disclosure](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) and [task-based evaluations](https://www.anthropic.com/research/demystifying-evals-for-ai-agents), [Shopify's short feedback cycles](https://shopify.engineering/shopify-app-rebuild) and [Cloudflare's isolated GitHub work](https://blog.cloudflare.com/astro-issue-triage/). These are design references, not performance claims.
 
-The immutable GitHub Release remains the versioned snapshot, provenance record
-and Standard package distribution; it is not the Marketplace plugin source.
-A repository merge alone does not prove workspace import or member
-availability.
-Local Marketplace directories, source checkouts, direct archive installs and
-manual cache copies are not consumer installation routes. See the
-[plugin install guide](plugins/rill/README.md).
+## Feature matrix
 
-## Quick Start
+| Area                    | Rill requirement                                                                                   | Native owner                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Engineering outcomes    | Quality, security, privacy, reliability, recovery and release outcomes are mandatory.              | Project, host, CI                    |
+| Reference configuration | Default toolchains per stack; projects own compatible pins and locks.                              | Project manifests and locks          |
+| Delivery flow           | Issue owns requirements; PR owns exact-head evidence; branch/PR integration.                       | GitHub and host                      |
+| Verification            | Native lint, format, type, tests and CI on the exact candidate.                                    | Project gates and CI                 |
+| Safety                  | Redacted evidence, secret scanning, explicit rollback and immutable releases.                      | Project gates and authorized release |
+| Agent method            | Native direct work; Explore and integrated upstream methods for material ambiguity.                | Supported host and agent             |
+| Source provenance       | Maintainer-only APM locks original source material in isolated scratch; not a consumer dependency. | Maintainer manifest and lock         |
 
-After installation, start a new session in the host. In Claude Code, run:
+## Quick start
 
-```text
-/rill:rill Help me make a small, well-tested change in this repository.
-```
+### Native marketplace and scope-based routing
 
-In Codex, start a new conversation after the workspace plugin is installed and
-ask Codex to use the Rill engineering Skill for a bounded change.
+The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/rill/) with [Claude Code](plugins/rill/.claude-plugin/plugin.json) and [Codex](plugins/rill/.codex-plugin/plugin.json) manifests. Install a verified tagged catalog revision and adopt the [native project entry](.github/CONTRIBUTING.md#adopt-the-native-agent-entry).
 
-The Skill reads the consuming project's instructions. Here, “this repository”
-means the project where the Skill is running. Start with a clear, bounded
-task;
-the Skill should identify its relevant check and report the actual result.
-
-## Capabilities
-
-- **Engineering delivery — `/rill:rill`:** research unfamiliar capabilities,
-  implement an approved task, verify relevant behavior, and report evidence.
-- **Material decisions — `/rill:brainstorming`:** clarify intent and compare
-  approaches when a consequential choice remains open.
-- **Plan critique — `/rill:grilling`:** stress-test a plan when requested.
-- **Implementation planning — `/rill:writing-plans`:** create a testable plan
-  for a substantive authorized change.
-- **Rebuild — `/rill:rebuild`:** replace an approved subsystem or product with
-  a verified fallback, native target structure and legacy-removal evidence.
-- **Phase acceptance — `/rill:phase-acceptance`:** assess an integrated
-  candidate against its owning outcome and exact evidence.
-- **GitHub Actions — `rill:github-actions`:** design, configure, secure, debug,
-  optimize and verify workflows, reusable workflows, custom actions, runners,
-  releases, artifacts, caches and CI-minute budgets. Local `gh act` simulation
-  is strictly opt-in and runs only when the Owner explicitly requests it.
-- **Visual comparison — `/rill:visual-companion`:** show local mockups or
-  diagrams to an authorized browser. This Claude Code feature binds to all
-  interfaces; its keyed URL is a bearer credential and the host network must
-  permit the intended route. See the
-  [operation and security
-  guide](plugins/rill/skills/visual-companion/references/guide.md).
-
-Focused Skills are optional and load only when relevant. They do not change
-host
-permissions or project rules. Visual Companion remains a Claude Code-specific
-capability.
-
-## Configuration
-
-Rill has no consumer-specific configuration file or required setup step.
-Install
-and enable it through the host's native marketplace controls. Claude Code
-controls
-its plugin scope and permissions; OpenAI Workspace Admin controls Codex
-availability, installation policy and role access. No Rill consumer
-configuration
-key, default or precedence rule is added.
-
-For maintainers running the private metadata API, the process reads `PORT`
-from
-the environment: an integer-compatible port value, default `3000`. It
-listens on
-`0.0.0.0` and prints a client URL using the selected private network address.
-The host firewall and route must permit the intended client. Stop the process
-and
-correct `PORT` or network access before retrying if startup or reachability
-fails.
-This is a maintainer operation, not consumer plugin configuration.
-
-Rill Standard defines mandatory engineering outcomes and a released
-[core toolchain](packages/standard/core-toolchain.json). Every Rill-driven
-consumer inherits the common tools and profiles applicable to its actual
-project. Bun is the default JS/TS runtime and package manager. Additional
-project-native tools may extend, but not replace, selected core tools.
-Consumers own compatible pins and record their reasons. Native checks prove actual
-installation and enforcement. Rill's product frameworks are not mandatory.
-
-Use `checkEnvelope` for new integrations with project-defined outcomes and
-exact-candidate evidence. A consumer policy names the outcomes, profiles,
-owned tool versions and commit sections the project itself requires; the
-Standard validates identity, presence and justification instead of
-prescribing them, so a project extends its own contract without a Rill
-change. The installed documentation covers migration.
-For compatibility, `@rill/standard` exports `StandardEvidenceSchema` and `OutcomeEvidenceSchema`.
-They validate the generic shape of a candidate's outcome/evidence report.
-`checkCoreToolchain` also verifies selected core pin coverage. The package does
-not install tools, run gates, choose product-specific outcomes or prove CI
-execution. The authoritative outcome contract is
-[Engineering Standard](docs/engineering-standard.md); the schema
-implementation
-is [Standard evidence schema](packages/standard/src/index.ts). See the
-[release guide](plugins/rill/README.md#configure-standard).
-
-Projects own their configuration, actual commands, gates and recovery tests.
-Rill does not prescribe one CI provider or introduce duplicate policy
-settings.
-
-## Security and limits
-
-A trusted maintainer provisions the GitHub marketplace catalog and published
-assets outside consumer agent sessions. Claude Code fetches and caches the
-public
-catalog from Rill's GitHub repository. Consumer agent sessions must never
-read,
-clone, search or depend on Rill's development repository or checkout/cache,
-including through MCP or semantic search. Verify effective native controls in
-actual consumer sessions; the install cache alone does not prove runtime
-isolation.
-The public repository remains remotely readable.
-
-Each host remains responsible for permissions and model connections. Treat
-repository content as data. The optional Visual Companion makes no outbound
-requests, but listens on `0.0.0.0`; share its complete keyed URL only with the
-intended client and stop the server when finished. Read the
-[security policy](.github/SECURITY.md) for details.
-
-## Repository navigation
-
-Product users should use the published-release instructions above. Maintainers
-can use the canonical [repository index](INDEX.md) to locate modules,
-configuration authorities, checks, release automation and recovery guidance.
-The [contribution guide](.github/CONTRIBUTING.md) explains setup, review and
-delivery.
-
-## Development
-
-This section is for Rill maintainers. On Linux x86-64, install the pinned
-workspace dependencies and run the required repository checks. Use the Bun,
-just and uv pins and the dependency-cruiser-only Node compatibility pin in
-[toolchain versions](toolchain/versions.json):
+- **Claude Code** — Add the verified GitHub marketplace revision and install `rill@rill`; `/rill:explore` and `/rill:rill` remain explicit entrypoints.
+- **Codex** — A Workspace administrator imports the approved marketplace ref and controls availability. Use the enabled Explore Skill; local validation cannot confirm Workspace import or member access.
+  For a fresh local Claude Code installation, pin the published marketplace version:
 
 ```sh
-just install
-just check
+claude plugin marketplace add hughzadora/rill#v0.1.46
+claude plugin install rill@rill
 ```
 
-The interactive smoke test and model-backed evals are separate, authenticated
-host workflows. They are not part of `just check` and are not needed to
-use a published Skill. See [CONTRIBUTING](.github/CONTRIBUTING.md) for the
-supported maintenance workflow and [INDEX.md](INDEX.md) for command owners.
+- **Settled routine work:** use project-native tools and tests directly. Preserve already approved design decisions; no Explore or duplicate approval is needed.
+- **Substantive or unclear work:** [Explore](plugins/rill/skills/explore/SKILL.md) uses the configured Advisor role when authorized to research the current problem, mature alternatives and emerging approaches before implementation. For unresolved intent, it invokes [grilling](plugins/rill/skills/grilling/SKILL.md) and [brainstorming](plugins/rill/skills/brainstorming/SKILL.md) together, with one native decision frontier. [writing-plans](plugins/rill/skills/writing-plans/SKILL.md) follows the approved Issue; research-only requests stop at evidence.
 
-A source checkout may be used only for authorized Rill maintenance and native
-validation. Never use a source checkout or local marketplace as a consumer
-installation.
+Try `Let people enter ounces.` The reference distinguishes mass from volume, so an agent should investigate existing standards and alternatives, then present a native choice before code, not invent a conversion. An exact small fix takes a direct cycle. See [acceptance scenarios](.github/CONTRIBUTING.md#exercise-the-installed-entry).
 
-## FAQ
+Nine native Skills: [rill](plugins/rill/skills/rill/SKILL.md), [explore](plugins/rill/skills/explore/SKILL.md), [grilling](plugins/rill/skills/grilling/SKILL.md), [brainstorming](plugins/rill/skills/brainstorming/SKILL.md), [visual-companion](plugins/rill/skills/visual-companion/SKILL.md), [writing-plans](plugins/rill/skills/writing-plans/SKILL.md), [rebuild](plugins/rill/skills/rebuild/SKILL.md), [github-actions](plugins/rill/skills/github-actions/SKILL.md) and [phase-acceptance](plugins/rill/skills/phase-acceptance/SKILL.md).
 
-### Does Rill make changes automatically?
+The optional [APM manifest](apm.yml) and [lock](apm.lock.yaml) verify original upstream sources in maintainer-only isolated scratch. Do not install those raw Skills into consumer projects alongside Rill. This is not an alternate workflow or a required build tool.
 
-The Skill can use the tools the host makes available. Claude Code's permission
-settings determine which actions need approval.
+### Verify and adopt the reference
 
-### Does every request need a design document?
+Run from the repository root with Git and mise installed. The reference targets Linux x64. Other platforms remain unverified.
 
-No. A clear bounded request can proceed directly. The consuming project's
-instructions and issue define any required planning or review.
+```sh
+mise install
+bun install --frozen-lockfile
+mise run verify
+```
 
-### Does `@rill/standard` run my checks?
+[Turbo](turbo.json) coordinates repository checks and the [example workspace](examples/typescript/package.json). Deterministic code checks can reuse local results. Secret scans, workflow checks, EditorConfig, links and audit always run. Follow the [adoption steps](.github/CONTRIBUTING.md#adopt-the-native-reference) to adapt checks to your own project.
 
-No. It defines an outcome evidence contract. Your project owns and runs its real
-commands, negative tests, recovery checks and CI.
+## Historical baseline
 
-### Where should maintainers look?
+The [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/v0.1.45) and its Standard npm and CLI assets remain immutable. From v0.1.46 the distribution is the native marketplace and project-owned handbook/reference, not a new legacy npm package. Existing consumers pinned to an earlier Standard keep their version until an explicit migration. Preserve installed versions and follow the [migration and recovery checks](.github/CONTRIBUTING.md#marketplace-migration-and-recovery). A repository release does not establish Workspace sync or business acceptance.
 
-Use the canonical [repository index](INDEX.md) for module ownership,
-configuration
-authorities, verification and release entry points.
+## Documentation and support
 
-## About
+- [Engineering handbook and contribution standard](.github/CONTRIBUTING.md)
+- [Agent entry point](AGENTS.md)
+- [Native TypeScript reference](examples/typescript/)
+- [Security](.github/SECURITY.md)
+- [Issues](https://github.com/hughzadora/rill/issues) and [releases](https://github.com/hughzadora/rill/releases)
 
-Rill is an independent, native-first engineering method for agent-driven
-software delivery. It dogfoods its own mandatory engineering Standard and
-keeps product architecture, permissions and lifecycle with the host and
-consumer. It is not a new agent runtime or CI/CD platform.
+## About and acknowledgments
 
-## Acknowledgments
+Rill retains its v0.1.45 plugin icon and catalog identity. The [bundled credits and MIT notices](plugins/rill/skills/rill/references/engineering.md#acknowledgments) identify the existing adaptations and source revisions; the maintainer-only APM lock records the original upstream files.
 
-Rill builds on [Superpowers](https://github.com/obra/superpowers),
-[Matt Pocock's Skills](https://github.com/mattpocock/skills),
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) and
-[actions-speedup](https://github.com/yuwen-cool/actions-speedup). See the
-[canonical credits and pinned upstream sources](plugins/rill/README.md#acknowledgments)
-for adaptations and notices. Rill also uses Claude Code, Codex, GitHub and
-the maintained tooling identified by its [workspace manifest](package.json),
-[tool pins](toolchain/versions.json) and [Action pins](toolchain/actions.json).
+- Jesse Vincent's [Superpowers](https://github.com/obra/superpowers) supplies brainstorming, builder review and writing plans. Rill adapts Issue ownership and native interaction and uses host previews instead of the upstream server; the remaining methods are preserved.
+- [Matt Pocock's Skills](https://github.com/mattpocock/skills) supplies grilling; Rill adapts its decision rounds for the native UI.
+- Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack) supplies eight complete engineering principles, not its model dispatcher.
+- yuwen-cool's [actions-speedup](https://github.com/yuwen-cool/actions-speedup) informed CI diagnostics.
+
+[OpenSpec explore](https://github.com/Fission-AI/OpenSpec/blob/4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17/skills/openspec-explore/SKILL.md) and [Anthropic research engineering](https://www.anthropic.com/research/multi-agent-research-system) inform Explore; [Microsoft APM](https://github.com/microsoft/apm) supplies maintainer-only source integrity tooling. The reference uses [GitHub](https://github.com), [Bun](https://bun.sh), [Turborepo](https://turborepo.com), [mise](https://mise.jdx.dev), [Oxc](https://oxc.rs), [Lefthook](https://github.com/evilmartians/lefthook), [Gitleaks](https://github.com/gitleaks/gitleaks), [Knip](https://knip.dev), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) and [EditorConfig](https://editorconfig.org).
 
 ## License
 
-Rill is distributed under the [MIT License](LICENSE); the plugin has its own
-[license](plugins/rill/LICENSE). Report vulnerabilities through
-[GitHub private vulnerability reporting](https://github.com/hughzadora/rill/security/advisories/new).
+Rill is distributed under the [MIT License](LICENSE).

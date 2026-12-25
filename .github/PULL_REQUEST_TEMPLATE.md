@@ -12,9 +12,9 @@ Omit routine file-by-file narration.
 ## Verification
 
 Record actual commands or native evidence, observed results, and relevant
-positive/negative/failure/recovery cases. Identify an exact SHA only when an
-external result or review must be bound to it. GitHub already displays hosted
-check status; do not duplicate check-name lists.
+positive/negative/failure/recovery cases. Bind results to the exact candidate SHA.
+Distinguish local verification, hosted checks and actual user outcomes. After a
+correction, replace stale conclusions with the observed retest on the new head.
 
 ## Review
 

@@ -1,0 +1,423 @@
+lockfile_version: "4"
+apm_version: 1.0.1
+manifest_targets:
+  - claude
+  - codex
+dependencies:
+  - repo_url: mattpocock/skills
+    name: grilling
+    host: github.com
+    resolved_commit: dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+    resolved_ref: dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+    version: unknown
+    virtual_path: skills/productivity/grilling
+    is_virtual: true
+    package_type: claude_skill
+    deployed_files:
+      - .agents/skills/grilling
+      - .agents/skills/grilling/LICENSE
+      - .agents/skills/grilling/SKILL.md
+      - .agents/skills/grilling/agents/openai.yaml
+      - .claude/skills/grilling
+      - .claude/skills/grilling/LICENSE
+      - .claude/skills/grilling/SKILL.md
+      - .claude/skills/grilling/agents/openai.yaml
+    deployed_file_hashes:
+      .agents/skills/grilling/LICENSE: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+      .agents/skills/grilling/SKILL.md: sha256:f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb
+      .agents/skills/grilling/agents/openai.yaml: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
+      .claude/skills/grilling/LICENSE: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+      .claude/skills/grilling/SKILL.md: sha256:f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb
+      .claude/skills/grilling/agents/openai.yaml: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
+    content_hash: sha256:43b3777ad7387576f40fdc696bf3f0b8728a8e5cfb3c2e81c446b104060510ee
+    carried_licenses:
+      - path: LICENSE
+        source: LICENSE
+        hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - repo_url: obra/superpowers
+    name: brainstorming
+    host: github.com
+    resolved_commit: 522986dabe61efd8bee711a6ffe30df679cf6195
+    resolved_ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    version: unknown
+    virtual_path: skills/brainstorming
+    is_virtual: true
+    package_type: claude_skill
+    deployed_files:
+      - .agents/skills/brainstorming
+      - .agents/skills/brainstorming/LICENSE
+      - .agents/skills/brainstorming/SKILL.md
+      - .agents/skills/brainstorming/builder-check-prompt.md
+      - .agents/skills/brainstorming/scripts/frame-template.html
+      - .agents/skills/brainstorming/scripts/helper.js
+      - .agents/skills/brainstorming/scripts/server.cjs
+      - .agents/skills/brainstorming/scripts/start-server.sh
+      - .agents/skills/brainstorming/scripts/stop-server.sh
+      - .agents/skills/brainstorming/visual-companion.md
+      - .claude/skills/brainstorming
+      - .claude/skills/brainstorming/LICENSE
+      - .claude/skills/brainstorming/SKILL.md
+      - .claude/skills/brainstorming/builder-check-prompt.md
+      - .claude/skills/brainstorming/scripts/frame-template.html
+      - .claude/skills/brainstorming/scripts/helper.js
+      - .claude/skills/brainstorming/scripts/server.cjs
+      - .claude/skills/brainstorming/scripts/start-server.sh
+      - .claude/skills/brainstorming/scripts/stop-server.sh
+      - .claude/skills/brainstorming/visual-companion.md
+    deployed_file_hashes:
+      .agents/skills/brainstorming/LICENSE: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      .agents/skills/brainstorming/SKILL.md: sha256:76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3
+      .agents/skills/brainstorming/builder-check-prompt.md: sha256:36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e
+      .agents/skills/brainstorming/scripts/frame-template.html: sha256:82b828d8cb1551238550355eff264e065482272961457e226598b25f9fb9cf0a
+      .agents/skills/brainstorming/scripts/helper.js: sha256:e295414bfd3e8c96fa8b805bdff987d07df32499506bc371b91b67b89b89d7c3
+      .agents/skills/brainstorming/scripts/server.cjs: sha256:763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca
+      .agents/skills/brainstorming/scripts/start-server.sh: sha256:e017fb924d456497e1ebc903dd59e8f06dfaef922b436e5bd02f9c128b7a5048
+      .agents/skills/brainstorming/scripts/stop-server.sh: sha256:0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf
+      .agents/skills/brainstorming/visual-companion.md: sha256:508018aaf70a317f74b3c74e6c8f8f32aecf8f05765826fd909a26a1b3cd3cc9
+      .claude/skills/brainstorming/LICENSE: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      .claude/skills/brainstorming/SKILL.md: sha256:76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3
+      .claude/skills/brainstorming/builder-check-prompt.md: sha256:36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e
+      .claude/skills/brainstorming/scripts/frame-template.html: sha256:82b828d8cb1551238550355eff264e065482272961457e226598b25f9fb9cf0a
+      .claude/skills/brainstorming/scripts/helper.js: sha256:e295414bfd3e8c96fa8b805bdff987d07df32499506bc371b91b67b89b89d7c3
+      .claude/skills/brainstorming/scripts/server.cjs: sha256:763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca
+      .claude/skills/brainstorming/scripts/start-server.sh: sha256:e017fb924d456497e1ebc903dd59e8f06dfaef922b436e5bd02f9c128b7a5048
+      .claude/skills/brainstorming/scripts/stop-server.sh: sha256:0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf
+      .claude/skills/brainstorming/visual-companion.md: sha256:508018aaf70a317f74b3c74e6c8f8f32aecf8f05765826fd909a26a1b3cd3cc9
+    content_hash: sha256:bc8a93dab280af3af75780dd7dffb515f14ca52213e38b8eb19c219dd3807805
+    carried_licenses:
+      - path: LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+  - repo_url: obra/superpowers
+    name: writing-plans
+    host: github.com
+    resolved_commit: 522986dabe61efd8bee711a6ffe30df679cf6195
+    resolved_ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    version: unknown
+    virtual_path: skills/writing-plans
+    is_virtual: true
+    package_type: claude_skill
+    deployed_files:
+      - .agents/skills/writing-plans
+      - .agents/skills/writing-plans/LICENSE
+      - .agents/skills/writing-plans/SKILL.md
+      - .claude/skills/writing-plans
+      - .claude/skills/writing-plans/LICENSE
+      - .claude/skills/writing-plans/SKILL.md
+    deployed_file_hashes:
+      .agents/skills/writing-plans/LICENSE: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      .agents/skills/writing-plans/SKILL.md: sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b
+      .claude/skills/writing-plans/LICENSE: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      .claude/skills/writing-plans/SKILL.md: sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b
+    content_hash: sha256:45727bf1d4e62ae6fb86c7c58b46429fd6a0443b5170db0a9973af5e6f1695f9
+    carried_licenses:
+      - path: LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+deployments:
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/builder-check-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/scripts/frame-template.html
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:82b828d8cb1551238550355eff264e065482272961457e226598b25f9fb9cf0a
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/scripts/helper.js
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:e295414bfd3e8c96fa8b805bdff987d07df32499506bc371b91b67b89b89d7c3
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/scripts/server.cjs
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/scripts/start-server.sh
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:e017fb924d456497e1ebc903dd59e8f06dfaef922b436e5bd02f9c128b7a5048
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/scripts/stop-server.sh
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/brainstorming/visual-companion.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:508018aaf70a317f74b3c74e6c8f8f32aecf8f05765826fd909a26a1b3cd3cc9
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/grilling
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/grilling/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/grilling/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/grilling/agents/openai.yaml
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/writing-plans
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: null
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/writing-plans/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+  - kind: project-relative
+    target: claude
+    value: .claude/skills/writing-plans/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: null
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/builder-check-prompt.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/scripts/frame-template.html
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:82b828d8cb1551238550355eff264e065482272961457e226598b25f9fb9cf0a
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/scripts/helper.js
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:e295414bfd3e8c96fa8b805bdff987d07df32499506bc371b91b67b89b89d7c3
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/scripts/server.cjs
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/scripts/start-server.sh
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:e017fb924d456497e1ebc903dd59e8f06dfaef922b436e5bd02f9c128b7a5048
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/scripts/stop-server.sh
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:0b5ccbbd57f62d3ed88993f7940b5ee0e5c0fc9b21c550c623da4f6292e47daf
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/brainstorming/visual-companion.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/brainstorming
+    active_owner: obra/superpowers/skills/brainstorming
+    content_hash: sha256:508018aaf70a317f74b3c74e6c8f8f32aecf8f05765826fd909a26a1b3cd3cc9
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/grilling
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: null
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/grilling/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/grilling/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/grilling/agents/openai.yaml
+    runtime: null
+    scope: project
+    owners:
+      - mattpocock/skills/skills/productivity/grilling
+    active_owner: mattpocock/skills/skills/productivity/grilling
+    content_hash: sha256:1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/writing-plans
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: null
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/writing-plans/LICENSE
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+  - kind: project-relative
+    target: codex
+    value: .agents/skills/writing-plans/SKILL.md
+    runtime: null
+    scope: project
+    owners:
+      - obra/superpowers/skills/writing-plans
+    active_owner: obra/superpowers/skills/writing-plans
+    content_hash: sha256:8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b

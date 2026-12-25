@@ -1,20 +1,21 @@
 node_modules
-bun.lockb
-.dangerous-fixtures/
-.rill/
+.turbo/
 *.log
 *.tgz
 dist/
-.turbo/
 /.secrets
 /.env
 /.vars
 /.input
-
-plugins/rill/evals/results/
 
 .codesearch.db/
 
 # Python runtime and test caches
 __pycache__/
 *.py[cod]
+
+# Optional APM-generated project projections (authored fallback lives under plugins/rill).
+apm_modules/
+/.apm-local/
+/.agents/skills/
+/.claude/skills/

@@ -3,7 +3,7 @@ name: codeql
 # Code scanning for the repository's own languages. It costs Actions minutes only
 # when it runs, and every trigger here is free of any narrower purpose:
 #
-#   - `pull_request` gates a change before it merges, scanning the PR head.
+#   - `pull_request` gates a change before it merges, scanning the PR integration merge ref.
 #   - a push to `main` keeps the default branch's analysis current.
 #   - the weekly schedule catches a finding introduced by a dependency bump that
 #     no pull request carried, which is the case Dependabot creates regularly.
@@ -54,17 +54,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # This repository is TypeScript first and JavaScript nowhere else.
+          # This repository uses TypeScript and JavaScript tooling configuration.
           # Bun runs the tests but emits no JavaScript into the repository, so
           # no build step and no Node toolchain is required: `none` build mode
           # analyses the TypeScript sources directly.
           - language: javascript-typescript
             build-mode: none
     steps:
-      - name: Check out the exact head
+      # Analyze the native PR integration merge ref, not the isolated head.
+      - name: Check out the event ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@e274593ecfcbcdc39c8f034978d84614cebcb71d # v4.39.5

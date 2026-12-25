@@ -1,0 +1,16 @@
+# Maintainer provenance only. Copy this file and apm.lock.yaml to isolated scratch.
+name: rill-upstream-methods
+version: 0.1.0
+description: Maintainer-only pinned upstream source material. Install only in isolated scratch, not consumer projects.
+targets: [claude, codex]
+dependencies:
+  apm:
+    - git: https://github.com/mattpocock/skills
+      path: skills/productivity/grilling
+      ref: dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+    - git: https://github.com/obra/superpowers
+      path: skills/brainstorming
+      ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    - git: https://github.com/obra/superpowers
+      path: skills/writing-plans
+      ref: 522986dabe61efd8bee711a6ffe30df679cf6195

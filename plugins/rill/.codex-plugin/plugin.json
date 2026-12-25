@@ -1,6 +1,6 @@
 {
   "name": "rill",
-  "description": "Evidence-led engineering workflow with upstream-faithful Skills and an outcome-based Standard.",
+  "description": "Engineering policy and focused Skills for native project delivery.",
   "author": {
     "name": "hughzadora",
     "url": "https://github.com/hughzadora"
@@ -15,11 +15,11 @@
     "code-review",
     "delivery"
   ],
-  "version": "0.1.45",
+  "version": "0.1.46",
   "interface": {
     "displayName": "Rill",
     "shortDescription": "Agent-guided delivery workflow",
-    "longDescription": "Portable agent-first engineering Skills for research, planning, code review, secure implementation, GitHub delivery and evidence-based acceptance. Rill guides judgment; Codex and each project retain tools, permissions, checks and lifecycle control.",
+    "longDescription": "Portable engineering Skills for planning, review, secure implementation, GitHub delivery and evidence-based acceptance. Codex and the project retain control of tools, permissions and checks.",
     "developerName": "hughzadora",
     "category": "Productivity",
     "capabilities": [
@@ -39,14 +39,5 @@
     "composerIcon": "./.claude-plugin/icon.png",
     "logo": "./.claude-plugin/icon.png"
   },
-  "skills": [
-    "./skills/brainstorming",
-    "./skills/github-actions",
-    "./skills/grilling",
-    "./skills/phase-acceptance",
-    "./skills/rebuild",
-    "./skills/rill",
-    "./skills/visual-companion",
-    "./skills/writing-plans"
-  ]
+  "skills": "./skills/"
 }

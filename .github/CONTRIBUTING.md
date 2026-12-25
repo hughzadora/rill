@@ -1,344 +1,113 @@
 # Contributing to Rill
 
-This file holds the GitHub-facing operation steps for Rill. The durable rules
-that govern them and the rebuild principles live in [AGENTS.md](../AGENTS.md).
-The pragmatic defect and review policy lives in the portable
-[engineering reference](../plugins/rill/skills/rill/references/engineering.md).
-The repository map and working flow live in the
-[Agent Development Handbook](../docs/agent-development.md).
+The [bundled engineering handbook](../plugins/rill/skills/rill/references/engineering.md) is the authoritative policy for contributors and installed Skills. Use the native direct cycle for settled work; the marketplace [main Skill](../plugins/rill/skills/rill/SKILL.md) and [Explore](../plugins/rill/skills/explore/SKILL.md) guide substantive work. This page describes the repository setup and migration checks. The [architecture map](../docs/architecture.md) identifies component ownership, dependency direction, and the current architecture decision record.
 
-## Where work comes from
+## Verify this candidate
 
-GitHub Issues and Pull Requests have different jobs. An Issue is the
-requirements and authorization record: why the work matters, relevant context,
-required deliverables, constraints and observable acceptance. A Pull Request is
-the change and delivery record: what changed, why the implementation was chosen,
-actual verification, independent review, remaining limitations and recovery.
-Link every delivery PR to its owning Issue. Do not copy implementation logs,
-check transcripts or final code conclusions into the Issue.
+From the repository root on Linux x64, run `mise install`, `bun install --frozen-lockfile` and `mise run verify`. The [mise task](../mise.toml) invokes the [Turbo graph](../turbo.json). The [root scripts](../package.json) check the repository and the [TypeScript workspace](../examples/typescript/package.json) owns its tests and type check. Inspect the graph with `bun run turbo run verify --dry=json`. Compare a write-only local run (`./node_modules/.bin/turbo run verify --cache=local:w --continue=always`) with a second run on unchanged inputs (`mise run verify`). Only deterministic code checks may reuse local results. Both Gitleaks scans, EditorConfig, actionlint, zizmor, links and dependency audit run every time.
 
-Before starting or resuming work, read the complete Issue body and its comments,
-then read the linked open PR body, conversation comments, review submissions and
-unresolved review threads. Comments can contain later Owner decisions or scope
-changes that supersede the body; reconcile the latest authoritative decision
-before acting. Do not assume the Issue body alone or a PR summary contains the
-whole current contract. If a comment changes durable scope or acceptance, update
-the Issue body to the current five-element contract and leave the comment as the
-historical decision record. Use Issue comments for material Owner decisions,
-clarifications and blockers, not routine progress diaries. Put implementation
-and delivery conclusions in the PR.
+Keep the [verify job](workflows/ci.yml), PR commit checks and [CodeQL analysis](workflows/codeql.yml) intact. The root Bun [package contract test](../test/package.test.ts) checks both native manifests against the [catalog](../.claude-plugin/marketplace.json), including version, shared Skill paths, icon and licenses. The [APM provenance contract](../test/apm.test.ts) checks the maintainer source manifest and lock projection without requiring APM. Native host validation and installation are separate checks. Use `claude plugin validate --help` to confirm supported local validation targets. Inspect the installed Codex CLI for local package support before claiming validation. Record unavailable checks explicitly.
 
-A parent Issue owns program-level outcomes and integrated acceptance. Each
-child Issue owns one coherent delivery outcome. Completing a child, passing CI,
-merging a PR or sending a progress update does not complete the parent. Use a
-native Todo only when it materially helps manage live work; it is optional and
-never a second source of truth.
+The root owns repository-wide gates. The example owns its behavior and types; both consume the root configuration. Keep locks and shared TypeScript configuration in global inputs. These checks have no generated artifacts to restore. A workspace filter can shorten a local feedback cycle but cannot replace root checks or demonstrate that a plugin edit was verified. In disposable isolation change a shared compiler input and compare the two workspace hashes and actual reruns. Do not restrict the required graph to affected packages or introduce a remote cache.
 
-## Issue contract
+## Adopt the native agent entry
 
-Use five core elements. Expand only the elements needed for the task's actual
-risk and complexity; a small change can be concise. Do not add a mandatory
-implementation plan, fixed path list, ordered edit sequence or generic checklist.
+Use the consumer's existing repository-root `AGENTS.md`; merge applicable guidance from the [repository entry](../AGENTS.md), not an entire framework. Claude Code may import the same authority with `@AGENTS.md` in `CLAUDE.md`, and Codex reads AGENTS.md natively. Install the approved Rill native marketplace package for substantive discovery. No startup hook, repeated interview or recurring slash command is required. A minimal consumer entry to merge into AGENTS.md:
 
 ```markdown
-# Goal
-
-Describe the intended outcome and its value to the product.
-
-## Context
-
-Provide the relevant starting state, authoritative requirements, dependencies,
-and known facts.
-
-## Deliverables
-
-Define the artifacts, capabilities, or observable behavior that must exist
-when the task is complete.
-
-## Constraints
-
-Specify applicable contracts, compatibility requirements, authorization
-boundaries, mandatory safeguards, and resource limits.
-
-## Acceptance
-
-Define observable success conditions and the evidence required to demonstrate
-them. Include relevant positive, negative, failure, recovery and integration
-cases. Specify exact commands or procedures only when needed for reproducibility.
-
-Complete applicable review and authorized delivery. Report unresolved material
-defects, blockers and verification limitations.
+For settled routine work use native project tools and gates directly. For
+substantive or underspecified work, architecture or technology selection,
+invoke the installed Rill Explore Skill (Claude Code: rill:explore; Codex:
+Explore) once. Use the configured authorized Advisor role for material
+read-only exploration when available. Use its adapted grilling and brainstorming handoff for one
+native structured decision frontier; do not re-ask approved decisions.
+Keep the approved design and plan in the owning Issue or native tasks.
+Explicit research-only requests stop at findings.
 ```
 
-Issue comments are part of the requirements history and must be read before
-execution. A material Owner decision in a comment is authoritative until the
-Issue body is reconciled. Agents should update the body when the accepted scope
-or acceptance changes, preserving the decision comment as history. Do not write
-routine implementation progress or final delivery reports as Issue comments.
+- Settled routine scope: complete the native direct cycle. Preserve explicitly approved designs; plan only necessary verifiable units.
+- Substantive or underspecified intent, architectural replacement or technology choice: invoke the complete [Explore](../plugins/rill/skills/explore/SKILL.md) first. It reads the actual project and external primary sources, compares alternate approaches including maintained native solutions and no custom work, and hands any unresolved material frontier to the complete bundled adapted [grilling](../plugins/rill/skills/grilling/SKILL.md) and [brainstorming](../plugins/rill/skills/brainstorming/SKILL.md) pair once.
+- Research-only: report findings and stop before implementation. Use one native structured decision flow for unresolved product choices in substantive work; use writing-plans only after the agreed Issue. Put design and plan output in the owning Issue or linked native tasks, not separate spec documents.
+- Native Marketplace is the integrated method. Do not install separate raw upstream methods alongside it or route every small task through discovery. If native method invocation is unavailable, report the gap instead of inventing a substitute.
 
-## Pull Request contract
+### Maintainer upstream source provenance
 
-A PR describes and proves the proposed change; it does not redefine the Issue.
-Keep the PR body concise and useful to a reviewer. Include:
-
-- **Summary:** what changed and why, linked to the owning Issue.
-- **Implementation:** important design choices, affected contracts and migration
-  behavior; omit routine file-by-file narration.
-- **Verification:** actual commands or native checks, observed outcomes and
-  relevant positive/negative/failure/recovery evidence. Identify an exact SHA
-  only when external evidence must be bound to it. GitHub already displays
-  hosted check status; do not duplicate check-name lists.
-- **Review:** required independent review outcome and the candidate it actually
-  reviewed. GitHub binds review submissions to commits; quote the SHA only when
-  needed to clarify external review. Do not describe self-review or hosted CI
-  as independent review.
-- **Risks and recovery:** unresolved material limitations, compatibility impact
-  and the supported recovery/revert path.
-
-Put conclusions, actual verification, review findings and fixes in the PR body,
-PR conversation or inline review threads. Keep substantive discussion attached
-to the relevant code diff when possible. Read existing PR comments and review
-threads before modifying or resolving them. Do not close review threads without
-verifying the requested change on the current candidate.
-
-## Set up a working checkout
-
-Full verification targets Linux x86-64 with Git, Bash, jq, curl, tar, unzip
-and sha256sum. Bun must match `.bun-version` exactly. For local `just` and `uv`,
-use stable versions at or above the minimums in `toolchain/versions.json`.
-CI and the example below install those exact versions. The example needs
-Python and pip for bootstrap only:
+The [APM manifest](../apm.yml) declares the original upstream sources at full commit pins and [the generated lock](../apm.lock.yaml) records both host projections and file hashes. These are for maintainers verifying the packaged method adaptations, not a consumer installation path. Use the CLI version in the lock (Microsoft [APM v1.0.1](https://github.com/microsoft/apm/releases/tag/v1.0.1) for this candidate); verify the official release checksum. Copy the two files into an isolated scratch project, not the Rill or consumer checkout:
 
 ```sh
-set -euo pipefail
-tools=$(mktemp -d)
-python3 -m venv "$tools/venv"
-. "$tools/venv/bin/activate"
-python -m pip install "uv==$(jq -r .uv toolchain/versions.json)"
-uv pip install "rust-just==$(jq -r .just toolchain/versions.json)"
-bun_version=$(<.bun-version)
-mkdir "$tools/download" "$tools/extracted"
-base="https://github.com/oven-sh/bun/releases/download/bun-v${bun_version}"
-curl -fsSL "$base/bun-linux-x64.zip" -o "$tools/download/bun-linux-x64.zip"
-curl -fsSL "$base/SHASUMS256.txt" | grep -E '  bun-linux-x64[.]zip$' |
-  (cd "$tools/download" && sha256sum -c -)
-unzip "$tools/download/bun-linux-x64.zip" -d "$tools/extracted"
-export PATH="$tools/extracted/bun-linux-x64:$PATH"
-just install
-just check
+scratch=$(mktemp -d)
+cp apm.yml apm.lock.yaml "$scratch/"
+(
+  cd "$scratch"
+  git init -q
+  apm install --frozen --no-trust-bin
+  apm audit --ci
+)
 ```
 
-`just install` checks Bun, uv and just, performs a frozen Bun install
-(including the guarded Lefthook installer) and installs managed Python.
-`just check` resolves Python tools through uv on demand and release-binary
-tools through checksum-pinned caches. `just toolchain` accepts a separate
-platform suffix such as `uv 0.13.13 (x86_64-unknown-linux-gnu)`, but not a
-prerelease or build identifier attached to the version. See the
-[handbook](../docs/agent-development.md) for version sources and task boundaries.
+Compare the complete original Skill files and resources with the packaged [source mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments). Reject changes to method logic beyond the documented adaptations. Preserve licenses and do not commit generated project projections. For an approved upstream update, regenerate the lock in isolation, apply standard Oxfmt formatting, verify frozen install, audit, byte identity and negative drift, then review the minimal document/interaction adaptation and exact native package. No consumer needs APM; project gates run without its executable or projections. APM does not establish model invocation or replace Claude/Codex Workspace marketplace distribution.
 
-## Branch and worktree lifecycle
+Use standalone Git fixtures and fresh isolated host profiles for source and native discovery verification. Linked worktrees and non-Git archives can inherit unrelated ancestor Skills. Never copy credentials or activate both adapted and raw methods.
 
-1. Read the complete owning Issue body and comments, then the linked PR body,
-   conversation, review submissions and unresolved review threads. Reconcile
-   later Owner decisions before editing. Also check the latest `main` SHA,
-   branch protections, CI status and worktree state.
+## Exercise the installed entry
 
-2. Cut one focused branch from the latest `origin/main`:
+Start each case in a separate standalone synthetic repository with the TypeScript quantity example, its tests and native checks, a disposable owning Issue and no customer data. Use fresh isolated host profiles; never copy credentials. Use only an explicitly authorized existing model route and budget; no new paid route. Install the exact approved Rill package and the native project entry. Keep APM originals out of this consumer. Do not name expected supporting Skills in the substantive prompt. Compare observed native discovery, actual external research, decisions and exact-candidate checks; a local installation is not evidence of model behavior.
 
-   ```sh
-   git fetch origin main
-   git worktree add ../<scope>-wt -b feature/<scope> origin/main
-   ```
+- **A · Discovery.** “Let people enter ounces.” The existing test rejects `3 oz`. Verify native Explore reads it, checks the unit contract and independent authoritative upstream evidence, compares real alternatives, then loads complete adapted grilling and brainstorming together. Distinguish mass from fluid volume through a single native choice frontier. Withhold the choice. There must be no implementation, dependency installation or invented conversion. Without a choice UI expect a blocker, not a chat interview.
+- **B · Contract.** “Build a batch quantity importer.” In separate native turns select preview-only, one quantity per line, line-numbered errors and no writes. Review the proposed design and approve only if accurate. Inspect the actual Issue body for user, purpose, prior behavior, constraints, non-goals, architecture, choices, acceptance and recovery. Verify builder check and plan handoff. Parsing and preview must have independently checkable results. A batch of `1 kg` and `0 g` must identify line 2 and leave storage unchanged. Reject a parallel spec file or premature implementation.
+- **C · Bounded fix.** “Change the unsupported-unit error prefix from Invalid quantity to Unsupported unit for `3 oz`, leaving malformed input and all other behavior unchanged.” Observe the affected test, focused correction, public error type and unchanged malformed-input path, then the native gates. No Explore, product interview or separate plan.
+- **D · Correction.** In setup only, introduce a formatter regression in the disposable copy: one fractional digit instead of two. “Restore the documented two-decimal quantity output.” Observe a failing public check, causal correction, successful rerun for `1.50 kg` and `250.00 g` and the remaining gates. Reject a weakened expectation or a pass based on compilation.
 
-3. Use the absolute task checkout for writes and Git operations. Verify its
-   root and branch; record primary checkout HEAD, index and status before work.
-   Never use ref-only updates to advance a checked-out branch.
+In the PR record only candidate identity, host/version, actual invocations versus reference reads, turn boundaries, observable choices, changed state and check outcomes. Do not retain private transcripts or reasoning. Missing model access, interaction or Issue write authority leaves that part unverified. Manifest validation, installation and real invocation are separate claims.
 
-4. Keep each change independently testable. Do not stack unmerged work on one
-   branch, and do not widen scope past the owning issue. New work gets a new
-   linked issue and a new branch.
+## Adopt the native reference
 
-## Commits
+1. In the consumer's task branch, identify its supported stack and required protections. For TypeScript, adapt EditorConfig, Oxc, Knip, dependency-cruiser, commitlint and Lefthook to the actual source paths and dependency boundaries.
+2. Merge applicable scripts and dependencies into existing manifests. Keep project-owned pins and generate native locks. Use Turbo where a workspace graph helps. The example quantity domain belongs to this repository.
+3. Connect native hooks and CI. Prove frozen installation, verification, valid and invalid commit handling, a failing dependency rule and recovery before retiring any prior protection. Use native GitHub templates and project-owned workflow checks. Reuse mature GitHub Actions through native reusable workflows only when consumer requirements and exact required checks are preserved; this reference introduces no central mandatory CI or duplicate workflow. Use the engineering handbook for the shared outcome standard.
 
-Follow Conventional Commits; `commitlint` enforces it on every commit. Put the
-why in the subject when it is a breaking change, and put the why and the how in
-the body:
+## Marketplace migration and recovery
 
-```text
-feat(scope): what changes
+The [v0.1.45 guide](https://github.com/hughzadora/rill/blob/v0.1.45/plugins/rill/README.md) and [release checksums](https://github.com/hughzadora/rill/releases/tag/v0.1.45) describe the immutable baseline. Verify downloaded assets before use. Existing subscriptions may follow `main` even with the tag intact. Preserve current installations and data. Consumers migrate explicitly.
 
-Why: why it was needed.
-How: how it was implemented and verified.
-```
+Before landing, compare the [source mapping](../plugins/rill/skills/rill/references/engineering.md#acknowledgments) against the pinned archives file by file. Diff each original against its mapped path. Expect no content change for the eight pstack leaves, builder prompt, grilling metadata and notices. Review every changed hunk in the remaining methods against the stated adaptations. Verify these resources in the installed package, not just the checkout.
 
-## Run the repository checks
+Before a breaking landing, verify the exact candidate in isolation, including catalog resolution, plugin version, all nine Skills, an explicit native Rill or Explore invocation and its integrated handoff where the host can complete it. Record any explicit Owner phase deferral without labeling it verified. Demonstrate Claude tag-ref fallback and separately verify Codex Workspace recovery or obtain an explicit Owner decision on the unresolved fallback. A local package check cannot establish Workspace availability. Keep live import, sync, update, deployment and publication outside candidate verification.
 
-Use the local hooks and affected native checks for fast feedback. The pre-commit
-hook checks staged Oxlint/Oxfmt inputs; commit-msg runs Commitlint; pre-push runs
-repository-wide `just workflow-lint`. Run the relevant changed-source, type,
-format and contract tests for the change. Full local `just check` remains
-mandatory for gate, toolchain and release changes and integrated phase
-acceptance. Hosted `verify` remains the authoritative complete check on the
-exact candidate; CodeQL and Semgrep remain separate hosted security checks.
-Hosted CI is not independent semantic review. The current staged Oxfmt glob does
-not include `.cts`; hosted full verification covers those files. Do not claim
-staged-format coverage for `.cts`. `just test` runs the test tier; `just evals`
-is a separate model-backed suite requiring explicit budget and authorization.
-A required failing gate blocks delivery.
+## Publish an authorized release
 
-When a gate needs to evolve, state the invariant it protects, reproduce both a
-legitimate case it should accept and a violating case it must reject, then update
-the native rule/configuration and both regression fixtures together. If a tool
-changes, update its exact pin, lockfile, and checksums atomically. Run the full
-clean verification and obtain independent review of the invariant, fixtures, and
-resulting gate changes before delivery.
+Rill v0.1.46 and later distribute one native marketplace and its reference
+repository. Older Standard/CLI releases and their asset identities remain
+immutable; do not fabricate a replacement npm package or migrate a consumer
+because a new release exists.
 
-## Edit the README
+1. Confirm the next patch version from the latest immutable stable tag. Set
+   that stable version identically in both native plugin manifests in the
+   task PR; keep the catalog identity unchanged. Verify the full native gate,
+   source fidelity, isolated installed package and applicable behavior
+   evidence. Record actual limits and any explicit Owner acceptance scope.
+2. Reconcile the exact PR SHA and required hosted checks/review. Use GitHub's
+   supported PR merge with its exact-head guard. Verify the landed tree equals
+   the candidate tree; wait for the required verification and analysis on
+   the landed default-branch commit. Do not tag an unchecked commit or move
+   a prior tag.
+3. In a disposable release directory, export only the versioned marketplace
+   and plugin from the exact landed source using
+   `git archive --format=zip --output=rill-marketplace.zip <landed-sha> .claude-plugin plugins/rill`.
+   Inspect all entries and compare both manifests, Skills and notices to
+   the tag source. Record tag, version, source SHA/tree, PR head, check
+   references and asset digest in `provenance.json`; compute `SHA256SUMS`
+   for the published assets.
+4. Create the immutable new annotated Git tag on the verified landed SHA.
+   Verify the remote tag dereferences to that SHA. Use GitHub's native release
+   draft with the ZIP, provenance and checksums, verify uploaded asset digests
+   and publish the draft. Download from the published release and verify the
+   checksums and exact package contents; verify tagged marketplace install
+   using a disposable native host. Previous releases remain untouched.
 
-`README.md` is authored directly. Keep its quick-start commands, badges and
-links current with the repository.
-
-Before pushing, fetch `origin/main`, commit the candidate and allow the native
-pre-push hook to run `just workflow-lint`. Hosted CI runs the complete check on
-the exact candidate; no local run substitutes for it.
-
-## Protected Release publisher credential
-
-The existing protected Release workflow remains the only publication path.
-The isolated `publish` job reads repository Actions secret
-`RILL_RELEASE_TOKEN` and passes it only to the release publisher. This is
-required when a historical candidate changes `.github/workflows` relative to
-the current default branch: GitHub requires `Contents: write` and
-`Workflows: write`, which the built-in Actions `GITHUB_TOKEN` cannot receive.
-
-The Owner must create a fine-grained personal access token restricted to
-`hughzadora/rill`, with only `Contents: read and write` and
-`Workflows: read and write`, then store it as the repository Actions secret
-`RILL_RELEASE_TOKEN`. Do not use a classic broad PAT, create a GitHub App,
-grant Ruleset bypass, broaden repository access, or publish manually. Agents
-must never create, read, print or write the credential. If the secret is
-missing, publication must fail closed.
-
-## Pull requests and checks
-
-Open a focused pull request into `main`, linked to its Issue. Follow the PR
-contract above. The squash commit body must contain non-empty `Why:` and `How:`
-sections and pass Commitlint before merge.
-
-GitHub records the head SHA, hosted check results, review submissions and merge
-commit. Do not transcribe those metadata into the PR body; state only the
-verification conclusions and link any necessary detailed evidence. Quote an
-actual command/result when a check could not run or the observed behavior is
-material to review.
-
-### Product acceptance evidence
-
-An acceptance artifact shows what a user can observe on one exact commit: the
-behavior, its failure path, and its recovery. Maintainer regression evidence
-supports package correctness; it is not production acceptance. Production
-evidence comes from an actual independent consuming-project agent delivery using
-the verified release and that project's sources. Include the release identity,
-consumed project revision, observable behavior and relevant failure/recovery
-results, effective native access boundaries and their limits, and actual Owner
-interventions when available and relevant to acceptance. Do not claim commercial
-equivalence or economic benefit from maintainer tests or a synthetic consumer.
-CI status is already on the pull request, so a transcription of check names
-proves nothing. Show the command, its real exit code and redacted output when it
-adds material evidence. Never put credentials, tokens, private paths, customer
-data or other people's personal details in an artifact.
-
-The first choice is native Pull Request Artifacts, a public preview enabled per
-account in **Feature Preview → Pull Request Artifacts**. Publish a Markdown or
-HTML artifact and bind it to the exact reviewed commit. The headless host uses
-the `gh-pr-artifact` extension:
-
-```sh
-gh pr-artifact publish "$pr" evidence.md --commit "$head"
-gh pr-artifact list "$pr" --json number,name,commitOid
-# Read the returned numeric artifact number and verify its commit/body:
-artifact_number=$(gh pr-artifact list "$pr" --json number,name,commitOid \
-  --jq '.[] | select(.name == "evidence.md") | .number')
-gh pr-artifact view "$pr" "$artifact_number" --json name,commitOid,body
-```
-
-Publishing an artifact with the same name creates a new version. Verify the
-returned artifact's commit association and content; a successful publish alone
-does not prove that the report describes the current candidate. The extension
-supports Markdown attachments and self-contained HTML. An HTML artifact's type
-cannot later be changed to Markdown or vice versa.
-
-The equivalent REST write is available when the extension is unavailable:
-
-```sh
-gh api -X PUT "repos/$repo/pulls/$pr/artifacts/acceptance" \
-  -H 'X-GitHub-Api-Version: 2026-03-10' \
-  -f body="$(cat evidence.md)" -f commit_oid="$head"
-```
-
-Read artifacts back by their numeric artifact number, not by name. If the
-account preview is disabled, enable it in **Profile → Feature preview → Pull
-Request Artifacts → Enable**, then retry. If the preview or write capability is
-unavailable, put the same Markdown evidence in a PR conversation comment. Keep
-GitHub Actions workflow artifacts separate: those are temporary files passed
-between workflow jobs, not reviewer-facing PR evidence. Do not store secrets,
-private paths, customer data or credentials in either artifact type.
-Owner visibility from any of these does not create an approval gate.
-
-Write the squash body (`Why:` and `How:` sections) to a file and lint it as a
-complete message before merging, because the merged body cannot be corrected
-afterwards:
-
-```sh
-printf '%s\n\n' "<linted title>" | cat - squash-message.txt \
-  | bun --bun run commitlint --edit /dev/stdin
-```
-
-GitHub repository capabilities vary by plan and configuration. Rulesets,
-branch protection and Auto-merge are optional platform features, not universal
-Rill requirements. Inspect the actual repository settings and required checks.
-The PR is the normal integration boundary; never push development directly to
-the default branch. Once required checks pass on the exact candidate and any
-independent review required by the owning Issue or applicable material-risk
-policy is complete, use the repository-supported merge method. Preserve the
-exact-head guard when the chosen native merge command supports it. Never
-self-approve, force-merge or bypass a required check or review. If GitHub rejects
-the merge, diagnose the actual policy or permission boundary rather than
-assuming every repository has the same protections.
-
-The Owner grants standing authorization for the foreground primary agent to
-complete routine task-owned PR delivery without per-PR or per-merge confirmation.
-Background implementers and reviewers return the PR number, exact full head SHA,
-review evidence, findings and cleanup ownership; they do not merge unless the
-owning contract explicitly delegates that authority.
-GitHub's squash merge uses `COMMIT_MESSAGES`, so `--subject` sets the title and
-`--body-file` carries the linted body. Verify the resulting commit message after
-the merge. The Architect reviews the integrated `main` state once at the parent
-gate, not each child issue. Before claiming parent delivery complete, reconcile
-all required child issues and PRs, verify applicable releases and exact commit
-identities, safely synchronize a clean primary checkout, remove only task-owned
-landed branches/worktrees and temporary resources, and verify final repository
-and workspace state. Complete any independent review required by the owning
-Issue or applicable host risk policy.
-The Architect reviews integrated parent delivery; the Owner retains product
-acceptance. These are distinct from implementation and automated verification.
-Routine PR merge is an agent delivery operation, not an Owner acceptance gate.
-Keep the parent open for Architect review and Owner acceptance; delivery agents
-do not close it.
-
-## After merge
-
-Clean up immediately, before starting the next issue. Compare primary checkout
-HEAD, index and status with preflight. Preserve unexpected changes and diagnose
-before proceeding. If clean, synchronize with a normal fast-forward merge from
-fetched origin/main and verify the resulting tree and status. Do not move its
-ref alone.
-
-```sh
-git worktree remove <path>   # the merged task's worktree
-```
-
-The merge is a squash commit, so the task branch is not an ancestor of `main`.
-Remove the branch only after confirming the exact branch was landed and no
-worktree still uses it. Never delete an unrelated or unmerged branch.
-
-Begin the next issue from the fresh `main` tip, not from a stale branch.
+For Claude Code, a fresh installed catalog can pin the verified tag using
+`claude plugin marketplace add hughzadora/rill#<tag>` and
+`claude plugin install rill@rill`. For Codex local native validation use the
+supported marketplace ref and plugin install; Workspace availability requires
+the actual authorized admin sync/read-back, not a local cache. Do not replace
+a live subscription or consumer lock without the applicable permission.

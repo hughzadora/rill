@@ -1,5 +1,0 @@
-# Upstream-derived code and documentation are scanned with the same rules as
-# first-party files. Attribution is recorded in the plugin README.
-
-[MD033]
-allowed-elements = ["a", "details", "img", "p", "summary"]

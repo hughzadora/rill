@@ -14,5 +14,5 @@ commit-msg:
       run: bun --bun run commitlint --edit "{1}"
 pre-push:
   commands:
-    workflow-lint:
-      run: just workflow-lint
+    verify:
+      run: mise run verify

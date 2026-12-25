@@ -1,66 +1,34 @@
 ---
 name: writing-plans
-description: >-
-  Create a detailed, testable implementation plan for substantive multi-step
-  work after requirements and material design decisions are resolved.
+description: Use only after an approved Issue design for substantial multi-step implementation requiring independently verifiable units. Not for a settled one-line fix, a research-only request or unapproved design.
 ---
 
 # Writing Plans
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or
-this spec. Assume they write idiomatic code in the project's language once
-they know the exact interface and the exact test, and that they will make a
-reasonable choice wherever the plan leaves one open. What they cannot know is
-what you decided: which files, which names and signatures, which values from
-the spec, which tests prove each task. Document those. Give them the whole
-plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
 
-**Owner communication:** Do not narrate routine process. Record the plan in
-the
-project's established durable location and report the path or owning record
-concisely.
+**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-**Context:** Use the repository's existing task branch or native worktree
-capability where isolation is useful. Do not require a particular worktree
-Skill
-or custom worktree manager.
+**Context:** Use the approved [Issue design](../rill/SKILL.md#task-contract). If it is incomplete, resolve the missing decisions through [brainstorming](../brainstorming/SKILL.md) first. Use the project's native isolated worktree at execution time when applicable.
 
-**Save plans to:** follow the project's established documentation structure.
-For GitHub-backed work, link a durable plan from the owning Issue or PR; do
-not
-create a parallel tracker. For local-only work, use an existing plans/design
-directory if one exists. Create a new plan file only when the plan is a
-durable
-project artifact; do not create `docs/superpowers/` by default.
+**Save plans to:** the owning Issue or the host's native task list linked to that Issue, never both. Use the header in the plan description and the steps in its tasks. Implementation evidence goes in the PR.
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken
-into sub-project specs during brainstorming. If it wasn't, suggest breaking
-this into separate plans — one per subsystem. Each plan should produce
-working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
 
 ## File Structure
 
-Before defining tasks, map out which files will be created or modified and
-what each one is responsible for. This is where decomposition decisions get
-locked in.
+Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
 
-Design units with clear boundaries and well-defined interfaces. Each file
-should have one clear responsibility.
-You reason best about code you can hold in context at once, and your edits
-are more reliable when files are focused. Prefer smaller, focused files over
-large ones that do too much.
-Files that change together should live together. Split by responsibility,
-not by technical layer.
-In existing codebases, follow established patterns. If the codebase uses
-large files, don't unilaterally restructure - but if a file you're modifying
-has grown unwieldy, including a split in the plan is reasonable.
+- Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
+- You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
+- Files that change together should live together. Split by responsibility, not by technical layer.
+- In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure - but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
 
-This structure informs the task decomposition. Each task should produce
-self-contained changes that make sense independently.
+This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
 
 ## Task Right-Sizing
 
@@ -88,19 +56,15 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Use the installed Rill main Skill and the host's
-> native execution/task capabilities. A solo agent can execute this plan end-to-end;
-> optional subagents may divide independent work when their value exceeds
-> coordination cost. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Use the selected native execution method below to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
 **Architecture:** [2-3 sentences about approach]
 
-**Tech Stack:** [Actual project technologies discovered from manifests,
-lockfiles, scripts and existing implementation]
+**Tech Stack:** [Key technologies/libraries]
 
-**Spec:** [path to the spec/design doc this plan implements — the plan
+**Spec:** [owning Issue and approved design section this plan implements — the plan
 argues from the spec, so the spec travels with it; executors read both]
 
 ## Global Constraints
@@ -153,10 +117,10 @@ def test_specific_behavior():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `[the focused test command discovered from the project]`
-Expected: FAIL for the intended missing behavior
+Run: `pytest tests/path/test.py::test_name -v`
+Expected: FAIL with "function not defined"
 
-- [ ] **Step 3: Implement the smallest production change in relevant file(s)**
+- [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
 
 One line on the approach when the signature and the test leave a choice
 (which library call, which data structure); a code block only for an
@@ -164,7 +128,7 @@ algorithm they do not determine.
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `[the same project-native focused test command]`
+Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
 
 - [ ] **Step 5: Commit**
@@ -174,6 +138,8 @@ git add tests/path/test.py src/path/file.py
 git commit -m "add specific feature"
 ```
 ````
+
+The example illustrates step granularity, not authorization. Use the actual paths, test command and project commit policy including Why/How. Never commit without authority.
 
 ## What a Step Contains
 
@@ -200,61 +166,43 @@ opposite failure, and the self-review catches both.
 
 ## Self-Review
 
-After writing the complete plan, look at the spec with fresh eyes and check
-the plan against it. This is a checklist you run yourself — not a subagent
-dispatch.
+After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
 
-**1. Spec coverage:** Skim each section/requirement in the spec. Can you point
-to a task that implements it? List any gaps.
+**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
 
-**2. Step scan:** Every step must let the implementer write exactly one
-reasonable thing, and no step may carry more than that: a line that decides
-nothing is a gap, a function body the signature and tests already determine is
-a transcript. Fix both.
+**2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
 
-**3. Type consistency:** Do the types, method signatures, and property names
-you used in later tasks match what you defined in earlier tasks? A function
-called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+**3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Review Focus:** For each input class or failure mode the spec implies, is
-there a task whose tests exercise it? The five uncovered ones most likely to
-bite a person go in the Review Focus section, and each line there gets its
-test added to the owning task. An empty section means you checked and found
-none, not that you skipped the check.
+**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Proportion:** Compare the plan's length to the spec's. A plan several
-times longer than the spec it implements is a transcript of the program, not a
-plan. If code blocks are most of the document, replace bodies with signatures,
-test names and assertions, and check that each step is still unambiguous.
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
-If you find issues, fix them inline. No need to re-review — just fix and move
-on. If you find a spec requirement with no task, add the task.
+If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-After saving and self-reviewing the plan, link it from the owning Issue/PR or
-record its project-local path. Material design choices must already be settled
-through AskUserQuestion where required. Do not create another approval gate
-for
-routine planning or execution-method selection.
+After saving and self-reviewing the plan, link it for your human partner to read. Before implementation, check it against the approved contract. Preserve an explicitly supplied execution method. If plan review is required or a material choice remains, present the plan for review through the native structured UI and wait for that review before implementation. Do not ask again for an already approved routine choice.
 
-**Execution selection:**
+**When no execution method has already been supplied:**
 
-**Solo-agent (default):** one agent owns intake, implementation,
-verification,
-recovery and delivery. This is a complete workflow, not a reduced mode.
+**"Plan complete and saved to [Issue or native tasks]. Please review the plan. Which execution approach would you prefer?**
 
-- **Parallel native agents (optional):** divide only independent tasks with
-  explicit interfaces and acceptance. The primary agent remains responsible
-  for
-  integration and final verification.
-- **Architect / independent reviewer (optional):** use only when the owning
-  contract or material risk requires it. Do not incur paid review/model spend
-  without authorization.
+- **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
+- **Native** - I implement every task myself in this session, the way this harness runs work, then check the whole branch. Cheapest and fastest; when independent review is required, a fresh reviewer checks the exact branch head at the end. Runs well with a mid-tier session model, since the plan carries the design.
 
-The plan is an execution aid, not an approval request. Continue authorized
-work
-through the Rill main Skill after the plan is recorded. Use the project-native
-commands, test tools and CI discovered during intake; examples in this plan
-are
-illustrative, not required tool names.
+**For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
+
+**When an execution method has already been supplied:**
+
+**"Plan complete and saved to [Issue or native tasks]. Please review the plan. Does it capture what you want?"**
+
+These are native review prompts, not chat. Only offer available, authorized methods. Default to native execution when delegated; no model switch, paid panel or extra plugin is implied.
+
+**If Subagent-driven chosen:**
+
+- Give a fresh authorized native worker the task, shared constraints, interfaces and tests. Verify the result against the Issue and review quality before the next task. Resolve findings and repeat affected checks, then review the integrated branch.
+
+**If Native chosen:**
+
+- Use the host's tasks to implement the plan in order, checking each unit before proceeding. Stop dependent work on a blocker. Finish with the [delivery checks](../rill/SKILL.md#execute-and-verify).

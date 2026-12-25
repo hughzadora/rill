@@ -1,55 +1,32 @@
 ---
 name: grilling
-description: >-
-  Stress-test a plan, decision or idea when the Owner explicitly requests
-  grilling or a structured decision review.
-disable-model-invocation: true
+description: Use the complete design-tree method for material unresolved decisions after Explore has gathered external evidence, or for an explicitly requested standalone grilling review. Not for settled repairs, approved designs or pre-research intake.
 ---
 
-# Grilling
+When invoked as the Explore pair, defer user questions until the complete brainstorming method is also loaded, then use one shared native decision frontier. Explicit standalone grilling uses this method directly.
 
-Stress-test the plan, decision or idea until the material decision tree is
-resolved. Map this as a **design tree**: every decision branches into the
-decisions that hang off it.
+Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
-Work the tree in **rounds**. The **frontier** is every decision whose
-prerequisites are already settled: the questions you can ask _now_ without
-guessing at answers you haven't heard yet. Present the whole independent
-frontier in one round through Claude Code's native `AskUserQuestion`
-interface. Give each question a clear title, concrete options and a
-recommendation. Then wait
-for the Owner's structured choices before the next round.
+Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Represent each round in the native structured choice interface. Each question
-must include:
+Format a round like so (map these fields to the host's native structured choice interface, Claude Code `AskUserQuestion`, never to chat):
 
-| Field          | Purpose                                                |
-| -------------- | ------------------------------------------------------ |
-| Title          | Short, specific decision name.                         |
-| Body           | Context, constraints and consequences.                 |
-| Options        | Concrete, mutually distinguishable choices.            |
-| Recommendation | First option, marked `(Recommended)`, with the reason. |
+```
+❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-Place the recommended option first. The native UI records the selection; do
-not render the round as conversational numbered questions or yes/no chat
-prompts.
+➡️ <your recommended answer>
 
-Each round the Owner answers through the native interface and reshapes the
-tree: settled decisions push the frontier outward and unblock questions that
-depended on them. Recompute the frontier and ask the next round. A question
-whose answer depends on another question still open in this round belongs to a
-_later_ round, not this one.
+---
 
-Finding _facts_ is the agent's job, never the Owner's. When a frontier
-question needs a fact from the environment (filesystem, project, tools or
-external sources), inspect it using the capabilities actually available in the
-current session. A fresh-context subagent is optional only when native support
-exists and parallel work is worth its coordination cost. Do not ask the Owner
-for facts the agent can retrieve. The _decisions_ belong to the Owner: present
-material choices through the native interface and wait for those choices.
+❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
-The stress test is done when the frontier is empty: every material branch of
-the design tree has been visited, relevant facts have been looked up, and no
-material assumption remains silent. Do not add a second conversational
-confirmation gate. Summarize the resolved tree and continue the authorized
-work.
+➡️ <your recommended answer>
+```
+
+Word each question so "yes" accepts your recommended answer. Put that option first, with its reason and consequences. Present only material Owner decisions. Settle routine choices yourself. If the interface is unavailable, report the missing capability and hold dependent work; silence is not consent.
+
+Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+
+Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it when supported and authorized, or inspect it directly in solo mode; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
+
+The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding. In joint discovery, include this playback in the [design approval](../brainstorming/SKILL.md) rather than requesting the same confirmation twice.

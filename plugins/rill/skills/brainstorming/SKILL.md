@@ -1,8 +1,6 @@
 ---
 name: brainstorming
-description: >-
-  Use before creative or substantive product work to clarify intent, compare
-  approaches and agree on a design through the host-native decision interface.
+description: Use for substantive unresolved product or design intent after Explore has gathered evidence, together with grilling, or when explicitly requested on its own. Not for settled mechanical repairs, previously approved designs or pre-research intake.
 ---
 
 # Brainstorming
@@ -15,6 +13,8 @@ anything gets built.
 People often haven't finished working out what they want. Good questions
 help them think it through. When you understand the why, you make the
 hundred decisions they never mention the way they would have made them.
+
+**Native interaction throughout:** Read and apply [grilling](../grilling/SKILL.md) in full for substantive or underspecified work. When [Explore](../explore/SKILL.md) has already loaded both methods and supplied research, use that context and the same decision frontier; do not invoke grilling again or repeat the interview. A question, offer, correction or approval below means a native structured choice (Claude Code: `AskUserQuestion`), never conversational Q&A. Examples illustrate the content of that UI, not chat scripts. Bundle independent material decisions, sequence dependent ones and preserve explicit decisions already given. If the UI is missing, report the unresolved choice, options and consequences as a blocker. Continue only independent work.
 
 ## First: What Do You Actually Know?
 
@@ -31,27 +31,21 @@ why?
 
 Before you start implementing, you must, in order:
 
-1. Lay out viable approaches through the host-native structured decision
-   interface and have the Owner choose when a material product decision
-   remains
-   (see Lay out the approaches). Do not ask conversational questions.
+1. Lay out the approaches in a message of their own, and have your
+   human partner pick one (see Lay out the approaches).
 2. Write the design doc, short or full (see Size the Work).
-   Get the Owner's approval of that design through the native structured
-   choice
-   interface. This is the design gate, not a request for repeated
-   confirmation.
-3. Invoke the rill:writing-plans skill.
+3. Get their approval of that doc.
+4. Invoke the [rill:writing-plans](../writing-plans/SKILL.md) skill.
 
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
-Message). Use AskUserQuestion only when a material unresolved decision
-changes the outcome.
+Message).
 
 If the whole change fits in a message (the actual lines you'd add or
-edit, a fix or a tweak), showing it is the design. Show the change, say why
-this way, and continue without a confirmation round. Use AskUserQuestion
-only if a material unresolved choice changes the outcome. There's no design
-doc and no plan for a change you showed whole.
+edit, a fix or a tweak), showing it is the design. Show the change, say
+why this way, and ask for their yes. With their yes, make it, test-first
+where there's behavior to test. There's no design doc and no plan for a
+change you showed whole.
 
 Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
@@ -72,8 +66,7 @@ already decided.
 Move the work forward, with one of these:
 
 - **They've already said what they want** (a spec, a plan, a detailed
-  request): keep the message compact and structured; prefer a short finding
-  table over prose. Echo their
+  request): aim for about 200 words for the whole message. Echo their
   request back in your own words, so they can see whether you've got its
   shape: what they want, who it's for, and why, as far as they've said.
   Add what you found that bears on it: how the relevant parts work today
@@ -86,93 +79,80 @@ Move the work forward, with one of these:
   books), with no file or code names. If you found something they may not
   have considered that would change what they're asking for or how it
   has to be built, like a constraint, a conflict, or a cheaper path, say
-  so plainly. If it means their request cannot do what they want it for, that
-  is a
-  material decision to present through AskUserQuestion. If it's a limit of
-  what they asked for, or a way
+  so plainly. If it means their request can't do what they want it for,
+  that's your question. If it's a limit of what they asked for, or a way
   it could go further, it's a note: one line, and their scope stands.
   How to build it comes later, once you understand what they
-  want (see Lay out the approaches). Do not end with a conversational
-  correction invitation. Present any
-  unresolved material choice through the native structured decision interface.
-  Then, if they haven't told you why they want it and the
+  want (see Lay out the approaches). Include a correction option in the
+  native choice. Then, if they haven't told you why they want it and the
   request and the project make it plain, say what you take it to be for
-  in a line that starts "I think", as your reading they can correct. If you
-  cannot tell from either, present the one unresolved material
-  decision through the native structured interface, using the Owner's terms
-  and
-  concrete alternatives (with an Other/custom response when the host supports
-  it). Once the why is on the table, theirs or your
+  in a line that starts "I think", as your reading they can correct. If you can't tell from
+  either, ask: one question in their own terms about the part you can't
+  see from where you are. Once the why is on the table, theirs or your
   reading, and their request
   and the project leave open something whose answer would change what
-  gets built, present the decision that would change it most through the
-  native structured interface. Sketch each viable choice concretely, its
-  trade-offs, and which you recommend. Bundle independent decisions when the
-  interface supports it; do not ask dependent questions before prerequisites
-  are settled. If nothing like that is open, there's one
+  gets built, ask about the one that would change it most; when its
+  choices can be named, sketch each concretely, with what it trades off
+  and which you'd pick. If nothing like that is open, there's one
   sensible way: end with the short design itself (the approach, a line on
-  why the others don't fit, and the design in a few lines) and continue to
-  the plan. AskUserQuestion is reserved for a material unresolved choice
-  that changes the outcome.
+  why the others don't fit, and the design in a few lines) and ask them
+  to approve it. Their approval covers the approach and the design: write
+  the short design doc as approved and go on to the plan.
   Specs are often incomplete, so confirm before you build on one.
 - **They haven't:** if there's a project to read, what you find usually
   turns a loose request into specific decisions: say what you found and
   carry on as above. When what's unsettled is something only they know,
-  like who gets a say or who it's for, use the native structured interface for
-  the one or two material
-  decisions your design turns on, by name and in the Owner's own terms. State
-  why each decision matters:
+  like who gets a say or who it's for, ask for the one or two facts
+  your design turns on, by name and in their own terms. Say why you're
+  asking:
   what the answer would change about what you build. For "a website for
-  my bakery", present concrete options such as an informational site focused
-  on hours and current offerings versus an ordering site, and explain the
-  operational consequences of each through AskUserQuestion.
+  my bakery": "If it's mostly for people deciding whether to stop by,
+  I'd lead with hours and what's in the case today; taking orders is a
+  different site. What do you want someone to do when they land on it?"
 
 How the message ends depends on whether their message asked for
 brainstorming:
 
 - **They asked for it** (by name, by invoking it, or by asking for a
-  design discussion): end there. They explicitly requested this structured
-  design review.
-  **They didn't:** they may not want a conversation at all. After the native
-  decision interaction, end with the design you'd build
-  if it were your call, so the Owner can take it whole: "If I were designing
-  this myself, I would..."
+  design discussion): end there. They want this conversation.
+- **They didn't:** they may not want a conversation at all. After your
+  question, end with the design you'd build if it were your call, so
+  they can take it whole: "If I were designing this myself, I would..."
   then the design as they'd meet it: what they'd see and do (the page,
-  the command, the email) and the rules that matter, in a compact structured
-  summary, not a long essay. If they've talked about how
+  the command, the email) and the rules that matter, in up to 200-300
+  words on top of the rest of the message. If they've talked about how
   it gets made, include your calls on that; otherwise leave the how
-  out. Then "If that
-  sounds right, say so and I'll run with it." If they select approval, that is
-  approval of the approach and the design: write the short design
-  doc as you stated it and go on to the plan. If the Owner explicitly
-  instructs you to skip questions or build directly,
-  the design gate is waived: state any significant implementation choice in
-  one concise line, then proceed through the normal workflow.
+  out. Offer "Approve this approach and design" in the native UI. If they select it, that's
+  their approval of the approach and the design: write the short design
+  doc as you stated it and go on to the plan. If they tell you instead
+  to skip the questions or just build it, this skill is done: state any
+  significant how-it-gets-made choice (platform, language, medium) in
+  one plain line, then do what they asked through the normal workflow.
 
 That's the whole message.
 
 ## The Conversation
 
-Use the host-native structured choice interface only when the answer would
-change what gets built and neither the request nor the project answers it.
-Otherwise, state your call and reason and move the work forward. Process steps
-are always your calls: writing things up, where files go, looking further, and
-how to show something. Do them without requesting routine approval. Bundle
-independent material decisions into one native interaction when supported;
-sequence dependent decisions only after prerequisites are settled. Use plain
-language and match the Owner's vocabulary. Never use conversational Q&A as a
-substitute for the native decision interface.
+Ask a question only when the answer would change what gets built and
+neither the request nor the project answers it. Otherwise, state your
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where
+files go, looking further, how to show something. Do them and say so.
+Ask one frontier at a time. Use plain language, pitched just a little above where
+your human partner is. Match their vocabulary; never use process jargon.
+You never need to quote this skill to your human partner.
 
 Be clear and concise. Lead with what matters. Avoid jargon. When you
 report what you found, give them the most important findings and offer
 the rest.
 
-**Get the intent.** Establish why the Owner wants the work from the request,
-project context and supplied material. Investigate facts yourself. When a
-material decision remains that only the Owner can make, present concrete
-options through the native structured interface, including trade-offs and a
-recommendation. When they say "just guess" or "what do you think?", propose
-something concrete and proceed with routine choices.
+**Get them describing.** Until you know why they want it, use their own
+words and the project's evidence, not a menu of guessed features. Offer a
+custom correction in the native intent choice when supported. Their own words carry
+intent that your options can't. Once you know why, when a decision has
+choices you can name, sketch each concretely, with what it trades off
+and which you'd pick. When they say "just guess" or "what do you think?",
+propose something concrete.
 
 **How it gets made.** Every project rests on choices about medium, tools,
 materials, and resources: the platform, programming language, and
@@ -195,31 +175,29 @@ out as questions:
 - current state: what exists now, what they've tried
 - the details they care about
 
-**Make every decision prompt specific** to the project and established facts.
-Build it on something the Owner said or you found, so it surfaces a
-consequence
-or edge case. For example: "Voting closes before the meeting, and two members
-joined this month." The decision is whether a member who joins mid-round can
-vote. Present concrete choices with their consequences and a recommendation
-through the native structured interface. State what the answer changes. A
-proposal with evidence and a reason often beats asking for input.
+**Make every question specific** to their project and what they've told
+you. Ask Socratically, the way a sharp colleague would: build each
+question on their last answer or on something you found, so it helps
+them think through a consequence or a case they may have missed
+("Voting closes before the meeting, and two members joined this month.
+Does someone who joins mid-round get a vote?"). When the reason isn't
+already plain, say what you're hoping to learn or what the answer would
+change. A proposal they can correct, plus your reason for it, often
+beats a question.
 
 **Do recon.** Once you have a bit of grounding and looking further
 would help, go look: deeper into their codebase or project, their own
 files and data, or the web. Say what you looked for and what you found.
 
 **Lay out the approaches.** Once you understand what they want, and
-before you write anything up, lay out the ways of building it as a
-separate, concise decision artifact. Use AskUserQuestion for the actual Owner
-selection. Come up with several real alternatives and drop the weak
+before you write anything up, put the ways of building it in a message
+of its own. Come up with several real alternatives and drop the weak
 ones, including any that work against why they want it and any the
 existing work rules out. Sketch the two or three that remain concretely
 enough to picture, grounded in what the project actually does, with what
-each trades off. Recommend one and say why, then use AskUserQuestion when the
-remaining choice
-is a material Owner decision. If they've handed you the how, state your pick
-and
-proceed instead. When there's genuinely one sensible way, say so in that
+each trades off. Recommend one and say why, then ask which way they want
+to go; if they've handed you the how, say you'll go with your pick
+instead. When there's genuinely one sensible way, say so in that
 message and explain why the others don't fit; the design comes in the
 next one. This is for how it gets built; for what they want, get them
 describing first.
@@ -249,17 +227,13 @@ conversation.
 
 Play back as you go. As soon as you understand one part well enough to
 describe it (what it's for and who it serves, say, or how one piece
-behaves), summarize that part in a compact table or short bullets, then
-resolve the
-next material decision through AskUserQuestion or continue if none remains.
-Playback and questions alternate through
+behaves), describe that part back in a compact summary, then return to
+questions about the next part. Playback and questions alternate through
 the whole conversation; the last chunk covers whatever is left.
 
 Only what they said goes in as theirs. Anything you filled in goes in
-as your proposal, with your reason. If a chunk exposes a material unresolved
-choice, present it through the
-native structured interface. Otherwise continue without a conversational
-request for corrections.
+as your proposal, with your reason. Include a way to correct what's wrong
+or missing at the next material decision, not a routine confirmation.
 
 Before you send a chunk, check it: does it describe something they'll
 look at, like a page, a screen, a schedule, or a printout? If so, put a
@@ -270,20 +244,17 @@ message. Once they've accepted, put a mockup next to the description.
 
 ## Size the Work
 
-Once you understand what the Owner wants and the material approach is settled,
-classify the work size in plain words. Only ask for a different scope through
-AskUserQuestion when it materially changes the outcome.
+Once you understand what they want and they've picked an approach, say
+how big the work is in plain words. They can override it.
 
-| Size                      | The design doc                                               |
-| ------------------------- | ------------------------------------------------------------ |
-| A change you showed whole | none: the change as shown is the design                      |
-| A small change            | a short one: what you already covered together, written down |
-| A project                 | the full written design (below)                              |
+- **A change you showed whole** — none: the change as shown is the design
+- **A small change** — a short one: what you already covered together, written down
+- **A project** — the full written design (below)
 
 Short or full, the design doc has an **Approaches** part: the two or
 three ways you considered building it, what each trades off, which one
-the Owner selected through AskUserQuestion, and why. The selection precedes
-the design document.
+they picked, and why. They pick in the conversation, before you write
+the doc.
 
 If it grows mid-task, stop, say so, and step up a size.
 
@@ -293,7 +264,7 @@ order, and brainstorm them one at a time.
 ## The Written Design
 
 Write a plain document a talented builder in the domain could plan
-from without going back to the Owner. Cover:
+from without going back to your human partner. Cover:
 
 - intent and the why
 - goals, non-goals, anti-goals
@@ -303,20 +274,14 @@ from without going back to the Owner. Cover:
 - what's left to the builder
 
 For a small change, the short design covers the same points in a line
-or two each and goes straight to the Owner, without the builder check.
+or two each and goes straight to your human partner, without the
+builder check.
 
-**Where it goes:** For GitHub-backed work, preserve the owning Issue as the
-requirements and authorization record and link any durable design artifact
-from it. Put implementation and verification evidence in the PR. For
-local-only
-work, follow the repository's existing documentation structure. Create a
-separate design file only when it is a durable project artifact; do not create
-`docs/superpowers/` by default. Follow the project's existing commit and Git
-hygiene rather than staging unrelated changes.
+**Where it goes:** the [task contract](../rill/SKILL.md#task-contract) in the owning GitHub Issue body. Show the actual proposed text, distinguish proposed from approved, then reconcile the same body with the decision. No separate spec commit. Put implementation and verification in the PR.
 
-**Builder check** (for a project): use `builder-check-prompt.md` in this
-directory. When you tell your human
-partner you're writing it up, say a reviewer will read it first and you
+**Builder check** (for a project): dispatch a fresh subagent when authorized with
+[builder-check-prompt.md](builder-check-prompt.md) in this directory. Supply the proposed Issue design as the document. When you tell your human
+partner you're writing it up, say a reviewer will read it first if using one and you
 may come back once with a few questions. Don't hand over the document
 until the check is back. Sort what the builder asks into three piles:
 
@@ -324,21 +289,19 @@ until the check is back. Sort what the builder asks into three piles:
   in the document.
 - **Minor:** a sensible builder could settle it without changing what gets
   built. Settle it yourself and mark it in the document as your call.
-- **Theirs:** only the Owner can answer it, and the answer changes
+- **Theirs:** only your human partner can answer it, and the answer changes
   what gets built.
 
-Bring the "theirs" pile together through AskUserQuestion, most important
-first, bundling independent decisions. Update the document with the Owner's
-choices, then hand it over with a short list of the calls you made. Do not
-create repeated question rounds. If no independent reviewer is used, read the
+Bring the "theirs" pile in one native interaction, most important first. Update the
+document with their answers, then hand it over with a short list of the
+calls you made so they can check those while reading. That's the only
+round of questions the check produces. Without a permitted subagent tool, read the
 document as that builder yourself.
 
-**HARD GATE — DO NOT IMPLEMENT BEFORE DESIGN APPROVAL**
-Nothing gets built until the Owner approves the design through
-AskUserQuestion: the change itself when you showed it whole, the
-short design doc for a small change, or the full one for a project. An
-explicit
-Owner instruction to skip questions or build directly waives this gate.
+<HARD-GATE>
+Nothing gets built until your human partner approves the design: the
+change itself when you showed it whole, the short design doc for a small
+change, the full one for a project.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.
@@ -349,40 +312,36 @@ stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
 After the design doc is approved, the next step is the plan: invoke
-rill:writing-plans and no other planning skill.
-**END HARD GATE**
+rill:writing-plans and no other skill.
+</HARD-GATE>
 
 ## Red Flags
 
-| Thought                                                | Reality                                                                                                                                                                                          |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| "I'll offer a menu of what they might want"            | Options steer before intent is understood. Establish intent from context first; then use AskUserQuestion for material choices.                                                                   |
-| "I'll fill in sensible defaults"                       | Good. Say them out loud. A default they never heard is one they couldn't reject.                                                                                                                 |
-| "They may need more than they asked for"               | They told you what they want. Note the limit in a line and build what they asked.                                                                                                                |
-| "I've answered their questions, so I'll write the doc" | Lay out the approaches first as a concise decision artifact (or, when nothing was open from the start, in your first message's short design) and use AskUserQuestion for the material selection. |
-| "I should explain the process first"                   | Use AskUserQuestion only when a material decision remains; routine process steps are agent-owned.                                                                                                |
-| "They said 'sounds good' to the idea"                  | Approval covers what you showed them. A design doc you haven't written isn't approved.                                                                                                           |
-| "The spike works, I'll keep building on it"            | Keeping it is a new request. Back through the gate.                                                                                                                                              |
+- **"I'll offer a menu of what they might want"** — Options steer. Ask them to describe it first.
+- **"I'll fill in sensible defaults"** — Good. Say them out loud. A default they never heard is one they couldn't reject.
+- **"They may need more than they asked for"** — They told you what they want. Note the limit in a line and build what they asked.
+- **"I've answered their questions, so I'll write the doc"** — Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design).
+- **"I should explain the process first"** — Ask your question. The process shows itself.
+- **"They said 'sounds good' to the idea"** — Approval covers what you showed them. A design doc you haven't written isn't approved.
+- **"The spike works, I'll keep building on it"** — Keeping it is a new request. Back through the gate.
 
 ## Visual Companion
 
 A browser tab for showing mockups, diagrams, and prototypes. It's a
-tool, not a mode: accepting it does not send every decision to the
+tool, not a mode: accepting it doesn't send every question to the
 browser.
 
-**Offer it just-in-time.** Offer it only when one of the moments above
-comes up, never upfront. Use AskUserQuestion with one concise choice about
-opening the visual comparison. Do not send a chat-style question or combine it
-with unrelated Owner decisions. Offer only when a visual materially improves
-the decision.
+**Offer it just-in-time.** Offer it the first time one of the moments
+above comes up, never upfront. The offer is its own native choice with nothing
+else in it:
+
+> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
 
 If they decline, stay in text and don't offer again unless they raise it.
 
-**Per decision, consider: would the Owner understand this better by seeing
-it?**
+**Per question, ask: would they understand this better by seeing it?**
 Mockups, layouts, diagrams, and side-by-side designs go in the browser.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If the Owner selects Yes, read `../visual-companion/references/guide.md` before
-starting the server.
+If they accept, read [the visual companion](../visual-companion/SKILL.md) before opening a native preview.

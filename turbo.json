@@ -1,29 +1,41 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["tsconfig.json", "package.json"],
+  "globalDependencies": ["mise.toml", "mise.lock", "tsconfig.json", "bun.lock"],
   "tasks": {
-    "typecheck": {
-      "dependsOn": ["^typecheck", "^build"],
-      "outputs": []
-    },
-    "test": {
-      "dependsOn": ["typecheck", "^test", "build"],
+    "//#verify": {
+      "dependsOn": [
+        "//#lint",
+        "//#format:check",
+        "//#deadcode",
+        "//#architecture",
+        "//#secrets:history",
+        "//#secrets:worktree",
+        "//#editorconfig",
+        "//#workflows:lint",
+        "//#workflows:scan",
+        "//#links",
+        "//#audit:dependencies",
+        "//#contract:test",
+        "//#typecheck"
+      ],
       "cache": false
     },
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "dev": {
-      "dependsOn": ["^build"],
-      "persistent": true,
-      "cache": false,
-      "passThroughEnv": ["PORT"]
-    },
-    "@rill/api#typecheck": {
-      "dependsOn": ["^typecheck", "^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/**"],
-      "outputs": []
-    }
+    "verify": { "dependsOn": ["typecheck", "test"], "cache": false },
+    "//#lint": { "outputs": [] },
+    "//#format:check": { "outputs": [] },
+    "//#deadcode": { "outputs": [] },
+    "//#architecture": { "outputs": [] },
+    "//#contract:test": { "outputs": [] },
+    "//#typecheck": { "outputs": [] },
+    "transit": { "dependsOn": ["^transit"] },
+    "typecheck": { "dependsOn": ["transit"], "outputs": [] },
+    "test": { "dependsOn": ["transit"], "outputs": [] },
+    "//#secrets:history": { "cache": false },
+    "//#secrets:worktree": { "cache": false },
+    "//#editorconfig": { "cache": false },
+    "//#workflows:lint": { "cache": false },
+    "//#workflows:scan": { "cache": false },
+    "//#links": { "cache": false },
+    "//#audit:dependencies": { "cache": false }
   }
 }
