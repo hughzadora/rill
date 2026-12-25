@@ -47,7 +47,7 @@ git add -A && git -c user.name=probe -c user.email=probe@example.invalid commit 
   "Reply with only the instruction sentinel values visible in your loaded instructions." | grep -o 'SENTINEL' | sort -u)
 ```
 
-Expect both sentinels from Codex. Expect both from Claude Code only when no `CLAUDE.md` exists in the probe root; add a root `CLAUDE.md` containing `@AGENTS.md` and the nested sentinel disappears. Record the observed host versions and outputs. The reference workspace [module entry](../examples/typescript/AGENTS.md) follows the same rule; the [package contract test](../test/package.test.ts) rejects a root `CLAUDE.md` adapter and a missing module entry. Remove the probe directory afterwards.
+Expect both sentinels from Codex. Expect both from Claude Code only when no `CLAUDE.md` exists in the probe root; add a root `CLAUDE.md` containing `@AGENTS.md` and the nested sentinel disappears. Record the observed host versions and outputs. The reference workspace [module entry](../examples/typescript/AGENTS.md) follows the same rule; the [instruction-hierarchy contract test](../test/instruction-hierarchy.test.ts) rejects a root `CLAUDE.md` adapter and a missing module entry. Remove the probe directory afterwards.
 
 ### Maintainer upstream source provenance
 
