@@ -11,21 +11,23 @@ describe("parseQuantity", () => {
     expect(parseQuantity("  250 g  ")).toEqual({ amount: 250, unit: "g" });
   });
 
-  test("rejects an unsupported unit", () => {
-    expect(() => parseQuantity("3 oz")).toThrow(QuantityError);
-    expect(() => parseQuantity("3 oz")).toThrow("Invalid quantity");
-  });
+  test.each(["3 oz", "  3 oz  ", "", "two kg", "2kg extra", "NaN g"])(
+    "rejects malformed or unsupported input: %s",
+    (input) => {
+      expect(() => parseQuantity(input)).toThrow(QuantityError);
+      expect(() => parseQuantity(input)).toThrow(new QuantityError(`Invalid quantity: "${input}"`));
+    },
+  );
 
-  test("rejects a non-positive amount", () => {
-    expect(() => parseQuantity("0 kg")).toThrow("must be positive");
-    expect(() => parseQuantity("-2 g")).toThrow("must be positive");
-  });
-
-  test("rejects a malformed quantity", () => {
-    expect(() => parseQuantity("")).toThrow(QuantityError);
-    expect(() => parseQuantity("two kg")).toThrow(QuantityError);
-    expect(() => parseQuantity("2kg extra")).toThrow(QuantityError);
-  });
+  test.each(["0 kg", "-0 ml", "-2 g", "  -2 g  ", `${"9".repeat(309)} g`])(
+    "rejects nonpositive or nonfinite amounts: %s",
+    (input) => {
+      expect(() => parseQuantity(input)).toThrow(QuantityError);
+      expect(() => parseQuantity(input)).toThrow(
+        new QuantityError(`Quantity amount must be positive: "${input}"`),
+      );
+    },
+  );
 });
 
 describe("formatQuantity", () => {
@@ -39,8 +41,13 @@ describe("formatQuantity", () => {
     expect(formatQuantity(quantity)).toBe("0.75 l");
   });
 
-  test("rejects an invalid amount", () => {
-    expect(() => formatQuantity({ amount: 0, unit: "g" })).toThrow(QuantityError);
-    expect(() => formatQuantity({ amount: Number.NaN, unit: "g" })).toThrow("must be positive");
-  });
+  test.each([0, -0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    "rejects an invalid amount: %s",
+    (amount) => {
+      expect(() => formatQuantity({ amount, unit: "g" })).toThrow(QuantityError);
+      expect(() => formatQuantity({ amount, unit: "g" })).toThrow(
+        new QuantityError(`Quantity amount must be positive: ${amount}`),
+      );
+    },
+  );
 });
