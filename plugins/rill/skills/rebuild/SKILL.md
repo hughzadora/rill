@@ -10,9 +10,34 @@ Use only for an approved replacement, not a routine refactor. Read the [engineer
 ## Design the target and account for the baseline
 
 1. Reconcile the owning Issue, latest decisions, consumers, observable journeys, compatibility, threats and data recovery. Separate whole-product scope from explicitly bounded subsystem paths. Preserve unrelated work. Resolve breaking contracts before implementation.
-2. Map target ownership in the Issue: public and developer entry points, data boundaries, project portal and documentation, configuration, dependencies, build commands, hooks, CI, packaging, version and release. For each capability name the native mechanism, responsible owner and observable acceptance. Include names, aliases and flags not represented by files.
-3. Capture a native Git tree independently from the approved baseline (`git ls-tree -r --full-tree -z <baseline>`). For a whole product include every tracked path, including dotfiles, generated assets and locks. Never derive the baseline from the replacement. Map every scoped item exactly once: remove with reason, replace with named targets, or retain with explicit authority and rationale. A required notice or persisted contract can merit retention; mere existence cannot.
-4. Identify callers before retiring anything. Use the project's native checks for every mandatory outcome and identify real evidence, including negative cases for retired interfaces. Missing scope, unchecked callers or undocumented retention blocks the affected replacement.
+2. Define the target from the currently approved Rill/native standard and actual
+   upstream requirements, independently of the old tree. Distinguish real
+   product/domain contracts, data, source evidence and required safeguards from
+   obsolete engineering process artifacts: old packages, schemas, handwritten
+   duplicate handbooks or checkers. Adopt current native configuration and
+   upstream-required files rather than preserving a historical pseudo-standard.
+   Map target ownership in the Issue: public and developer entry points, data
+   boundaries, project portal and documentation, configuration, dependencies,
+   build commands, hooks, CI, packaging, version and release. For each capability
+   name the native mechanism, responsible owner and observable acceptance.
+   Include names, aliases and flags not represented by files.
+3. Capture a native Git tree independently from the approved baseline (`git
+   ls-tree -r --full-tree -z <baseline>`). For a whole product include every
+   tracked path, including dotfiles, generated assets and locks. Never derive the
+   baseline from the replacement. Map every scoped item exactly once: remove with
+   reason, replace with named targets, or retain with explicit authority and
+   rationale. A required notice, persisted contract, real domain content or
+   upstream-required file can merit retention; mere existence or a legacy checker
+   cannot. Compare the whole actual candidate tree and package output with this
+   independent target, not only a historical snapshot and a fixed retired-path
+   list.
+4. Identify callers before retiring anything. Use the project's native checks for
+   every mandatory outcome and identify real evidence, including negative cases
+   that prove retired packages, configuration, schemas, commands, aliases and
+   stale instructions cannot be loaded by any active caller, clean install or
+   runtime. A legacy check that stays green around the obsolete contract is false
+   confidence. Missing scope, unchecked callers or undocumented retention blocks
+   the affected replacement.
 
 ## Verify the fallback
 
@@ -97,7 +122,11 @@ Before draft transport and again on the exact landing candidate:
   changed byte nor a similarity threshold proves a rewrite. Search actual
   source, configuration, manifests, docs and dependency/caller graphs for
   retired entry points; distinguish deliberate negative tests or historical
-  notices from active callers.
+  notices from active callers. Reject a fixed retired-path list or historical
+  snapshot check as sufficient whole-target proof; validate every tracked path
+  and installed file against the independent target. Historical evidence
+  belongs in native GitHub/PR records or explicitly necessary recovery
+  artifacts, not active engineering policy.
 - Repeat the worktree and ignored/untracked inventory after the clean build.
   Reconcile newly generated artifacts with the build outputs; an ignored
   file may still enter a package. Build from the exact committed candidate in
@@ -120,13 +149,14 @@ Before draft transport and again on the exact landing candidate:
   artifact. If the old input is intentionally retained, verify its approved
   compatibility contract instead.
 - Where contamination could mask a result, seed a known retired tracked or
-  ignored artifact, stale cache/executable or old caller in disposable
-  verification, as applicable. Show the relevant native inventory, package
-  comparison or invocation check rejects it, then show the clean candidate
-  passes. No new generic scanner or control plane is required. Capture actual
-  commands, exact candidate/tree and artifact identity, observed rejection,
-  recovery and limitations in the PR. Structural verification is local and
-  mandatory; it cannot substitute for integrated
+  ignored artifact, old package/config/schema/handbook/checker, stale
+  cache/executable or old caller in disposable verification, as applicable.
+  Show the relevant native inventory, package comparison or invocation check
+  rejects it, then show the clean candidate passes. A legacy check staying green
+  does not disprove rejection. No new generic scanner or control plane is
+  required. Capture actual commands, exact candidate/tree and artifact identity,
+  observed rejection, recovery and limitations in the PR. Structural
+  verification is local and mandatory; it cannot substitute for integrated
   [phase acceptance](../phase-acceptance/SKILL.md), hosted verification or
   required review.
 

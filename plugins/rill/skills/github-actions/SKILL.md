@@ -9,7 +9,7 @@ description: Design, secure, debug and verify GitHub Actions workflows, reusable
 
 Read the [engineering handbook](../rill/references/engineering.md), owning Issue, linked reviews, repository instructions, workflows, local actions, invoked scripts, release tooling and locks. Inspect actual permissions, required checks and environments when available. A denied lookup is unknown, not proof a protection is absent. Start read-only. Do not execute PR code just to inspect it.
 
-Trace each relevant event to ref, checkout SHA, token, runner, jobs, dependencies, matrix, conditions, outputs, artifacts and consumers. Distinguish a PR head from a test merge, merge queue, default branch, tag, schedule, dispatch and reusable caller. Include forks and dependency bots. Identify required status names and which job actually exercises the contract. A skipped leg, empty range or wrong checkout cannot prove the candidate.
+Trace each relevant event to ref, checkout SHA, token, runner, jobs, dependencies, matrix, conditions, outputs, artifacts and consumers. Distinguish a PR head from a test merge, merge queue, default branch, tag, schedule, dispatch and reusable caller. Include forks and dependency bots. Identify required status names and which job actually exercises the contract. A skipped leg, empty range or wrong checkout cannot prove the candidate. Check that the workflow validates the approved target and current oracle rather than an obsolete contract or stale required-check name; a green workflow around the wrong contract is false confidence, and hosted success is not independent review or business acceptance.
 
 ## Design and secure
 

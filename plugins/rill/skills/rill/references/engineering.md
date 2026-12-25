@@ -31,6 +31,64 @@ new Rill service:
 The Advisor produces evidence only; the primary agent owns design decisions,
 implementation and acceptance. Do not require an additional model for settled work.
 
+## Proportional scope and the acceptance target
+
+Before candidate criteria are written, classify the request into core product
+outcomes plus mandatory quality/security/recovery safeguards, and
+marginal conveniences. Core outcomes and mandatory safeguards are never waived.
+Use the simplest maintained native mechanism that meets the core outcome; where
+a marginal capability has no proportionate native support, record the limitation
+and omit it instead of adding monitors, hooks, wrappers, adapters, a new
+environment or a generic framework. Decide this proportion from the actual
+outcome and host capabilities before evaluating a candidate; it is not a
+post-failure excuse or a replacement for a required gate.
+
+Define the desired target and its falsifiable acceptance independently of the
+current implementation or historical tree. Record in the owning Issue/PR the
+design-to-implementation trace for each material promise: the intended outcome,
+its authoritative owner and native entry or gate, the expected failure case and
+the actual positive/negative witness. Reuse native Issue/PR records; do not
+create a permanent traceability registry, scorecard or benchmark machinery.
+"The code works" or "the existing check is green" is not evidence that the
+target, oracle or scope is correct. Where a check validates only a historical
+snapshot, fixed retired-path list, contract or presence, state its coverage
+limit and prove the whole scoped target, including active-caller and
+entry-point absence for what was retired.
+
+## Evidence classes and enforcement limits
+
+Keep evidence classes distinct; state the class for each result and do not
+promote a weaker class to a stronger one:
+
+- **Deterministic local gates:** project-native lint, format, type, test, build
+  or package checks on the exact candidate tree; they establish only what their
+  oracle asserts.
+- **Hosted checks and analysis:** GitHub checks and CodeQL on the exact head or
+  merge-ref tree; they supplement, not replace, local gates, installed behavior
+  or independent review.
+- **Installed/host behavior:** the packaged or installed artifact loaded and
+  exercised by the actual host/version, with the exact invocation, observed
+  result and limits. A source checkout or declaration is not proof.
+- **Named independent review:** a non-implementer's review of the exact
+  candidate when a named contract or material risk requires it; advice,
+  self-review, CI and hosted checks are not independent review.
+- **Owner/business acceptance and live evidence:** real user journeys,
+  production observation or an explicit Owner disposition. Synthetic fixtures,
+  plans and local previews do not establish it.
+
+An Owner may explicitly authorize an engineering-only integration stage while
+strict, runtime or business acceptance remains open, or settle a release while
+deferring a precisely named behavioral unknown. Record the exact authorized
+scope, candidate and remaining UNVERIFIED items; do not repeat routine per-step
+questions, convert an unknown to PASS or waive a mandatory native check. Rill
+policies, Skills and instruction files cannot inherently enforce model
+compliance, the semantic correctness of an acceptance oracle, host permissions,
+native check results, installed behavior, independent review or business
+acceptance. Those require native project gates, host controls and actual
+evidence; Rill only specifies and routes them. Where required enforcement cannot
+be verified with available routes, record the exact limitation and pursue
+independent work.
+
 ## Mandatory outcomes
 
 Inspect the project's manifests, locks, hooks, CI and available tools. Map each applicable outcome to an owner, native check and current evidence. Preserve the quality floor when changing tools and demonstrate equivalent assurance.
@@ -52,6 +110,7 @@ Choose stable compatible versions from maintained upstreams. Pin and lock them i
 ## Integration and recovery
 
 - Use a task branch and PR. Never push development directly to default, bypass protections, self-approve or force a merge. Run local gates and required hosted checks on the exact candidate. Recheck the head before integration and repeat affected evidence and required review after changes. CI, advice and independent review serve different purposes.
+- When independent review is required, it interrogates the target, acceptance oracle and their coverage of the actual scope before the implementation diff. It challenges stale or duplicate authorities, checks that validate the wrong contract, missing negative cases and active callers of retired paths. Bind review and checks to the exact head; after changes repeat only affected outcomes and state which earlier evidence remains valid. A passing check around an obsolete oracle is false confidence.
 - Only explicitly permitted external checks, delivery or review may remain unverified in a draft after local gates pass. Missing, stale, blocked or failed mandatory evidence prevents acceptance. Record an explicit Owner revision of the phase acceptance scope as such; never relabel an unverified capability as passed or waive a protected check. Verify version, artifact contents, integrity, provenance and recovery before authorized release. Preserve immutable releases. Publication and live deployment require separate authority.
 - Preserve existing integrations until replacement behavior and rollback are proven. Test migration and recovery in isolation. Keep data recovery separate from code rollback. Document remaining limitations and distinguish implementation, verification, publication and Owner acceptance.
 
