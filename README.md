@@ -30,6 +30,7 @@ Rill defines a project-owned quality floor, not a new agent runtime. Execute set
 - Keep engineering execution native to the host and consuming project.
 - Provide a small default reference configuration that projects pin, lock and verify themselves.
 - Keep delivery evidence tied to the owning Issue and the exact candidate.
+- Maintain one English project authority, a README structural portal with its Chinese translation mirror, and Skill improvements driven by attributable task evidence rather than routine retrospectives.
 
 ## Architecture
 
@@ -62,7 +63,7 @@ The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/r
   For a fresh local Claude Code installation, pin the published marketplace version:
 
 ```sh
-claude plugin marketplace add hughzadora/rill#v0.1.46
+claude plugin marketplace add hughzadora/rill#v0.1.47
 claude plugin install rill@rill
 ```
 

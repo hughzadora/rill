@@ -88,7 +88,7 @@ flowchart LR
 
 | Surface                                                                                   | State / contract                                                                                                                      |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Portal and visual identity                                                                | Static READMEs, [diagram](../assets/architecture.svg), shared plugin icon                                                             |
+| Portal and visual identity                                                                | Authoritative English README, translation mirror, [diagram](../assets/architecture.svg), shared plugin icon                           |
 | Distribution                                                                              | Native version, manifests, shared Skill tree and license notices; APM source manifests/lock used only in isolated maintainer scratch  |
 | Agent workflow                                                                            | Native host state and GitHub Issue/PR records; no Rill router service, workflow database or compulsory route for settled routine work |
 | Reference domain                                                                          | Immutable quantity values, no persistence or side effects                                                                             |

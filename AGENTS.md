@@ -57,7 +57,7 @@ Standard npm package that this repository no longer contains, silently migrate
 consumer pins, change protected settings or conflate GitHub publication with
 live Workspace sync or deployed product acceptance.
 
-Communicate to the Owner in Simplified Chinese, engineering records in English.
+Use the handbook’s single English authority, project-portal/README-mirror rule, Owner dialogue format and conditional Skill retrospective. Do not create duplicate definitions or review ceremony.
 Never bypass native permissions, expose secrets or put private commercial
 data in public evidence. Record unfinished work as unfinished and continue
 independent authorized work. See [architecture](docs/architecture.md).

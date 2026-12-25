@@ -30,6 +30,7 @@ Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的�
 - 让工程执行保持原生，归属宿主与消费项目。
 - 提供小型默认参考配置，由项目自行固定、锁定和验证。
 - 让交付证据绑定所属 Issue 和精确候选版本。
+- 保持唯一英文项目权威定义，以 README 作为结构门户并维护中文翻译镜像；基于可归因的实际任务证据改进 Skill，而不进行例行复盘。
 
 ## 架构
 
@@ -62,7 +63,7 @@ Rill 定义项目自身的质量下限，而非新 Agent 运行时。明确的�
   Claude Code 首次安装可固定到已发布的市场版本：
 
 ```sh
-claude plugin marketplace add hughzadora/rill#v0.1.46
+claude plugin marketplace add hughzadora/rill#v0.1.47
 claude plugin install rill@rill
 ```
 
