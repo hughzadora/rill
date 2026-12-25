@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["mise.toml", "mise.lock", "tsconfig.json", "bun.lock"],
+  "tasks": {
+    "//#verify": {
+      "dependsOn": [
+        "//#lint",
+        "//#format:check",
+        "//#deadcode",
+        "//#architecture",
+        "@rill/typescript-example#typecheck",
+        "@rill/typescript-example#test",
+        "//#secrets:history",
+        "//#secrets:worktree",
+        "//#editorconfig",
+        "//#workflows:lint",
+        "//#workflows:scan",
+        "//#links",
+        "//#audit:dependencies"
+      ],
+      "cache": false
+    },
+    "//#lint": { "outputs": [] },
+    "//#format:check": { "outputs": [] },
+    "//#deadcode": { "outputs": [] },
+    "//#architecture": { "outputs": [] },
+    "typecheck": { "outputs": [] },
+    "test": { "outputs": [] },
+    "//#secrets:history": { "cache": false },
+    "//#secrets:worktree": { "cache": false },
+    "//#editorconfig": { "cache": false },
+    "//#workflows:lint": { "cache": false },
+    "//#workflows:scan": { "cache": false },
+    "//#links": { "cache": false },
+    "//#audit:dependencies": { "cache": false }
+  }
+}

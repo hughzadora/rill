@@ -1,0 +1,11 @@
+{
+  "name": "@rill/typescript-example",
+  "private": true,
+  "scripts": {
+    "test": "bun test ./test",
+    "typecheck": "bun --bun run tsrs --noEmit -p ../../tsconfig.json"
+  },
+  "devDependencies": {
+    "tsrs": "7.1.0"
+  }
+}

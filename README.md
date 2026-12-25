@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Main CI](https://github.com/hughzadora/rill/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 
-**Engineering Standard & Native Reference Configuration.**
+**Native engineering Skills and reference configuration · unreleased candidate**
 
-Rill defines mandatory engineering outcomes and a native-first reference configuration for agent-driven software delivery. It guides decisions and verification; each host and consuming project keeps its own tools, permissions, configuration and quality gates. Rill is not an agent runtime or a replacement CI/CD platform.
+Rill bundles engineering policy with eight Skills for Claude Code and Codex. A Bun workspace demonstrates how to enforce that policy with Turborepo and native checks. Each project owns its tools, permissions, configuration and quality gates.
 
 ## Navigation
 
@@ -29,9 +29,9 @@ Rill defines mandatory engineering outcomes and a native-first reference configu
 
 ## Architecture
 
-![Rill architecture: GitHub Issue to pstack or Agent, native project and gates, PR/CI, authorized release/deploy, with feedback to project tests and invariants](assets/architecture.svg)
+![Rill plugin and workspace verification flow](assets/architecture.svg)
 
-Text fallback: `GitHub Issue → pstack / Agent → native project + gates → PR / CI → authorized release / deploy`; failures feed back to project tests and invariants.
+`GitHub Issue → Rill Skills on Claude Code or Codex → Bun workspace + Turbo → PR / CI → separately authorized release or deployment`. Failures feed back into project tests and invariants.
 
 ## Feature matrix
 
@@ -42,11 +42,22 @@ Text fallback: `GitHub Issue → pstack / Agent → native project + gates → P
 | Delivery flow           | Issue owns requirements; PR owns exact-head evidence; branch/PR integration.          | GitHub and host                    |
 | Verification            | Native lint, format, type, tests and CI on the exact candidate.                       | Project gates and CI               |
 | Safety                  | Redacted evidence, secret scanning, explicit rollback and immutable releases.         | Project gates and release workflow |
-| Agent method            | Original pstack native setup, available model budgets, minimal skills.                | Supported host and agent           |
+| Agent method            | Use installed pstack when appropriate or work directly with native tools.             | Supported host and agent           |
 
 ## Quick start
 
-Run from the repository root with Git and mise installed. The reference targets Linux x64; other platforms are not verified. These are the candidate verification entry points; this page does not claim a result.
+### Install and use the plugin
+
+The [catalog](.claude-plugin/marketplace.json) points to [one package](plugins/rill/) with [Claude Code](plugins/rill/.claude-plugin/plugin.json) and [Codex](plugins/rill/.codex-plugin/plugin.json) manifests. The candidate is unpublished. These installation routes apply only to an approved catalog revision.
+
+- **Claude Code** — Add the trusted `hughzadora/rill` marketplace in the native plugin manager, install `rill@rill` and check the source and version. Start with `/rill:rill` in the consumer project.
+- **Codex** — A Workspace administrator imports the repository marketplace from `.claude-plugin` at the approved ref and controls availability. Select the enabled Rill Skill in the project. CLI package support depends on the installed host. Local validation cannot confirm Workspace import or member access.
+
+The [main Skill](plugins/rill/skills/rill/SKILL.md) includes the [engineering handbook](plugins/rill/skills/rill/references/engineering.md). Use available upstream pstack workflows or the direct instructions in each Skill. Visual comparison uses native previews or text. No companion server is required.
+
+### Verify and adopt the reference
+
+Run from the repository root with Git and mise installed. The reference targets Linux x64. Other platforms remain unverified.
 
 ```sh
 mise install
@@ -54,11 +65,11 @@ bun install --frozen-lockfile
 mise run verify
 ```
 
-To adopt the configuration in another repository, use the [native adoption steps](.github/CONTRIBUTING.md#adopt-the-native-reference). A consuming project does not install Rill as a runtime or depend on a Rill release.
+[Turbo](turbo.json) coordinates repository checks and the [example workspace](examples/typescript/package.json). Deterministic code checks can reuse local results. Secret scans, workflow checks, EditorConfig, links and audit always run. Follow the [adoption steps](.github/CONTRIBUTING.md#adopt-the-native-reference) to adapt checks to your own project.
 
 ## Historical baseline
 
-The immutable [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/v0.1.45) is the historical frozen baseline. It is an old reference, not a new release.
+The [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/v0.1.45) remains immutable. Existing marketplaces may follow `main`. Preserve installed versions and follow the [isolated migration and recovery checks](.github/CONTRIBUTING.md#marketplace-migration-and-recovery) before switching. Candidate verification excludes live sync.
 
 ## Documentation and support
 
@@ -70,11 +81,14 @@ The immutable [v0.1.45 release](https://github.com/hughzadora/rill/releases/tag/
 
 ## About and acknowledgments
 
-Rill is an independent, native-first engineering standard and reference configuration.
+Rill retains its v0.1.45 plugin icon and catalog identity. The [bundled credits and MIT notices](plugins/rill/skills/rill/references/engineering.md#acknowledgments) identify the adapted methods and source revisions.
 
-Historical inspiration and adapted work: Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack), [Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195), [Matt Pocock's Skills](https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf), and [actions-speedup](https://github.com/yuwen-cool/actions-speedup/tree/58ff99879eb3644566889831caf056f016bb3888). The [v0.1.45 adaptation and license record](https://github.com/hughzadora/rill/blob/v0.1.45/plugins/rill/README.md#acknowledgments) preserves the original authors, exact revisions and notices. Rill now adopts pstack directly instead of redistributing those previous skill adaptations.
+- Jesse Vincent's [Superpowers](https://github.com/obra/superpowers) inspired design comparison, planning and visual feedback.
+- [Matt Pocock's Skills](https://github.com/mattpocock/skills) informed the structured plan challenge.
+- Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) informed execution guidance. Use the original workflow where installed.
+- yuwen-cool's [actions-speedup](https://github.com/yuwen-cool/actions-speedup) informed CI diagnostics.
 
-Current direct tools and platforms: [GitHub](https://github.com), [Bun](https://bun.sh), [mise](https://mise.jdx.dev), [Oxc](https://oxc.rs), [Lefthook](https://github.com/evilmartians/lefthook), [Gitleaks](https://github.com/gitleaks/gitleaks), [Knip](https://knip.dev), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser), and [EditorConfig](https://editorconfig.org).
+The reference uses [GitHub](https://github.com), [Bun](https://bun.sh), [Turborepo](https://turborepo.com), [mise](https://mise.jdx.dev), [Oxc](https://oxc.rs), [Lefthook](https://github.com/evilmartians/lefthook), [Gitleaks](https://github.com/gitleaks/gitleaks), [Knip](https://knip.dev), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) and [EditorConfig](https://editorconfig.org).
 
 ## License
 

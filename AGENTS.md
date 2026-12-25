@@ -11,7 +11,7 @@ Quick entry for agents in this repository.
    mise run verify
    ```
 
-   Report actual outcomes; never claim a pass without evidence.
+   [Turbo](turbo.json) coordinates root checks and the TypeScript workspace. Report actual outcomes and distinguish local evidence from hosted verification.
 
-3. **Follow the handbook.** [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) is the authoritative engineering handbook. It defines the outcome contract; project-native checks are authoritative.
+3. **Follow the [bundled handbook](plugins/rill/skills/rill/references/engineering.md).** Keep the [main Skill](plugins/rill/skills/rill/SKILL.md) usable from the installed plugin. Follow [contributor instructions](.github/CONTRIBUTING.md) for native adoption and isolated marketplace checks.
 4. **Safety.** Never bypass checks, expose secrets or publish without authorization. Redact evidence and keep private commercial records and private identifiers out of public results. Prior releases are immutable.

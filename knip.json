@@ -1,5 +1,12 @@
 {
-  "entry": ["examples/typescript/src/index.ts", "examples/typescript/test/**/*.test.ts"],
-  "project": ["examples/typescript/**/*.ts"],
-  "ignoreDependencies": ["@swc/core"]
+  "workspaces": {
+    ".": {
+      "ignoreDependencies": ["@swc/core"],
+      "ignoreBinaries": ["gitleaks", "editorconfig-checker", "actionlint", "zizmor", "lychee"]
+    },
+    "examples/typescript": {
+      "entry": ["src/index.ts", "test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    }
+  }
 }

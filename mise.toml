@@ -10,13 +10,4 @@ zizmor = "1.33.1"
 
 [tasks.verify]
 description = "Run every repository verification gate"
-run = [
-  "bun run verify:code",
-  "gitleaks git --redact --exit-code 1 --verbose .",
-  "gitleaks dir --redact --exit-code 1 --verbose .",
-  "editorconfig-checker",
-  "actionlint",
-  "zizmor .github/workflows",
-  "lychee --offline --no-progress --hidden README.md README.zh-CN.md AGENTS.md .github/CONTRIBUTING.md .github/SECURITY.md",
-  "bun audit",
-]
+run = "bun run verify:all"

@@ -1,0 +1,33 @@
+{
+  "name": "rill",
+  "description": "Engineering policy and focused Skills for native project delivery.",
+  "author": {
+    "name": "hughzadora",
+    "url": "https://github.com/hughzadora"
+  },
+  "repository": "https://github.com/hughzadora/rill",
+  "license": "MIT",
+  "displayName": "Rill",
+  "homepage": "https://github.com/hughzadora/rill",
+  "keywords": [
+    "agent-workflows",
+    "software-engineering",
+    "engineering-standards",
+    "code-review",
+    "delivery"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/hughzadora/rill#quick-start",
+  "supportUrl": "https://github.com/hughzadora/rill/issues",
+  "version": "0.1.46-dev.0",
+  "skills": [
+    "./skills/brainstorming",
+    "./skills/github-actions",
+    "./skills/grilling",
+    "./skills/phase-acceptance",
+    "./skills/rebuild",
+    "./skills/rill",
+    "./skills/visual-companion",
+    "./skills/writing-plans"
+  ]
+}

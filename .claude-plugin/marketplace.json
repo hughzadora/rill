@@ -1,0 +1,15 @@
+{
+  "name": "rill",
+  "owner": {
+    "name": "hughzadora"
+  },
+  "description": "Rill skills for Claude Code and Codex.",
+  "plugins": [
+    {
+      "name": "rill",
+      "source": "./plugins/rill",
+      "description": "Engineering policy and focused Skills for native project delivery.",
+      "category": "development"
+    }
+  ]
+}

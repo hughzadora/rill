@@ -1,14 +1,22 @@
 {
   "name": "rill",
   "private": true,
+  "workspaces": [
+    "examples/typescript"
+  ],
   "scripts": {
+    "verify:all": "turbo run verify --cache=local:rw --continue=always",
     "lint": "bun --bun run oxlint -c .oxlintrc.json .",
     "format:check": "oxfmt --check -c oxfmt.json .",
-    "typecheck": "bun --bun run tsrs --noEmit",
-    "test": "bun test examples/typescript",
     "deadcode": "bun --bun run knip",
     "architecture": "node node_modules/.bin/depcruise --config .dependency-cruiser.cjs --validate .dependency-cruiser.cjs --include-only \"^(examples/typescript/src|examples/typescript/test)/\" examples/typescript/src examples/typescript/test",
-    "verify:code": "bun run lint && bun run format:check && bun run typecheck && bun run test && bun run deadcode && bun run architecture"
+    "secrets:history": "gitleaks git --redact --exit-code 1 --verbose .",
+    "secrets:worktree": "gitleaks dir --redact --exit-code 1 --verbose .",
+    "editorconfig": "editorconfig-checker",
+    "workflows:lint": "actionlint",
+    "workflows:scan": "zizmor .github/workflows",
+    "links": "lychee --offline --no-progress --hidden README.md README.zh-CN.md AGENTS.md .github/CONTRIBUTING.md .github/SECURITY.md plugins/rill/skills",
+    "audit:dependencies": "bun audit"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -20,7 +28,7 @@
     "lefthook": "2.3.3",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "tsrs": "7.1.0",
+    "turbo": "2.11.17",
     "typescript": "7.1.2"
   },
   "packageManager": "bun@1.5.0"

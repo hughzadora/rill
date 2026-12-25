@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Main CI](https://github.com/hughzadora/rill/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hughzadora/rill/actions/workflows/ci.yml)
 
-**工程标准与原生参考配置。**
+**原生工程技能与参考配置 · 未发布候选版本**
 
-Rill 为 Agent 驱动的软件交付定义强制工程结果和原生优先的参考配置。它引导决策与验证；各宿主和消费项目保留自己的工具、权限、配置与质量门禁。Rill 不是 Agent 运行时，也不是替代 CI/CD 平台。
+Rill 为 Claude Code 和 Codex 提供一套包含工程手册和 8 个 Skill 的插件。Bun 工作区演示如何用 Turborepo 协调原生检查。各项目自行管理工具、权限、配置和质量门禁。
 
 ## 导航
 
@@ -29,24 +29,35 @@ Rill 为 Agent 驱动的软件交付定义强制工程结果和原生优先的�
 
 ## 架构
 
-![Rill 架构：GitHub Issue → pstack / Agent → 原生项目与门禁 → PR / CI → 授权发布 / 部署，并反馈到项目测试与不变量](assets/architecture.svg)
+![Rill 插件和工作区验证流程](assets/architecture.svg)
 
-文本回退：`GitHub Issue → pstack / Agent → 原生项目与门禁 → PR / CI → 授权发布 / 部署`；失败反馈到项目测试与不变量。
+`GitHub Issue → Claude Code 或 Codex 中的 Rill Skills → Bun 工作区与 Turbo → PR / CI → 分别授权的发布或部署`。失败案例反馈到项目测试与约束。
 
 ## 功能矩阵
 
-| 领域       | Rill 要求                                                | 原生归属             |
-| ---------- | -------------------------------------------------------- | -------------------- |
-| 工程结果   | 质量、安全、隐私、可靠性、恢复与发布结果均为强制要求。   | 项目、宿主、CI       |
-| 参考配置   | 按技术栈提供默认工具链；项目自行锁定兼容版本。           | 项目清单与锁文件     |
-| 交付流程   | Issue 拥有需求；PR 拥有精确候选证据；使用分支/PR 集成。  | GitHub 与宿主        |
-| 验证       | 在精确候选上运行原生 lint、format、类型、测试与 CI。     | 项目门禁与 CI        |
-| 安全       | 证据脱敏、密钥扫描、明确回滚与不可变发布。               | 项目门禁与发布工作流 |
-| Agent 方法 | 使用原始 pstack 原生设置、实际可用模型预算与最小 Skill。 | 受支持宿主与 Agent   |
+| 领域       | Rill 要求                                               | 原生归属             |
+| ---------- | ------------------------------------------------------- | -------------------- |
+| 工程结果   | 质量、安全、隐私、可靠性、恢复与发布结果均为强制要求。  | 项目、宿主、CI       |
+| 参考配置   | 按技术栈提供默认工具链；项目自行锁定兼容版本。          | 项目清单与锁文件     |
+| 交付流程   | Issue 拥有需求；PR 拥有精确候选证据；使用分支/PR 集成。 | GitHub 与宿主        |
+| 验证       | 在精确候选上运行原生 lint、format、类型、测试与 CI。    | 项目门禁与 CI        |
+| 安全       | 证据脱敏、密钥扫描、明确回滚与不可变发布。              | 项目门禁与发布工作流 |
+| Agent 方法 | 适用时使用已安装的 pstack，也可直接使用宿主原生工具。   | 受支持宿主与 Agent   |
 
 ## 快速开始
 
-安装 Git 与 mise 后，在仓库根目录运行。参考配置面向 Linux x64；其他平台尚未验证。以下命令是候选验证入口；本页不声称执行结果。
+### 安装和使用插件
+
+[市场目录](.claude-plugin/marketplace.json)指向[同一插件包](plugins/rill/)，其中包含 [Claude Code](plugins/rill/.claude-plugin/plugin.json) 和 [Codex](plugins/rill/.codex-plugin/plugin.json) 清单。候选版本尚未发布。以下安装方式仅适用于已获授权的目录版本。
+
+- **Claude Code** — 在原生插件管理器中添加可信的 `hughzadora/rill` 市场，安装 `rill@rill`，核对来源与版本。在消费项目中运行 `/rill:rill`。
+- **Codex** — Workspace 管理员从获准版本的 `.claude-plugin` 导入仓库市场并管理可用范围。成员在项目中选择已启用的 Rill Skill。本地包支持取决于宿主版本。本地验证无法证明 Workspace 已导入或成员已获访问权限。
+
+[主 Skill](plugins/rill/skills/rill/SKILL.md) 随包提供[工程手册](plugins/rill/skills/rill/references/engineering.md)。可使用宿主已提供的上游 pstack 工作流，也可按各 Skill 的说明直接执行。视觉比较使用原生预览或文字，无需启动服务器。
+
+### 验证和采用参考配置
+
+安装 Git 与 mise 后，在仓库根目录运行。参考配置面向 Linux x64，其他平台尚未验证。
 
 ```sh
 mise install
@@ -54,11 +65,11 @@ bun install --frozen-lockfile
 mise run verify
 ```
 
-在其他仓库采用参考配置，请遵循[原生配置采用步骤](.github/CONTRIBUTING.md#adopt-the-native-reference)。消费项目无需安装 Rill 运行时，也不依赖 Rill 发布。
+[Turbo](turbo.json) 协调仓库检查与[示例工作区](examples/typescript/package.json)的任务。确定性的代码检查可复用本地结果。密钥扫描、工作流检查、EditorConfig、链接检查和依赖审计每次都执行。按[采用步骤](.github/CONTRIBUTING.md#adopt-the-native-reference)适配自己的项目。
 
 ## 历史基线
 
-不可变的 [v0.1.45 发布](https://github.com/hughzadora/rill/releases/tag/v0.1.45) 是历史冻结基线。它是旧参考，不是新发布。
+[v0.1.45 发布](https://github.com/hughzadora/rill/releases/tag/v0.1.45) 保持不可变。已有市场订阅可能跟随 `main`。保留现有安装，切换前完成[隔离迁移与恢复检查](.github/CONTRIBUTING.md#marketplace-migration-and-recovery)。候选验证不进行线上同步。
 
 ## 文档与支持
 
@@ -70,11 +81,14 @@ mise run verify
 
 ## 关于与致谢
 
-Rill 是独立的、原生优先的工程标准与参考配置。
+Rill 沿用 v0.1.45 的插件图标和市场标识。[随包署名与 MIT 许可](plugins/rill/skills/rill/references/engineering.md#acknowledgments)列出了改编方法和对应源码版本。
 
-历史启发与改编来源：[Lauren Tan 的 pstack](https://github.com/cursor/plugins/tree/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack)、[Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)、[Matt Pocock 的 Skills](https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf) 和 [actions-speedup](https://github.com/yuwen-cool/actions-speedup/tree/58ff99879eb3644566889831caf056f016bb3888)。[v0.1.45 改编和许可证记录](https://github.com/hughzadora/rill/blob/v0.1.45/plugins/rill/README.md#acknowledgments) 保留了作者、确切版本和许可声明。新 Rill 直接采用上游 pstack，不再分发上述旧 Skill 改编。
+- Jesse Vincent 的 [Superpowers](https://github.com/obra/superpowers) 为方案比较、计划和视觉反馈提供了参考。
+- [Matt Pocock 的 Skills](https://github.com/mattpocock/skills) 为结构化计划质询提供了方法。
+- Lauren Tan 的 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 为执行原则提供了参考。宿主已安装时可使用原版工作流。
+- yuwen-cool 的 [actions-speedup](https://github.com/yuwen-cool/actions-speedup) 为 CI 诊断提供了方法。
 
-当前直接使用的工具与平台：[GitHub](https://github.com)、[Bun](https://bun.sh)、[mise](https://mise.jdx.dev)、[Oxc](https://oxc.rs)、[Lefthook](https://github.com/evilmartians/lefthook)、[Gitleaks](https://github.com/gitleaks/gitleaks)、[Knip](https://knip.dev)、[dependency-cruiser](https://github.com/sverweij/dependency-cruiser) 和 [EditorConfig](https://editorconfig.org)。
+参考配置使用 [GitHub](https://github.com)、[Bun](https://bun.sh)、[Turborepo](https://turborepo.com)、[mise](https://mise.jdx.dev)、[Oxc](https://oxc.rs)、[Lefthook](https://github.com/evilmartians/lefthook)、[Gitleaks](https://github.com/gitleaks/gitleaks)、[Knip](https://knip.dev)、[dependency-cruiser](https://github.com/sverweij/dependency-cruiser) 和 [EditorConfig](https://editorconfig.org)。
 
 ## 许可证
 

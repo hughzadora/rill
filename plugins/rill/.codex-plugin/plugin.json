@@ -1,0 +1,52 @@
+{
+  "name": "rill",
+  "description": "Engineering policy and focused Skills for native project delivery.",
+  "author": {
+    "name": "hughzadora",
+    "url": "https://github.com/hughzadora"
+  },
+  "repository": "https://github.com/hughzadora/rill",
+  "license": "MIT",
+  "homepage": "https://github.com/hughzadora/rill",
+  "keywords": [
+    "agent-workflows",
+    "software-engineering",
+    "engineering-standards",
+    "code-review",
+    "delivery"
+  ],
+  "version": "0.1.46-dev.0",
+  "interface": {
+    "displayName": "Rill",
+    "shortDescription": "Agent-guided delivery workflow",
+    "longDescription": "Portable engineering Skills for planning, review, secure implementation, GitHub delivery and evidence-based acceptance. Codex and the project retain control of tools, permissions and checks.",
+    "developerName": "hughzadora",
+    "category": "Productivity",
+    "capabilities": [
+      "Research-first engineering",
+      "Plan and code review",
+      "Secure implementation guidance",
+      "GitHub delivery workflows",
+      "Evidence-based acceptance"
+    ],
+    "websiteURL": "https://github.com/hughzadora/rill",
+    "defaultPrompt": [
+      "Use Rill to plan and deliver this task within the project's requirements and permissions.",
+      "Review this change for security, reliability, accessibility and recovery gaps.",
+      "Assess this delivery against its explicit acceptance criteria."
+    ],
+    "brandColor": "#24324A",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  },
+  "skills": [
+    "./skills/brainstorming",
+    "./skills/github-actions",
+    "./skills/grilling",
+    "./skills/phase-acceptance",
+    "./skills/rebuild",
+    "./skills/rill",
+    "./skills/visual-companion",
+    "./skills/writing-plans"
+  ]
+}
