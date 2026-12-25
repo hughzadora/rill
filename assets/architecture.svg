@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" width="980" height="300" role="img" aria-labelledby="rill-arch-title rill-arch-desc">
   <title id="rill-arch-title">Rill architecture</title>
-  <desc id="rill-arch-desc">GitHub Issue to the Rill plugin on Claude Code or Codex, then Bun workspace checks coordinated by Turbo, PR and CI evidence, and separately authorized release or deployment. Failures feed back into project tests.</desc>
+  <desc id="rill-arch-desc">Rill researches a request on Claude Code or Codex and turns the agreed design into a GitHub Issue. Bun workspace checks coordinated by Turbo feed PR and CI evidence before separately authorized release or deployment. Failures feed back into project tests.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
       <path class="arrow-head" fill="currentColor" d="M 0 0 L 12 6 L 0 12 Z"/>
@@ -37,18 +37,18 @@
   <rect class="bg" x="0" y="0" width="980" height="300" rx="12"/>
 
   <text class="title" x="30" y="32">Rill — Native Skills and reference configuration</text>
-  <text class="subtitle" x="30" y="54">One marketplace catalog, two host manifests and a shared handbook. Use pstack when available or work directly.</text>
+  <text class="subtitle" x="30" y="54">One request, eight shared Skills. Research and agree on the outcome before building. Verify through the real entry point.</text>
 
   <!-- Nodes -->
   <rect class="panel" x="30" y="88" width="164" height="100" rx="10"/>
-  <text class="node-title" x="112" y="120">GitHub Issue</text>
-  <text class="node-detail" x="112" y="146">requirements &amp;</text>
-  <text class="node-detail" x="112" y="162">authorization</text>
+  <text class="node-title" x="112" y="120">Rill discovery</text>
+  <text class="node-detail" x="112" y="146">Claude Code / Codex</text>
+  <text class="node-detail" x="112" y="162">research &amp; challenge</text>
 
   <rect class="panel" x="219" y="88" width="164" height="100" rx="10"/>
-  <text class="node-title" x="301" y="120">Rill plugin</text>
-  <text class="node-detail" x="301" y="146">Claude Code / Codex</text>
-  <text class="node-detail" x="301" y="162">8 shared Skills</text>
+  <text class="node-title" x="301" y="120">GitHub Issue</text>
+  <text class="node-detail" x="301" y="146">agreed design</text>
+  <text class="node-detail" x="301" y="162">scope &amp; acceptance</text>
 
   <rect class="panel" x="408" y="88" width="164" height="100" rx="10"/>
   <text class="node-title" x="490" y="110">Bun workspace</text>
