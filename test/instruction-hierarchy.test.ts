@@ -8,13 +8,29 @@ test("the repository keeps one native root agent map", () => {
   expect(existsSync(resolve(root, "AGENTS.md"))).toBe(true);
 });
 
-test("no root CLAUDE.md adapter or tracked CLAUDE.md can shadow native discovery", () => {
+test("no root CLAUDE.md adapter can shadow native discovery", () => {
   expect(existsSync(resolve(root, "CLAUDE.md"))).toBe(false);
-  const tracked = Bun.spawnSync(["git", "ls-files", "--", "**/CLAUDE.md", "CLAUDE.md"], {
-    cwd: root,
-  });
+});
+
+test("Git tracks neither CLAUDE.md adapters nor generated APM sources", () => {
+  const tracked = Bun.spawnSync(
+    [
+      "git",
+      "ls-files",
+      "--",
+      "**/CLAUDE.md",
+      "CLAUDE.md",
+      ".agents/skills",
+      ".claude/skills",
+      "apm_modules",
+      ".apm-local",
+    ],
+    {
+      cwd: root,
+    },
+  );
   expect(tracked.exitCode).toBe(0);
-  expect(tracked.stdout.toString().trim()).toBe("");
+  expect(tracked.stdout.toString()).toBe("");
 });
 
 test("the reference workspace owns a module agent map with resolvable local links", () => {

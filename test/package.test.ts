@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 import marketplace from "../.claude-plugin/marketplace.json" with { type: "json" };
@@ -37,17 +37,27 @@ test("catalog resolves the canonical native package", () => {
   expect(resolve(root, entry?.source ?? "")).toBe(pluginRoot);
 });
 
-test("both hosts discover one shared directory of valid Skill entries", async () => {
+test("both hosts discover one shared directory of valid Skill entries", () => {
   expect(claude.skills).toBe("./skills/");
   const directory = resolve(pluginRoot, claude.skills);
   const skills = readdirSync(directory, { withFileTypes: true }).filter((entry) =>
     entry.isDirectory(),
   );
-  expect(skills.length).toBeGreaterThan(0);
+  expect(skills.map((skill) => skill.name).sort()).toEqual([
+    "brainstorming",
+    "explore",
+    "github-actions",
+    "grilling",
+    "phase-acceptance",
+    "rebuild",
+    "rill",
+    "visual-companion",
+    "writing-plans",
+  ]);
 
   for (const skill of skills) {
     expect(skill.name).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
-    const document = await Bun.file(resolve(directory, skill.name, "SKILL.md")).text();
+    const document = readFileSync(resolve(directory, skill.name, "SKILL.md"), "utf8");
     const frontmatter = /^---\r?\n([\s\S]+?)\r?\n---\r?\n([\s\S]*)$/u.exec(document);
     expect(frontmatter?.[1]).toBeDefined();
     expect(frontmatter?.[2]?.trim()).toBeTruthy();
@@ -61,34 +71,34 @@ test("both hosts discover one shared directory of valid Skill entries", async ()
   }
 });
 
-test("host display identity and icons retain a shared asset", async () => {
+test("host display identity and icons retain a shared asset", () => {
   expect(codex.interface.displayName).toBe(claude.displayName);
   expect(codex.interface.developerName).toBe(claude.author.name);
   expect(codex.interface.websiteURL).toBe(claude.homepage);
   expect(codex.interface.composerIcon).toBe(claude.icon);
   expect(codex.interface.logo).toBe(claude.icon);
-  const icon = Bun.file(resolve(pluginRoot, claude.icon));
-  expect(await icon.exists()).toBe(true);
+  const icon = statSync(resolve(pluginRoot, claude.icon));
+  expect(icon.isFile()).toBe(true);
   expect(icon.size).toBeGreaterThan(0);
 });
 
-test("the shipped Rill license retains the repository license bytes", async () => {
-  const repositoryLicense = await Bun.file(resolve(root, "LICENSE")).arrayBuffer();
-  const pluginLicense = await Bun.file(resolve(pluginRoot, "LICENSE")).arrayBuffer();
-  expect(new Uint8Array(pluginLicense)).toEqual(new Uint8Array(repositoryLicense));
+test("the shipped Rill license retains the repository license bytes", () => {
+  const repositoryLicense = readFileSync(resolve(root, "LICENSE"));
+  const pluginLicense = readFileSync(resolve(pluginRoot, "LICENSE"));
+  expect(pluginLicense.equals(repositoryLicense)).toBe(true);
 });
 
-test("the native Bun package manager matches the mise pin", async () => {
-  const mise = Bun.TOML.parse(await Bun.file(resolve(root, "mise.toml")).text()) as {
+test("the native Bun package manager matches the mise pin", () => {
+  const mise = Bun.TOML.parse(readFileSync(resolve(root, "mise.toml"), "utf8")) as {
     tools: { bun: string };
   };
   expect(rootPackage.packageManager).toBe(`bun@${mise.tools.bun}`);
 });
 
-test("the authoritative README and its translation pin the installed marketplace version", async () => {
+test("the authoritative README and its translation pin the installed marketplace version", () => {
   const entry = `claude plugin marketplace add hughzadora/rill#v${claude.version}`;
-  const english = await Bun.file(resolve(root, "README.md")).text();
-  const chinese = await Bun.file(resolve(root, "README.zh-CN.md")).text();
+  const english = readFileSync(resolve(root, "README.md"), "utf8");
+  const chinese = readFileSync(resolve(root, "README.zh-CN.md"), "utf8");
   expect(english).toContain(entry);
   expect(chinese).toContain(entry);
   expect(english).toContain("(README.zh-CN.md)");
