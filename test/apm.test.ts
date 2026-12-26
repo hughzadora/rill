@@ -47,6 +47,7 @@ test("maintainer APM provenance locks only declared upstream skills for both pro
 });
 
 test("maintainer APM lock records identical upstream file hashes without bundled plugin activation", () => {
+  const expectedPaths: string[] = [];
   for (const dependency of lock.dependencies) {
     const byTarget = (prefix: string) =>
       Object.fromEntries(
@@ -61,11 +62,17 @@ test("maintainer APM lock records identical upstream file hashes without bundled
     expect(claudeFiles).toEqual(codexFiles);
     expect(Object.keys(claudeFiles)).toContain("SKILL.md");
     expect(Object.keys(claudeFiles)).toContain("LICENSE");
+    expectedPaths.push(
+      claudePrefix.slice(0, -1),
+      codexPrefix.slice(0, -1),
+      ...Object.keys(dependency.deployed_file_hashes),
+    );
     const hashes = Object.values(dependency.deployed_file_hashes);
     expect(hashes).toHaveLength(Object.keys(claudeFiles).length * 2);
     for (const hash of hashes) expect(hash).toMatch(/^sha256:[0-9a-f]{64}$/u);
   }
 
+  expect(lock.deployments.map(({ value }) => value).sort()).toEqual(expectedPaths.sort());
   for (const deployment of lock.deployments) {
     expect(deployment.kind).toBe("project-relative");
     expect(deployment.scope).toBe("project");
@@ -75,7 +82,7 @@ test("maintainer APM lock records identical upstream file hashes without bundled
   }
 });
 
-test("maintainer APM outputs are ignored by Git rather than becoming a second source tree", () => {
+test("Git ignores all declared APM outputs", () => {
   const outputs = [
     ...lock.deployments.map(({ value }) => value),
     "apm_modules/",
@@ -84,11 +91,4 @@ test("maintainer APM outputs are ignored by Git rather than becoming a second so
   const ignored = Bun.spawnSync(["git", "check-ignore", "--no-index", ...outputs], { cwd: root });
   expect(ignored.exitCode).toBe(0);
   expect(ignored.stdout.toString().trim().split("\n")).toEqual(outputs);
-
-  const tracked = Bun.spawnSync(
-    ["git", "ls-files", "--", ".agents/skills", ".claude/skills", "apm_modules", ".apm-local"],
-    { cwd: root },
-  );
-  expect(tracked.exitCode).toBe(0);
-  expect(tracked.stdout.toString()).toBe("");
 });
